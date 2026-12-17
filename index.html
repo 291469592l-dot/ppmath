@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HKDSE 数学必修 (2012–2025) 题型演变与交互备课看板</title>
+<style>
+  :root {
+    --navy: #162E4D;
+    --navy-light: #244775;
+    --teal: #0F766E;
+    --teal-bg: #E6FFFA;
+    --teal-border: #99F6E4;
+    --bg: #F4F6FA;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --red: #B91C1C;
+    --red-bg: #FEE2E2;
+    --amber: #B45309;
+    --amber-bg: #FEF3C7;
+    --green: #15803D;
+    --green-bg: #DCFCE7;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Hero Header */
+  header {
+    background: linear-gradient(135deg, #0F233D 0%, #1E3A5F 60%, #134E4A 100%);
+    color: #fff;
+    padding: 24px 28px 0;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.16);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .header-top {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 16px;
+  }
+  .brand h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand .pill {
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .brand p {
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.78);
+    margin-top: 4px;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cart-btn {
+    background: #14B8A6;
+    color: #042F2E;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform .15s, background .15s;
+  }
+  .cart-btn:hover { background: #2DD4BF; transform: translateY(-1px); }
+  .cart-count {
+    background: #042F2E;
+    color: #fff;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  /* Tabs */
+  nav.tabs {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.72);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 11px 18px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s, background .15s;
+    border-radius: 8px 8px 0 0;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .tab-btn.active {
+    color: #fff;
+    border-bottom-color: #2DD4BF;
+    background: rgba(255,255,255,0.12);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1440px;
+    margin: 22px auto 60px;
+    padding: 0 22px;
+  }
+  .tab-panel { display: none; animation: fadeIn .2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Grids */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 4px;
+    background: var(--navy);
+  }
+  .kpi-card.teal::before { background: var(--teal); }
+  .kpi-card.red::before { background: var(--red); }
+  .kpi-card.amber::before { background: #D97706; }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--navy); margin: 4px 0 2px; }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* 5 Trends Banner */
+  .trends-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+    gap: 14px;
+  }
+  .trend-box {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    transition: border-color .15s, transform .15s;
+  }
+  .trend-box:hover { border-color: #94A3B8; transform: translateY(-2px); }
+  .trend-box .t-num {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--teal);
+    background: var(--teal-bg);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .trend-box h4 { font-size: 14px; color: var(--navy); margin-bottom: 5px; }
+  .trend-box p { font-size: 12.5px; color: #475569; }
+
+  /* Comparison Bar Chart */
+  .chart-rows { display: flex; flex-direction: column; gap: 10px; }
+  .chart-row {
+    display: grid;
+    grid-template-columns: 190px 1fr 78px 90px;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .chart-row:hover { background: #F1F5F9; }
+  .c-label { font-size: 13px; font-weight: 600; color: var(--text); }
+  .c-label small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .bars-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .bar-track {
+    background: #E2E8F0;
+    height: 11px;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width .4s ease; }
+  .bar-early { background: #94A3B8; }
+  .bar-recent { background: linear-gradient(90deg, #0D9488, #14B8A6); }
+  .bar-recent.surge { background: linear-gradient(90deg, #DC2626, #F97316); }
+  .c-nums { font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+  .c-diff {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .diff-up { background: #FEE2E2; color: #B91C1C; }
+  .diff-down { background: #E2E8F0; color: #475569; }
+  .diff-flat { background: #E0F2FE; color: #0369A1; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* Filter Toolbar */
+  .toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .toolbar input[type="text"], .toolbar select {
+    padding: 8px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+  }
+  .toolbar input[type="text"] { min-width: 240px; flex: 1; }
+  .toolbar input:focus, .toolbar select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,118,110,0.12); }
+  .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .chip:hover { border-color: var(--navy); }
+  .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .chip.teal-active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .result-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Question Tables & Badges */
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+    padding: 11px 12px;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+  }
+  tbody td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:hover { background: #F8FAFC; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-recent { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-border); }
+  .b-early { background: #F1F5F9; color: #64748B; }
+  .b-sec-B { background: var(--red-bg); color: var(--red); }
+  .b-sec-A2 { background: var(--amber-bg); color: var(--amber); }
+  .b-sec-A1 { background: #E0F2FE; color: #0369A1; }
+  .b-poor { background: var(--red-bg); color: var(--red); }
+  .b-fair { background: var(--amber-bg); color: var(--amber); }
+  .b-good, .b-vgood { background: var(--green-bg); color: var(--green); }
+
+  .add-btn {
+    border: 1px solid #CBD5E1;
+    background: #fff;
+    color: var(--navy);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .add-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .add-btn.added { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  /* Matrix */
+  .matrix-table th { text-align: center; font-size: 12px; padding: 9px 6px; }
+  .matrix-table th.recent-col { background: #115E59; }
+  .matrix-table td { padding: 6px 5px; text-align: center; vertical-align: middle; font-size: 11.5px; }
+  .matrix-table td:first-child {
+    text-align: left;
+    font-weight: 700;
+    color: var(--navy);
+    padding-left: 12px;
+    min-width: 170px;
+    position: sticky;
+    left: 0;
+    background: #fff;
+    z-index: 2;
+    border-right: 2px solid var(--border);
+  }
+  .m-pill {
+    display: inline-block;
+    margin: 2px 1px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform .1s, box-shadow .1s;
+  }
+  .m-pill:hover { transform: scale(1.06); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .m-B { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+  .m-A2 { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .m-A1 { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+  .recent-cell { background: #F0FDFA; }
+
+  /* MC Cards Grid */
+  .mc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 14px;
+  }
+  .mc-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mc-rate-bar {
+    height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 4px;
+  }
+  .mc-rate-fill { height: 100%; border-radius: 999px; }
+  .mc-trap-box {
+    background: #FFFBEB;
+    border-left: 3px solid #D97706;
+    padding: 9px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12.5px;
+    color: #451A03;
+  }
+  .mc-trap-box.hidden-trap {
+    background: #F1F5F9;
+    border-left-color: #94A3B8;
+    color: #64748B;
+    cursor: pointer;
+    text-align: center;
+    user-select: none;
+  }
+
+  /* Pitfalls & Lesson Plan */
+  .pitfall-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 14px;
+  }
+  .pitfall-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .pitfall-card h4 { font-size: 14.5px; color: var(--navy); margin: 6px 0; }
+  .pitfall-card p { font-size: 12.5px; color: #334155; margin-bottom: 8px; }
+  .pitfall-tip {
+    background: #F0FDFA;
+    border-left: 3px solid var(--teal);
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #134E4A;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 620px; width: 100%;
+    padding: 24px 26px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 16px;
+    background: #F1F5F9; border: none; width: 30px; height: 30px;
+    border-radius: 999px; font-size: 16px; cursor: pointer; color: #475569;
+  }
+  .modal-close:hover { background: #E2E8F0; }
+
+  /* Utility buttons */
+  .btn {
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; transition: all .15s;
+  }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover { background: var(--navy-light); }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover { background: #0D9488; }
+  .btn-outline { background: #fff; border-color: #CBD5E1; color: var(--text); }
+  .btn-outline:hover { border-color: var(--navy); }
+  .btn-danger { background: var(--red-bg); color: var(--red); }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: #0F172A; color: #fff; padding: 10px 18px;
+    border-radius: 10px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    opacity: 0; transform: translateY(10px);
+    transition: all .25s; pointer-events: none; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 780px) {
+    .chart-row { grid-template-columns: 1fr; gap: 6px; }
+    .c-nums { text-align: left; }
+    .mc-grid, .pitfall-grid { grid-template-columns: 1fr; }
+    header { padding: 16px 14px 0; }
+    main { padding: 0 12px; }
+  }
+  @media print {
+    header, .toolbar, .add-btn, .cart-btn, .no-print { display: none !important; }
+    body { background: #fff; }
+    .card, .table-wrap { box-shadow: none; border: 1px solid #CBD5E1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>HKDSE 数学必修 (Compulsory Part) 题型演变与备课看板 <span class="pill">2012–2025 官方全量</span></h1>
+      <p>基于 HKEAA 14 年官方 Paper 1 + Candidates' Performance (CP) 报告整理 · 专为「告别老题、直击近年新考法」设计</p>
+    </div>
+    <div class="header-actions">
+      <span id="engineStatusPill" class="pill" style="font-size:12px;padding:5px 11px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);border-radius:999px;color:#E2E8F0;">⚪ 检测 PDF 引擎...</span>
+      <button class="cart-btn" onclick="switchTab('plan')">
+        🎄 我的圣诞备课清单 <span class="cart-count" id="cartBadge">0</span>
+      </button>
+    </div>
+  </div>
+  <nav class="tabs" id="mainTabs">
+    <button class="tab-btn active" data-tab="overview">📊 考情总览与新旧趋势</button>
+    <button class="tab-btn" data-tab="bank">🔍 P1 全量题库 (267题)</button>
+    <button class="tab-btn" data-tab="matrix">🗂️ 课题 × 年份矩阵</button>
+    <button class="tab-btn" data-tab="mc">🎯 P2 杀手 MC 精选 (78题)</button>
+    <button class="tab-btn" data-tab="plan">🎄 备课清单 & 高频避坑</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">收录官方年份</div>
+        <div class="kpi-val">2012 – 2025</div>
+        <div class="kpi-sub">共 14 年（资料库暂未含 2026）</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-label">Paper 1 全量校验</div>
+        <div class="kpi-val">267 题</div>
+        <div class="kpi-sub">每年 A1(35) + A2(35) + B(35) = 105分</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">近年最大涨幅课题</div>
+        <div class="kpi-val">圆与四心 +6.2分</div>
+        <div class="kpi-sub">由 8.8分/年 暴涨至 15.0分/年 (20-25)</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">官方 CP 杀手 MC</div>
+        <div class="kpi-val">78 题</div>
+        <div class="kpi-sub">含全港答对率、最强干扰项与陷阱解析</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>一、为什么学校讲的老题感觉过时？—— 2020–2025 五大考法升级</span>
+      </div>
+      <div class="card-sub">直接给学生看这一板块，5 分钟建立「跟紧最新考评局趋势」的信任感。</div>
+      <div class="trends-grid">
+        <div class="trend-box">
+          <span class="t-num">趋势 01 · 压轴大转移</span>
+          <h4>圆 + 四心 + 二次函数垄断 12 分压轴</h4>
+          <p>2021–2025 连续 5 年末题全为「含参配方法 + 图像变换 + 圆切线 + 三角形四心 + 几何性质」大综合，年均分值暴涨至 <strong>15.0 分</strong>。</p>
+        </div>
+        <div class="trend-box">
+          <span class="t-num">趋势 02 · 3D 重概念</span>
+          <h4>3D 三角学前移至 Q17/18，专杀空间感</h4>
+          <p>不再拼繁琐计算，专考「二面角」「点面最短距离」「中线倾角」，2020–2024 全港表现清一色 <strong>Poor (75%–90% 失分)</strong>。</p>
+        </div>
+        <div class="trend-box">
+          <span class="t-num">趋势 03 · 甲部微压轴</span>
+          <h4>Section A(2) 出现跨界陷阱题</h4>
+          <p>变分必带判别式/圆直径、多项式必追问「有理根/无理根个数」、甚至出现全港 Poor 的坐标内嵌正方形 (2024 Q12)。</p>
+        </div>
+        <div class="trend-box">
+          <span class="t-num">趋势 04 · 数列大跨界</span>
+          <h4>AS/GS 彻底告别纯套公式</h4>
+          <p>近年 Q16–Q18 几乎必融合「换底对数」「子项成等比」「韦达定理」与「二次不等式整数边界」。</p>
+        </div>
+        <div class="trend-box">
+          <span class="t-num">趋势 05 · P2 杀手集中</span>
+          <h4>低分 MC 高度集中在 5 个高危区</h4>
+          <p>四心坐标共线、线性规划含参最值、对数/指数图像、3D 二面角、扇形弓形面积——全是全港答对率 20%–30% 的提分金矿。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>二、15 大课题年均分值对比：早期 (2012–2019) vs 近年 (2020–2025)</span>
+        <div class="legend">
+          <span><i class="dot" style="background:#94A3B8"></i> 2012–2019 年均分</span>
+          <span><i class="dot" style="background:#14B8A6"></i> 2020–2025 年均分</span>
+          <span><i class="dot" style="background:#DC2626"></i> 近年暴涨核心</span>
+        </div>
+      </div>
+      <div class="card-sub">点击任意课题行，可一键跳转并自动筛选该课题的 14 年全量真题。</div>
+      <div class="chart-rows" id="topicChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>三、历年考情与压轴末题演变（2025 → 2012 倒序）</span></div>
+      <div class="card-sub">一眼对比 2020–2025 近年与早期压轴题的画风差异。</div>
+      <div class="table-wrap" style="box-shadow:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>年份</th><th>阶段</th><th>P1 均分</th><th>P2 均分</th><th>P2 低于30%低分项</th><th>压轴末题</th><th>压轴核心考点</th><th>Section B 全卷组合</th>
+            </tr>
+          </thead>
+          <tbody id="overviewTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: P1 QUESTION BANK -->
+  <section id="tab-bank" class="tab-panel">
+    <div class="toolbar">
+      <input type="text" id="qSearch" placeholder="🔍 搜索题干、细分考点或 CP 错因（如：垂心、配方法、无理根、二面角）..." oninput="renderBank()">
+      <select id="qYear" onchange="renderBank()"><option value="">全部年份 (12-25)</option></select>
+      <select id="qTopic" onchange="renderBank()"><option value="">全部 15 大课题</option></select>
+      <select id="qLevel" onchange="renderBank()">
+        <option value="">全部 CP 难度</option>
+        <option value="poor">🔴 仅看 Poor (高难/易失分)</option>
+        <option value="fair_poor">🟠 仅看 Fair + Poor (中上拉分)</option>
+        <option value="good_vgood">🟢 仅看 Good / Very good</option>
+      </select>
+      <div class="chip-group" id="eraChips">
+        <button class="chip teal-active" data-era="recent">仅看 2020–2025 近年</button>
+        <button class="chip" data-era="all">全部 14 年</button>
+        <button class="chip" data-era="early">2012–2019 早期</button>
+      </div>
+      <div class="chip-group" id="secChips">
+        <button class="chip active" data-sec="all">全部卷别</button>
+        <button class="chip" data-sec="B">Section B</button>
+        <button class="chip" data-sec="A(2)">Section A(2)</button>
+        <button class="chip" data-sec="A(1)">Section A(1)</button>
+      </div>
+      <button class="btn btn-outline" onclick="resetBankFilters()">重置</button>
+    </div>
+
+    <div class="result-bar">
+      <div id="bankSummary">加载中...</div>
+      <div style="font-size:12px;">💡 提示：默认优先显示 <strong>2020–2025 近年新题</strong>，点击每行右侧「+ 备课」可收入圣诞讲义清单</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:74px;">年份</th>
+            <th style="width:68px;">题号</th>
+            <th style="width:72px;">卷别</th>
+            <th style="width:52px;">分值</th>
+            <th style="width:155px;">一级课题</th>
+            <th style="width:190px;">细分考点</th>
+            <th>题目核心简述</th>
+            <th style="width:155px;">CP 全港评级</th>
+            <th style="width:240px;">CP 考评局高频错因</th>
+            <th style="width:86px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="bankTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: TOPIC x YEAR MATRIX -->
+  <section id="tab-matrix" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>15 大课题 × 14 年份全景交叉矩阵（2012–2025）</span>
+        <div class="legend">
+          <span><i class="dot" style="background:#FEE2E2;border:1px solid #FCA5A5"></i> Section B</span>
+          <span><i class="dot" style="background:#FEF3C7;border:1px solid #FCD34D"></i> Section A(2)</span>
+          <span><i class="dot" style="background:#EFF6FF;border:1px solid #BFDBFE"></i> Section A(1)</span>
+          <span><i class="dot" style="background:#115E59"></i> 2020–2025 近年列</span>
+        </div>
+      </div>
+      <div class="card-sub">点击任意题号徽章（例如 <strong>Q19</strong>），即可弹窗查看该题完整考点、CP 评级与全港错因，并一键加入备课清单！</div>
+      <div class="table-wrap" style="box-shadow:none;">
+        <table class="matrix-table" id="matrixTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: P2 KILLER MCs -->
+  <section id="tab-mc" class="tab-panel">
+    <div class="toolbar">
+      <input type="text" id="mcSearch" placeholder="🔍 搜索 MC 考点或陷阱（如：四心、线性规划、对数、二面角、弓形）..." oninput="renderMCs()">
+      <select id="mcTopic" onchange="renderMCs()"><option value="">全部课题</option></select>
+      <div class="chip-group" id="mcEraChips">
+        <button class="chip teal-active" data-mc-era="recent">仅看 2020–2025 近年</button>
+        <button class="chip" data-mc-era="all">全部 78 题</button>
+        <button class="chip" data-mc-era="under30">🔴 仅看答对率 &lt;30%</button>
+      </div>
+      <button class="btn btn-outline" id="toggleTrapsBtn" onclick="toggleAllTraps()">👁️ 隐藏陷阱解析（课堂互动模式）</button>
+    </div>
+    <div class="result-bar">
+      <div id="mcSummary"></div>
+      <div style="font-size:12px;">💡 上课时可点「隐藏陷阱解析」，先让学生看原题作答，再点击卡片揭晓全港答对率与考评局踩坑揭秘！</div>
+    </div>
+    <div class="mc-grid" id="mcGrid"></div>
+  </section>
+
+  <!-- TAB 5: LESSON PLAN & PITFALLS -->
+  <section id="tab-plan" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🎄 我的自定义圣诞备课清单（已选 <span id="planCountText">0</span> 题）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <button class="btn btn-teal" onclick="loadRecommendedPack()">✨ 一键载入「圣诞2节课冲星推荐题单」</button>
+          <button class="btn btn-primary" onclick="copyPlanText()">📋 复制文本（发家长/微信）</button>
+          <button class="btn btn-outline" onclick="window.print()">🖨️ 打印清单</button>
+          <button class="btn btn-danger" onclick="clearPlan()">清空</button>
+        </div>
+      </div>
+      <div class="card-sub">你在题库、矩阵或杀手 MC 页面勾选的题目都会自动汇总在这里（支持 ▲/▼ 调整讲义先后顺序，本地浏览器自动保存）。</div>
+
+      <!-- PDF GENERATOR CONTROL BOX -->
+      <div class="no-print" id="pdfExportPanel" style="background:linear-gradient(135deg,#F0FDFA 0%,#EFF6FF 100%);border:1.5px solid #99F6E4;border-radius:12px;padding:16px 18px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:#162E4D;">📄 原版 PDF 自动裁切拼接讲义生成器</div>
+            <div id="pdfEngineHint" style="font-size:12px;color:#475569;margin-top:2px;">正在检测本地 PDF 裁切引擎状态...</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-teal" id="exportPdfBtn" onclick="exportHandoutPdf()" style="padding:10px 18px;font-size:13.5px;box-shadow:0 4px 12px rgba(15,118,110,0.22);">📄 一键生成可打印 PDF 讲义</button>
+            <button class="btn btn-outline" id="openFolderBtn" onclick="openOutputFolder()" style="display:none;">📂 打开讲义文件夹</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
+          <div>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">讲义主标题</label>
+            <input type="text" id="pdfTitle" value="HKDSE Mathematics 圣诞冲刺精选讲义" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">副标题 / 学生姓名备注</label>
+            <input type="text" id="pdfSubtitle" value="聚焦 2020–2025 近年高频新考法 · 原版高清裁切汇编" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">Paper 1 裁切排版模式</label>
+            <select id="pdfLayoutMode" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;background:#fff;">
+              <option value="compact_ws">紧凑讲义版（去原卷横线 + 留简洁解答框 · 推荐）</option>
+              <option value="compact_tight">密集纯题干版（最省纸 · 仅留少量空隙）</option>
+              <option value="full_lines">原卷答题行版（一题一页 · 保留原卷横线）</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:#1E293B;align-items:center;">
+          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="optCover" checked> 生成封面与题目目录</label>
+          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="optMs" checked> 附官方 Marking Scheme 答案附录</label>
+          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="optCpTips" checked> 答案附 HKEAA CP 避坑提示框</label>
+        </div>
+        <div id="pdfExportStatus" style="margin-top:10px;font-size:12.5px;display:none;"></div>
+      </div>
+
+      <div id="planContent"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📅 圣诞两节课高价值备课节奏建议（针对反感“刷老题”的中六理科生）</span></div>
+      <div class="trends-grid" style="margin-top:12px;">
+        <div class="trend-box" style="background:#F0FDFA;border-color:#99F6E4;">
+          <span class="t-num">第 1 节（2 小时）· 近年压轴王牌</span>
+          <h4>二次函数变换 + 圆方程 + 三角形四心全打通</h4>
+          <p><strong>① 开场破冰 (15min)</strong>：打开「考情总览」给学生看 2020–2025 趋势图，直接建立专业信任；<br>
+          <strong>② 核心精讲 (85min)</strong>：主讲 <strong>2025 Q18 & Q19</strong>（或 2024 Q17 & Q19），归纳含参配方法、四心特征卡、切线外接圆直径大招；<br>
+          <strong>③ 杀手 MC 限时战 (20min)</strong>：挑 4 道 2021–2024 四心/二次函数 MC（如 2024 Q41、2023 Q35/Q39、2022 Q41）当场秒杀。</p>
+        </div>
+        <div class="trend-box" style="background:#FFFBEB;border-color:#FDE68A;">
+          <span class="t-num" style="background:#FEF3C7;color:#B45309;">第 2 节（2 小时）· 高性价比抢分 + 复盘</span>
+          <h4>3D 三角学 + 数列/对数跨界 + A(2) 零失误</h4>
+          <p><strong>① 核心精讲 (70min)</strong>：主攻 <strong>2024 Q18 / 2023 Q17</strong>（3D 三步法）+ <strong>2025 Q16–17 / 2023 Q18</strong>（对数与数列混合）；<br>
+          <strong>② A(2) 避坑速扫 (35min)</strong>：速扫多项式有理/无理根、变分判别式、圆台求积，确保甲部稳拿 65+/70；<br>
+          <strong>③ 错因总结 & Mock 复盘清单 (15min)</strong>：对照本节失分点，用「矩阵」勾出 Mock 前薄弱专题清单供课后定向跟进！</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⚠️ HKEAA 14 年 CP 报告高频踩坑总表（12 大必避地雷）</span></div>
+      <div class="card-sub">每条均来自考评局官方年报高频点评，讲课随手点出，学生听完极易有“一针见血”的获得感。</div>
+      <div class="pitfall-grid" id="pitfallGrid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"topics": [{"en": "Indices & Algebra", "cn": "指数与基础代数", "desc": "化简 / 主项 / 因式分解 / 复数"}, {"en": "Inequalities & Linear Programming", "cn": "不等式与线性规划", "desc": "复合不等式 / 二次不等式 / 线性规划"}, {"en": "Percentages, Ratios & Estimation", "cn": "百分数、比例与估算", "desc": "折扣盈亏 / 比例速率 / 测量误差"}, {"en": "Polynomials", "cn": "多项式与根的性质", "desc": "余式因式定理 / 除法恒等式 / 有理无理根"}, {"en": "Variation", "cn": "变分", "desc": "正反联变 / 部分变分 + 跨界应用"}, {"en": "Quadratic Functions & Equations", "cn": "二次函数与图像变换", "desc": "配方法顶点 / 平移反射缩放 / 判别式"}, {"en": "Exponential & Logarithmic Functions", "cn": "指数与对数函数", "desc": "对数方程组 / 换底 / 对数线性图像"}, {"en": "Sequences (AS / GS)", "cn": "等差与等比数列", "desc": "AS / GS 求和 / 对数与数列跨界"}, {"en": "Geometry & Triangles", "cn": "平面几何与圆基本性质", "desc": "全等相似证明 / 多边形 / 圆内角与弦切角"}, {"en": "Mensuration", "cn": "求积法", "desc": "扇形弓形 / 圆锥棱锥 / 台体与相似立体"}, {"en": "Coordinate Geometry & Transformation", "cn": "坐标几何与轨迹", "desc": "极坐标 / 坐标变换 / 直线斜率 / 轨迹"}, {"en": "Equations of Circles & Four Centres", "cn": "圆方程、切线与四心", "desc": "圆方程 / 切线 / 外心内心垂心形心"}, {"en": "Trigonometry (2D & 3D)", "cn": "三角学 (2D & 3D)", "desc": "正余弦定理 / 立体折纸 / 二面角与线面角"}, {"en": "Statistics", "cn": "统计学", "desc": "茎叶图箱线图 / 集中趋势 / 离差极值 / 标准分"}, {"en": "Probability & Combinatorics (P&C)", "cn": "概率与排列组合", "desc": "排列组合 / 互补事件 / 条件与无限等比概率"}], "topic_stats": [{"en": "Indices & Algebra", "cn": "指数与基础代数", "desc": "化简 / 主项 / 因式分解 / 复数", "total_q": 47, "total_m": 153, "early_avg": 12.0, "recent_avg": 9.5, "diff": -2.5, "recent_b": 0, "recent_poor": 0}, {"en": "Inequalities & Linear Programming", "cn": "不等式与线性规划", "desc": "复合不等式 / 二次不等式 / 线性规划", "total_q": 15, "total_m": 65, "early_avg": 4.5, "recent_avg": 4.8, "diff": 0.3, "recent_b": 1, "recent_poor": 0}, {"en": "Percentages, Ratios & Estimation", "cn": "百分数、比例与估算", "desc": "折扣盈亏 / 比例速率 / 测量误差", "total_q": 25, "total_m": 101, "early_avg": 7.0, "recent_avg": 7.5, "diff": 0.5, "recent_b": 0, "recent_poor": 0}, {"en": "Polynomials", "cn": "多项式与根的性质", "desc": "余式因式定理 / 除法恒等式 / 有理无理根", "total_q": 14, "total_m": 100, "early_avg": 7.0, "recent_avg": 7.3, "diff": 0.3, "recent_b": 0, "recent_poor": 2}, {"en": "Variation", "cn": "变分", "desc": "正反联变 / 部分变分 + 跨界应用", "total_q": 13, "total_m": 78, "early_avg": 5.1, "recent_avg": 6.2, "diff": 1.1, "recent_b": 0, "recent_poor": 0}, {"en": "Quadratic Functions & Equations", "cn": "二次函数与图像变换", "desc": "配方法顶点 / 平移反射缩放 / 判别式", "total_q": 12, "total_m": 89, "early_avg": 6.5, "recent_avg": 6.2, "diff": -0.3, "recent_b": 4, "recent_poor": 3}, {"en": "Exponential & Logarithmic Functions", "cn": "指数与对数函数", "desc": "对数方程组 / 换底 / 对数线性图像", "total_q": 4, "total_m": 14, "early_avg": 0.9, "recent_avg": 1.2, "diff": 0.3, "recent_b": 2, "recent_poor": 0}, {"en": "Sequences (AS / GS)", "cn": "等差与等比数列", "desc": "AS / GS 求和 / 对数与数列跨界", "total_q": 13, "total_m": 88, "early_avg": 6.9, "recent_avg": 5.5, "diff": -1.4, "recent_b": 5, "recent_poor": 1}, {"en": "Geometry & Triangles", "cn": "平面几何与圆基本性质", "desc": "全等相似证明 / 多边形 / 圆内角与弦切角", "total_q": 19, "total_m": 109, "early_avg": 8.5, "recent_avg": 6.8, "diff": -1.7, "recent_b": 1, "recent_poor": 0}, {"en": "Mensuration", "cn": "求积法", "desc": "扇形弓形 / 圆锥棱锥 / 台体与相似立体", "total_q": 15, "total_m": 104, "early_avg": 7.4, "recent_avg": 7.5, "diff": 0.1, "recent_b": 0, "recent_poor": 0}, {"en": "Coordinate Geometry & Transformation", "cn": "坐标几何与轨迹", "desc": "极坐标 / 坐标变换 / 直线斜率 / 轨迹", "total_q": 12, "total_m": 60, "early_avg": 3.9, "recent_avg": 4.8, "diff": 0.9, "recent_b": 0, "recent_poor": 1}, {"en": "Equations of Circles & Four Centres", "cn": "圆方程、切线与四心", "desc": "圆方程 / 切线 / 外心内心垂心形心", "total_q": 18, "total_m": 160, "early_avg": 8.8, "recent_avg": 15.0, "diff": 6.2, "recent_b": 6, "recent_poor": 7}, {"en": "Trigonometry (2D & 3D)", "cn": "三角学 (2D & 3D)", "desc": "正余弦定理 / 立体折纸 / 二面角与线面角", "total_q": 13, "total_m": 109, "early_avg": 8.6, "recent_avg": 6.7, "diff": -1.9, "recent_b": 5, "recent_poor": 5}, {"en": "Statistics", "cn": "统计学", "desc": "茎叶图箱线图 / 集中趋势 / 离差极值 / 标准分", "total_q": 31, "total_m": 169, "early_avg": 12.2, "recent_avg": 11.8, "diff": -0.4, "recent_b": 0, "recent_poor": 0}, {"en": "Probability & Combinatorics (P&C)", "cn": "概率与排列组合", "desc": "排列组合 / 互补事件 / 条件与无限等比概率", "total_q": 16, "total_m": 71, "early_avg": 5.8, "recent_avg": 4.2, "diff": -1.6, "recent_b": 6, "recent_poor": 0}], "overviews": [{"year": 2025, "era": "recent", "p1_candidates": "49454", "p1_mean": "55 / 105", "p2_mean": "24 / 45", "p2_unsat": "Q15, Q19, Q23, Q24, Q34, Q36 (<30%)", "q_count": 19, "finale_q": "Q19 (12分)", "finale_topic": "圆方程、切线与四心", "finale_sub": "圆与直线相切（判别式）+ 切线长度 + 内切圆与外接圆半径比较", "sec_b_summary": "概率与排列组合 + 指数与对数函数 + 等差与等比数列 + 二次函数与图像变换 + 圆方程、切线与四心"}, {"year": 2024, "era": "recent", "p1_candidates": "44943", "p1_mean": "56 / 105", "p2_mean": "27 / 45", "p2_unsat": "Q41 (<30%)", "q_count": 19, "finale_q": "Q19 (12分)", "finale_topic": "二次函数与图像变换", "finale_sub": "配方法、函数变换、等差/等比数列与坐标菱形压轴 (Completing the square, transformation, AS/GS & rhombus)", "sec_b_summary": "指数与对数函数 + 概率与排列组合 + 圆方程、切线与四心 + 三角学 (2D & 3D) + 二次函数与图像变换"}, {"year": 2023, "era": "recent", "p1_candidates": "44607", "p1_mean": "51 / 105", "p2_mean": "25 / 45", "p2_unsat": "Q16, Q37, Q40 (<30%)", "q_count": 19, "finale_q": "Q19 (12分)", "finale_topic": "圆方程、切线与四心", "finale_sub": "三角形四心（外心、垂心、内心）、共线性与面积比 (Four centres & coordinate geometry)", "sec_b_summary": "概率与排列组合 + 圆方程、切线与四心 + 三角学 (2D & 3D) + 等差与等比数列"}, {"year": 2022, "era": "recent", "p1_candidates": "44424", "p1_mean": "57 / 105", "p2_mean": "25 / 45", "p2_unsat": "Q30, Q40 (<30%)", "q_count": 19, "finale_q": "Q19 (12分)", "finale_topic": "圆方程、切线与四心", "finale_sub": "圆的切线与切点弦、直线方程、三角形内切圆与外接圆面积比", "sec_b_summary": "概率与排列组合 + 二次函数与图像变换 + 等差与等比数列 + 三角学 (2D & 3D) + 圆方程、切线与四心"}, {"year": 2021, "era": "recent", "p1_candidates": "45591", "p1_mean": "55 / 105", "p2_mean": "24 / 45", "p2_unsat": "Q8, Q37 (<30%)", "q_count": 19, "finale_q": "Q19 (12分)", "finale_topic": "圆方程、切线与四心", "finale_sub": "配方法求顶点、函数对称变换、三角形内切圆方程与矩形判别", "sec_b_summary": "概率与排列组合 + 不等式与线性规划 + 等差与等比数列 + 三角学 (2D & 3D) + 圆方程、切线与四心"}, {"year": 2020, "era": "recent", "p1_candidates": "47350", "p1_mean": "57 / 105", "p2_mean": "24 / 45", "p2_unsat": "Q38, Q39, Q40 (<30%)", "q_count": 19, "finale_q": "Q19 (12分)", "finale_topic": "三角学 (2D & 3D)", "finale_sub": "正余弦公式、四边形面积与3D斜置纸卡", "sec_b_summary": "概率与排列组合 + 等差与等比数列 + 二次函数与图像变换 + 平面几何与圆基本性质 + 三角学 (2D & 3D)"}, {"year": 2019, "era": "early", "p1_candidates": "N/A (CP未列明)", "p1_mean": "N/A (CP未列明)", "p2_mean": "27 / 45", "p2_unsat": "Q16, Q18 (<30%)", "q_count": 19, "finale_q": "Q19 (12分)", "finale_topic": "二次函数与图像变换", "finale_sub": "二次函数、图像变换、配方法、外接圆最值与四点共圆", "sec_b_summary": "概率与排列组合 + 等差与等比数列 + 圆方程、切线与四心 + 三角学 (2D & 3D) + 二次函数与图像变换"}, {"year": 2018, "era": "early", "p1_candidates": "N/A (CP未列明)", "p1_mean": "N/A (CP未列明)", "p2_mean": "23 / 45", "p2_unsat": "Q6, Q17, Q19, Q33, Q39, Q40, Q43 (<30%)", "q_count": 19, "finale_q": "Q19 (12分)", "finale_topic": "圆方程、切线与四心", "finale_sub": "圆的方程、切线条件与三角形内切圆", "sec_b_summary": "概率与排列组合 + 等差与等比数列 + 三角学 (2D & 3D) + 二次函数与图像变换 + 圆方程、切线与四心"}, {"year": 2017, "era": "early", "p1_candidates": "N/A (CP未列明)", "p1_mean": "N/A (CP未列明)", "p2_mean": "26 / 45", "p2_unsat": "Q20, Q41 (<30%)", "q_count": 19, "finale_q": "Q19 (13分)", "finale_topic": "三角学 (2D & 3D)", "finale_sub": "正弦定理、三维相似三角形、平面倾角、投影面积", "sec_b_summary": "指数与对数函数 + 等差与等比数列 + 概率与排列组合 + 二次函数与图像变换 + 三角学 (2D & 3D)"}, {"year": 2016, "era": "early", "p1_candidates": "N/A (CP未列明)", "p1_mean": "N/A (CP未列明)", "p2_mean": "27 / 45", "p2_unsat": "无<30%项（重点低分题: Q25, Q26, Q34, Q36, Q39，35%-38%）", "q_count": 20, "finale_q": "Q20 (12分)", "finale_topic": "圆方程、切线与四心", "finale_sub": "内心与外心共线性质、外接圆方程、切线与梯形面积", "sec_b_summary": "概率与排列组合 + 统计学 + 等差与等比数列 + 二次函数与图像变换 + 三角学 (2D & 3D) + 圆方程、切线与四心"}, {"year": 2015, "era": "early", "p1_candidates": "N/A (CP未列明)", "p1_mean": "N/A (CP未列明)", "p2_mean": "27 / 45", "p2_unsat": "Q17, Q37, Q45 (<30%)", "q_count": 19, "finale_q": "Q19 (13分)", "finale_topic": "三角学 (2D & 3D)", "finale_sub": "正余弦定理、面积变化分析、三维折纸棱锥体积", "sec_b_summary": "统计学 + 概率与排列组合 + 等差与等比数列 + 二次函数与图像变换 + 三角学 (2D & 3D)"}, {"year": 2014, "era": "early", "p1_candidates": "N/A (CP未列明)", "p1_mean": "N/A (CP未列明)", "p2_mean": "25 / 45", "p2_unsat": "Q17, Q21, Q39 (<30%)", "q_count": 19, "finale_q": "Q19 (13分)", "finale_topic": "概率与排列组合", "finale_sub": "无限等比级数概率、排列组合概率、数学期望、全概率", "sec_b_summary": "指数与对数函数 + 等差与等比数列 + 三角学 (2D & 3D) + 不等式与线性规划 + 概率与排列组合"}, {"year": 2013, "era": "early", "p1_candidates": "N/A (CP未列明)", "p1_mean": "N/A (CP未列明)", "p2_mean": "23 / 45", "p2_unsat": "Q14, Q34, Q39, Q40 (<30%)", "q_count": 19, "finale_q": "Q19 (13分)", "finale_topic": "等差与等比数列", "finale_sub": "递推与等比数列求和 (GS)、对数方程、指数不等式比较", "sec_b_summary": "统计学 + 概率与排列组合 + 二次函数与图像变换 + 三角学 (2D & 3D) + 等差与等比数列"}, {"year": 2012, "era": "early", "p1_candidates": "N/A (CP未列明)", "p1_mean": "N/A (CP未列明)", "p2_mean": "26 / 45", "p2_unsat": "Q40 (30%)", "q_count": 19, "finale_q": "Q19 (13分)", "finale_topic": "等差与等比数列", "finale_sub": "等比数列求和 (GS)、对数解指数不等式、应用题建模", "sec_b_summary": "统计学 + 概率与排列组合 + 圆方程、切线与四心 + 三角学 (2D & 3D) + 等差与等比数列"}], "p1": [{"id": "P1-2025-Q1", "year": 2025, "era": "recent", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "正指数化简", "brief": "化简 (x^4 y^-5)^3 / (x y^2) 并以正指数表示", "cp_rating": "Very good (~90%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2025-Q2", "year": 2025, "era": "recent", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "代数分式通分化简", "brief": "化简 1/(3d-4) - 2/(6d+5)", "cp_rating": "Very good (>80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2025-Q3", "year": 2025, "era": "recent", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "比例与一次方程", "brief": "已知 2m+3n=999 且 m:n=8:7，求 n", "cp_rating": "Very good (~80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2025-Q4", "year": 2025, "era": "recent", "q": 4, "section": "A(1)", "marks": 3, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "坐标旋转与平移、三点共线", "brief": "点A绕原点顺时针转90°得B，上移t至C，由A、O、C共线求t", "cp_rating": "a: Good / b: Good", "cp_mistakes": "(b)部分考生误以为 AO=OC", "level": "good"}, {"id": "P1-2025-Q5", "year": 2025, "era": "recent", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解（提公因式+平方差+分组）", "brief": "分解 10pr-6qr、25p^2-9q^2 及组合式 25p^2-9q^2-10pr+6qr", "cp_rating": "Very good (>75%)", "cp_mistakes": "少数考生将 25p^2-9q^2 误写成 (5p-3q)^2", "level": "vgood"}, {"id": "P1-2025-Q6", "year": 2025, "era": "recent", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合不等式(or)与最大整数解", "brief": "解 (6x+1)/2 < x-8 或 3x <= -21 并写出最大整数解", "cp_rating": "a: Very good / b: Good (~65%)", "cp_mistakes": "(b)约35%考生未能正确写出最大整数解", "level": "good"}, {"id": "P1-2025-Q7", "year": 2025, "era": "recent", "q": 7, "section": "A(1)", "marks": 5, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数（折扣、标价、成本、盈亏判断）", "brief": "已知售价$378（60%折扣）及标价高出成本75%，求标价、成本并判断盈亏", "cp_rating": "a: Very good (>75%) / b: Very good / c: Good (>65%)", "cp_mistakes": "(a)少数考生误将60%折扣算作40%折扣", "level": "good"}, {"id": "P1-2025-Q8", "year": 2025, "era": "recent", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "全等三角形证明 + 相似三角形求周长", "brief": "证明 △SUW ≅ △TVW，并利用相似三角形求 △TVX 周长", "cp_rating": "a: Good / b: Good", "cp_mistakes": "(a)误以为W是UV中点；(b)误把△VWX周长当作答案", "level": "good"}, {"id": "P1-2025-Q9", "year": 2025, "era": "recent", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "频数分布表、中位数反推未知频数范围、最大标准差", "brief": "已知中位数为7，求未知频数s的最小/最大值及分布的最大可能标准差", "cp_rating": "a: Good / b: Good (~60%) / c: Fair", "cp_mistakes": "(c)许多考生难以确定s最值，导致无法求出最大可能标准差", "level": "fair"}, {"id": "P1-2025-Q10", "year": 2025, "era": "recent", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "余式定理、因式定理、有理根判定", "brief": "由余式与整除条件求三次多项式系数h、k，并判断f(x)=0所有根是否均为有理数", "cp_rating": "a: Very good / b: Good", "cp_mistakes": "(a)少数误代f(2)=-45；(b)部分考生误以为整数-1和3不是有理数", "level": "good"}, {"id": "P1-2025-Q11", "year": 2025, "era": "recent", "q": 11, "section": "A(2)", "marks": 6, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变分 + 二次方程判别式", "brief": "p(x)部分随x、部分随x^2正变，求p(x)及使p(x)=c有两相异实根的c范围", "cp_rating": "a: Very good (>85%) / b: Good (~50%)", "cp_mistakes": "(b)约半数失分，部分考生误将判别式条件写成 Δ>=0", "level": "good"}, {"id": "P1-2025-Q12", "year": 2025, "era": "recent", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "茎叶图 + 箱线图 + 极差/IQR与离差比较", "brief": "由极差与IQR差值求茎叶图未知叶w，结合箱线图求上四分位数变化并比较离散度", "cp_rating": "a: Very good (>75%) / b(i): Good (>50%) / b(ii): Good (>50%)", "cp_mistakes": "(a)少数误以为IQR=25kg；(b)(i)部分考生误把IQR变化当成上四分位数变化", "level": "good"}, {"id": "P1-2025-Q13", "year": 2025, "era": "recent", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "轨迹（垂直平分线）+ 直线方程 + 坐标四边形面积", "brief": "动点满足MP=NP得轨迹Γ，描述几何关系、求L方程及四边形ONQR面积", "cp_rating": "a: Very good / b: Fair / c: Fair", "cp_mistakes": "(a)少数误答角平分线；(b)未意识到Γ过MN中点；(c)误以为△ORN与△NRQ面积相等", "level": "fair"}, {"id": "P1-2025-Q14", "year": 2025, "era": "recent", "q": 14, "section": "A(2)", "marks": 9, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "圆锥与平截头体(Frustum)体积表面积 + 熔铸正方体比较", "brief": "求截出的平截头体X体积与总表面积，并与熔铸成的等体积正方体总表面积比较", "cp_rating": "a: Good / b: Good / c: Good", "cp_mistakes": "(a)混淆圆锥与圆柱体积公式；(b)遗漏平截头体的上下两个圆底面", "level": "good"}, {"id": "P1-2025-Q15", "year": 2025, "era": "recent", "q": 15, "section": "B", "marks": 4, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合抽样概率（全同色/全不同色）", "brief": "8白4红1黑盘子任抽3个，求全同色及全不同色概率", "cp_rating": "a: Very good (>70%) / b: Good", "cp_mistakes": "(b)部分考生误用对立事件(1-全同色)计算全不同色概率", "level": "good"}, {"id": "P1-2025-Q16", "year": 2025, "era": "recent", "q": 16, "section": "B", "marks": 4, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "subtopics": "对数方程组、换底公式、换元与范围舍根", "brief": "由联立对数方程换元u=log_3 y证明二次方程，并结合0<x<y求x", "cp_rating": "a: Fair / b: Fair", "cp_mistakes": "(a)不熟练对数运算法则；(b)忽略 0<x<y 条件未舍去不合理解", "level": "fair"}, {"id": "P1-2025-Q17", "year": 2025, "era": "recent", "q": 17, "section": "B", "marks": 6, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等差与等比混合（子项成GS）+ 等差求和二次不等式", "brief": "AS中T(9),T(47),T(199)成GS且T(47)=456，求T(1)及使前n项和大于10^6的最小n", "cp_rating": "a: Fair / b: Fair", "cp_mistakes": "(a)混淆等差与等比数列性质；(b)解不出求和产生的二次不等式", "level": "fair"}, {"id": "P1-2025-Q18", "year": 2025, "era": "recent", "q": 18, "section": "B", "marks": 9, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "含参配方法求顶点 + 平移 + 垂心(Orthocentre) + 四点共圆", "brief": "配方法表顶点R，平移得顶点S，已知△RST垂心在原点求T，再结合垂直与四点共圆求k", "cp_rating": "a: Fair (<50%) / b(i): Poor / b(ii): Poor", "cp_mistakes": "(a)过半数无法用配方法表示R；(b)(i)混淆S与T；(b)(ii)误以为U在直线RS上", "level": "poor"}, {"id": "P1-2025-Q19", "year": 2025, "era": "recent", "q": 19, "section": "B", "marks": 12, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆与直线相切（判别式）+ 切线长度 + 内切圆与外接圆半径比较", "brief": "由圆过点及与L相切求方程系数；结合切线PQ=25求cos∠IPQ和IQ，判断外接圆半径r>PQ是否成立", "cp_rating": "a: Fair / b(i): Poor / b(ii): Poor / b(iii): Poor", "cp_mistakes": "(a)误以为L过(-10,9)；(b)未发现IP水平及IP=10；(b)(iii)未意识到△PQR外心在三角形外部", "level": "poor"}, {"id": "P1-2024-Q1", "year": 2024, "era": "recent", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "代数分式通分化简 (Algebraic fractions)", "brief": "化简 2/(4h-7) - 3/(6h-5)", "cp_rating": "Very good (~80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2024-Q2", "year": 2024, "era": "recent", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "主项变换 (Change of subject)", "brief": "将公式 (Ax+C)/B = 3x 的主项变换为 x", "cp_rating": "Very good (~85%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2024-Q3", "year": 2024, "era": "recent", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解 (Factorization)", "brief": "因式分解 (a) 6r^2 - 13rs - 28s^2；(b) 4r - 14s + 6r^2 - 13rs - 28s^2", "cp_rating": "Very good (~80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2024-Q4", "year": 2024, "era": "recent", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式 (Compound linear inequalities)", "brief": "(a) 解复合不等式 (5x+7)/4 - 1 < 2x 及 3x+9 ≥ 0；(b) 写出同时满足两不等式的最小整数", "cp_rating": "(a) Very good; (b) Good (~65%)", "cp_mistakes": "无明显失误", "level": "good"}, {"id": "P1-2024-Q5", "year": 2024, "era": "recent", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "比例与代数分式求值 (Ratios)", "brief": "已知 5a = 6c 及 (2b+7c)/(b+c) = 4，求 (5a+8b)/(2b+3c)", "cp_rating": "Very good", "cp_mistakes": "少数考生误以为 a:c = 5:6", "level": "vgood"}, {"id": "P1-2024-Q6", "year": 2024, "era": "recent", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数（标价、折扣、盈利）(Percentages: marked price, discount & profit)", "brief": "标价比成本高 40%，以 25% 折扣售出后盈利 $13，求标价", "cp_rating": "Very good (~75%)", "cp_mistakes": "少数考生混淆标价 (marked price) 与售价 (selling price)", "level": "vgood"}, {"id": "P1-2024-Q7", "year": 2024, "era": "recent", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "极坐标、共线判断与三角形周长 (Polar coordinates)", "brief": "极点 O，P(11, 59°), Q(60, 149°), R(144, 239°)：(a) 求 ∠POQ；(b) 判断 P,O,R 是否共线；(c) 求 △PQR 周长", "cp_rating": "(a) Very good (>80%); (b) Good (~50%); (c) Good", "cp_mistakes": "(c) 部分考生误答成 △PQR 的面积而非周长", "level": "good"}, {"id": "P1-2024-Q8", "year": 2024, "era": "recent", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "全等三角形证明与多边形面积 (Congruent triangles & area)", "brief": "AC 与 BD 交于 E，∠ACB = ∠ADB = 90° 且 AD = BC：(a) 证 △ABC ≅ △BAD；(b) 已知 AD=12, DE=9 cm，求五边形 ABCED 面积", "cp_rating": "(a) Good; (b) Very good", "cp_mistakes": "(a) 部分考生未意识到 AB 是 △ABC 与 △BAD 的公共边", "level": "good"}, {"id": "P1-2024-Q9", "year": 2024, "era": "recent", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "频数分布表、基础概率与集中趋势 (Frequency table, probability & averages)", "brief": "钥匙数量频数表（含未知数 k），随机抽 1 人持多于 6 条钥匙的概率为 5/18：(a) 求 k；(b) 写出平均数、众数及中位数", "cp_rating": "(a) Very good (~80%); (b) Very good", "cp_mistakes": "(b) 少数考生误以为众数 (mode) 是频数 10（而非对应数据值 3）", "level": "vgood"}, {"id": "P1-2024-Q10", "year": 2024, "era": "recent", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变分与二次方程判别式 (Partial variation & discriminant)", "brief": "g(x) 一部分为常数，另一部分随 x 正变，已知 g(-3)=-21, g(7)=9：(a) 求 g(x)；(b) h(x) = x g(x) + k 的所有根为实数，求 k 的取值范围", "cp_rating": "(a) Very good (~85%); (b) Good", "cp_mistakes": "(b) 部分考生误以为方程 h(x)=0 的判别式等于 0（而非 ≥ 0）", "level": "good"}, {"id": "P1-2024-Q11", "year": 2024, "era": "recent", "q": 11, "section": "A(2)", "marks": 7, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "茎叶图未知数与分域/四分位距极值 (Stem-and-leaf diagram, range & IQR)", "brief": "含未知叶 a,b 的 20 个数据茎叶图平均数为 30：(a) 求 a,b；(b) 求最小可能分域；(c) 求最大可能四分位距", "cp_rating": "(a) Very good; (b) Good (~65%); (c) Good", "cp_mistakes": "(c) 部分考生误求最小可能四分位距 (least possible IQR) 而非最大可能四分位距", "level": "good"}, {"id": "P1-2024-Q12", "year": 2024, "era": "recent", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "直线斜率与坐标系内嵌正方形 (Slope of straight line & inscribed square)", "brief": "(a) 正方形 ABCD 顶点 A,B 在正 x 轴，C 在 y=mx 上，以 m 表示 OD 斜率；(b) M(6,5), N(10,0)，正方形 PQRS 顶点 P∈OM, Q∈MN, R,S∈x 轴，求 P 的 x 坐标", "cp_rating": "(a) Poor; (b) Poor", "cp_mistakes": "(a) 大多数考生误以为 OD ⊥ OC，无法以 m 表示 OD 斜率；(b) 大多数考生误以为 P 是 OM 中点，未能求出 P 的 x 坐标", "level": "poor"}, {"id": "P1-2024-Q13", "year": 2024, "era": "recent", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "正四棱锥、棱台体积与相似立体判断 (Pyramid, frustum & similar solids)", "brief": "底边 64 cm、高 24 cm 的正四棱锥截成棱台 X 与高 18 cm 的小棱锥 Y：(a) 求 X 体积；(b) 另一高 3 cm、总表面积 960 cm^2 的棱台 Z，判断 X 与 Z 是否相似", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a) 部分考生混淆棱锥 (pyramid) 与棱柱 (prism) 的体积公式；(b) 许多考生计算棱台 X 的总表面积有困难，无法正确解释为何 X 与 Z 不相似", "level": "fair"}, {"id": "P1-2024-Q14", "year": 2024, "era": "recent", "q": 14, "section": "A(2)", "marks": 8, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "余式定理、因式定理与无理根个数 (Remainder/Factor theorem & irrational roots)", "brief": "F(x) = (6x^2+x+p)(qx^2+rx-10) 常数项为 40：(a) 求 p；(b) 除以 x+1 余 -12 且可被 x-2 整除：(i) 求 q,r，(ii) 求 F(x)=0 的无理根个数", "cp_rating": "(a) Good (>60%); (b)(i) Good; (b)(ii) Fair", "cp_mistakes": "(a) 部分考生未意识到 -10p = 40；(b)(i) 部分考生忽略 F(-1) = -12 及 F(2) = 0；(b)(ii) 许多考生混淆无理根 (irrational roots) 与虚根 (imaginary roots)", "level": "fair"}, {"id": "P1-2024-Q15", "year": 2024, "era": "recent", "q": 15, "section": "B", "marks": 3, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "subtopics": "对数线性关系图像 (Linear relation on logarithmic axes)", "brief": "log_9(y) 是 log_3(x) 的线性函数，其直线斜率为 4 且过 (5, 22)，以 x 表示 y", "cp_rating": "Fair", "cp_mistakes": "许多考生误用对数运算法则，未能以 x 正确表示 y", "level": "fair"}, {"id": "P1-2024-Q16", "year": 2024, "era": "recent", "q": 16, "section": "B", "marks": 4, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合抽样概率 (Combinatorial probability)", "brief": "袋中有 16 个红杯、4 个白杯，同时随机抽 5 个：(a) 求恰有 1 个白杯的概率；(b) 求最多有 3 个红杯的概率", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分考生误用互补事件 (complementary events) 概念，未能正确求出概率", "level": "good"}, {"id": "P1-2024-Q17", "year": 2024, "era": "recent", "q": 17, "section": "B", "marks": 8, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "垂直平分线轨迹、圆方程与切线三角形外接圆 (Locus, circle equation & circumcircle)", "brief": "Q(10,-1), R(-4,-9)：(a) 轨迹 Γ 满足 PQ=PR，写几何关系并求 Γ 方程；(b) 圆 C 过 Q,R,(4,3)：(i) 求 C 方程，(ii) 过 U(10,4) 作切线 UV,UW，判断 △UVW 外接圆面积是否大于 100", "cp_rating": "(a)(i) Very good; (a)(ii) Good; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(a)(i) 少数考生误以为 Γ 是 QR 的角平分线；(b)(i) 许多考生未意识到圆心是 Γ 与 RS 垂直平分线的交点；(b)(ii) 大多数考生未意识到 GU（G 为圆心）是 △UVW 外接圆的直径，无法判断面积是否大于 100", "level": "poor"}, {"id": "P1-2024-Q18", "year": 2024, "era": "recent", "q": 18, "section": "B", "marks": 8, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "2-D 余弦/正弦公式与 3-D 折叠点面最短距离 (2-D & 3-D trigonometry)", "brief": "(a) 四边形 PQRS 中已知边角求 (i) QS，(ii) ∠RQS；(b) 沿 QS 折叠使两平面夹角为 80°：(i) 求 R 到平面 PQS 最短距离，(ii) X 在平面 QRS 上，判断 PX > 8 cm 的声称是否必然正确", "cp_rating": "(a)(i) Good (>50%); (a)(ii) Good; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(a)(ii) 部分考生混淆 ∠RQS 与 ∠QSR；(b)(i) 许多考生误以为 PR 垂直于平面 PQS；(b)(ii) 大多数考生未意识到 P 与 X 的距离至少等于 P 到平面 QRS 的最短距离", "level": "poor"}, {"id": "P1-2024-Q19", "year": 2024, "era": "recent", "q": 19, "section": "B", "marks": 12, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "配方法、函数变换、等差/等比数列与坐标菱形压轴 (Completing the square, transformation, AS/GS & rhombus)", "brief": "f(x) = 2x^2+4mx+8x+2m^2+8m+n (mn<0) 顶点 P：(a) 配方法表 P；(b) 描述 f(x) → f(x/5)+7 的几何变换；(c) Q 为变换后顶点，结合 AS/GS 求 (i) P,Q 坐标，(ii) R(3t+27,t), S(3t+3,2t-3)，判断 PQRS 能否为菱形", "cp_rating": "(a) Fair (>50% unable); (b) Fair; (c)(i) Poor; (c)(ii) Poor", "cp_mistakes": "(a) 过半考生未能用配方法求出顶点 P；(b) 许多考生误以为变换是沿 y 轴放大 5 倍再向下平移 7 单位；(c)(i) 大多数考生无法以 m,n 表示 Q 坐标；(c)(ii) 大多数考生因未求出 P,Q 坐标而无法解释为何 PQRS 可能是菱形", "level": "poor"}, {"id": "P1-2023-Q1", "year": 2023, "era": "recent", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "主项变换 (Change of subject)", "brief": "将公式 5/(h+k) = k/(h-3) 的主项变换为 h", "cp_rating": "Very good (~80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2023-Q2", "year": 2023, "era": "recent", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "正指数化简 (Laws of indices)", "brief": "化简 (x^-8 y) / (x^7 y^9)^-6 并以正指数表示答案", "cp_rating": "Very good (~80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2023-Q3", "year": 2023, "era": "recent", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "量度误差与估算 (Estimation & measurement errors)", "brief": "每包芝士量得 220 g（准至最接近的 10 g），判断 250 包总重量能否量得 53.6 kg（准至最接近的 0.1 kg）", "cp_rating": "Good", "cp_mistakes": "无明显失误", "level": "good"}, {"id": "P1-2023-Q4", "year": 2023, "era": "recent", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式 (Compound linear inequalities)", "brief": "(a) 解复合不等式 3x+2 > (4x-5)/2 及 3x-2 < 7；(b) 求满足条件的负整数个数", "cp_rating": "(a) Very good (>80%); (b) Very good (~85%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2023-Q5", "year": 2023, "era": "recent", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数应用题 (Percentages)", "brief": "女乘客比男乘客多 40%，24 名女乘客下车后男乘客反比女乘客多 40%，求男乘客人数", "cp_rating": "Very good", "cp_mistakes": "少数考生误以为原本男乘客比女乘客多 40%", "level": "vgood"}, {"id": "P1-2023-Q6", "year": 2023, "era": "recent", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "连比与代数求值 (Ratios)", "brief": "已知 7a = 6b 及 (4a-3c)/(2b-c) = 9，求 (a) a:b:c；(b) (5a+8b)/(7b+3c)", "cp_rating": "(a) Good; (b) Good", "cp_mistakes": "(a) 部分考生误设 a = 6 及 b = 7（未引入比例常数或用错特值导致混淆）", "level": "good"}, {"id": "P1-2023-Q7", "year": 2023, "era": "recent", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "圆的基本性质求角 (Basic properties of circles)", "brief": "PR 为圆 PQRS 直径，PR 与 QS 交于 T，已知 ∠PSQ = 41° 及 ∠PTQ = 68°，求 ∠RQS 与 ∠PQS", "cp_rating": "Very good (~70%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2023-Q8", "year": 2023, "era": "recent", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "相似三角形证明与勾股定理逆定理 (Similar triangles & converse of Pythagoras' theorem)", "brief": "AB 与 CD 交于 E 且 AC ∥ DB；(a) 证 △ACE ~ △BDE；(b) 给定边长判断 △BDE 是否为直角三角形", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分考生未意识到直角三角形的斜边 (hypotenuse) 必须是最长边", "level": "good"}, {"id": "P1-2023-Q9", "year": 2023, "era": "recent", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "茎叶图、集中趋势与基础概率 (Stem-and-leaf diagram & probability)", "brief": "已知每周工时茎叶图（含未知叶 a）分域为 27；(a) 求平均数与众数；(b) 求随机抽出工人每周工时超过众数的概率", "cp_rating": "(a) Very good (>75%); (b) Very good (>75%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2023-Q10", "year": 2023, "era": "recent", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "轨迹（垂直平分线）、直线方程与圆方程 (Locus, straight line & equation of circle)", "brief": "动点 P 轨迹 Γ 满足 PA = PB：(a) 写 Γ 与 AB 的几何关系；(b) 已知 A(2,-4) 及 Γ: 3x+y-12=0，求 (i) AB 方程，(ii) 以 AB 为直径的圆方程", "cp_rating": "(a) Good (~65%); (b)(i) Good (~50%); (b)(ii) Fair", "cp_mistakes": "(a) 部分考生误以为 Γ 与 AB 平行；(b)(i) 部分考生忽略 Γ 是 AB 的垂直平分线；(b)(ii) 许多考生忽略圆心为 AB 与 Γ 的交点，未能求出圆方程", "level": "fair"}, {"id": "P1-2023-Q11", "year": 2023, "era": "recent", "q": 11, "section": "A(2)", "marks": 7, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "频数分布表、四分位距、方差与数据变动 (Frequency table, IQR, variance & data change)", "brief": "计算器数量分布表（含未知频数 n）平均数为 2：(a) 求中位数、四分位距及方差；(b) 2 名学生退学后平均数不变，判断分域是否改变", "cp_rating": "(a) Very good; (b) Fair", "cp_mistakes": "(a) 少数考生混淆方差 (variance) 与标准差 (standard deviation)；(b) 许多考生忽略退学后平均数维持不变的条件", "level": "fair"}, {"id": "P1-2023-Q12", "year": 2023, "era": "recent", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变分结合坐标圆周长 (Partial variation & circle geometry)", "brief": "f(x) 一部分为常数，另一部分随 x^2 正变，已知 f(10)=62, f(15)=122：(a) 求 f(5)；(b) U(0,u), V(5,v) 在 y=f(x) 上，过 V 的水平线交 y 轴于 W，求过 U,V,W 的圆 C 周长（以 π 表示）", "cp_rating": "(a) Very good (>75%); (b) Fair", "cp_mistakes": "(b) 许多考生忽略 UV 是圆 C 的直径，未能以 π 表示圆周长", "level": "fair"}, {"id": "P1-2023-Q13", "year": 2023, "era": "recent", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "多项式除法、余式与有理根 (Division algorithm & rational roots)", "brief": "h(x) = 3x^4+ax^3-16x^2+bx+c 除以 g(x) = x^3+5x^2-12x-1 的商式等于余式：(a) 求商式；(b) 求方程 h(x)=0 的有理根个数", "cp_rating": "(a) Good; (b) Poor", "cp_mistakes": "(a) 部分考生未意识到商式 (quotient) 是一次多项式；(b) 大多数考生忽略 0 是 h(x)=0 的一个根，未能正确求得有理根个数", "level": "poor"}, {"id": "P1-2023-Q14", "year": 2023, "era": "recent", "q": 14, "section": "A(2)", "marks": 8, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "圆锥、圆台体积与重铸球体 (Cone, frustum & melted spheres)", "brief": "直立实心圆锥底半径 14 cm，曲面面积 700π cm^2：(a) 求高；(b) 截成小圆锥 X 与圆台 Y（Y 曲面面积为 X 的 15 倍），求 (i) Y 的体积（以 π 表示），(ii) 将 Y 重铸成 2 个全等实心球后每球的直径", "cp_rating": "(a) Good (~65%); (b)(i) Fair; (b)(ii) Fair", "cp_mistakes": "(b)(i) 许多考生误以为圆锥 X 与圆台 Y 相似，未能求出 Y 的体积；(b)(ii) 许多考生误以为 Y 被重铸成 1 个（而非 2 个）实心球体", "level": "fair"}, {"id": "P1-2023-Q15", "year": 2023, "era": "recent", "q": 15, "section": "B", "marks": 4, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合抽球与两阶段条件概率 (Combinatorial probability)", "brief": "盒中有 5 红 4 黑球，随机抽 2 球：(a) 求两球皆红的概率；(b) 将抽出的 2 球放入含 8 红球的袋中再抽 3 球，求 3 球同色的概率", "cp_rating": "(a) Very good; (b) Fair", "cp_mistakes": "(b) 许多考生误用互补事件 (complementary events) 概念，未能正确求出 3 球同色的概率", "level": "fair"}, {"id": "P1-2023-Q16", "year": 2023, "era": "recent", "q": 16, "section": "B", "marks": 5, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "二次方程根与系数关系、直线与圆交点比例 (Roots of quadratic & line-circle intersection)", "brief": "(a) 方程 x^2+ax+b=0 两根为 p, 5p，证 5a^2 = 36b；(b) 直线 y=mx 与圆 x^2+y^2-6x-12y+20=0 交于 Q, R 且 OQ:QR = 1:4，求 m", "cp_rating": "(a) Fair; (b) Poor (>75% unable)", "cp_mistakes": "(a) 许多考生未能给出完整证明；(b) 大多数考生未意识到 OQ:OR = 1:5，且错误使用判别式 (discriminant) 求解", "level": "poor"}, {"id": "P1-2023-Q17", "year": 2023, "era": "recent", "q": 17, "section": "B", "marks": 6, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "正弦公式与 3-D 棱锥二面角 (Sine formula & 3-D angle between planes)", "brief": "(a) △WXY 中 WX=6, XY=5, ∠WYX=70°，求 ∠XWY；(b) 棱锥 WXYZ（WZ=XZ=YZ）底面为 WXY，WZ 与底面夹角 30°，判断平面 △WXY 与 △XYZ 夹角是否超过 45°", "cp_rating": "(a) Good (>65%); (b) Poor", "cp_mistakes": "(b) 大多数考生无法正确找出两平面 △WXY 与 △XYZ 之间的夹角", "level": "poor"}, {"id": "P1-2023-Q18", "year": 2023, "era": "recent", "q": 18, "section": "B", "marks": 8, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等比数列、等差数列与换底对数综合 (GS, AS & logarithms)", "brief": "α, 7, β 为等比数列（1 < α < β）：(a) 以 log_7(β) 表示 log_7(α)；(b) 若 log_β(α), log_7(β), log_α(β) 为等差数列，求公差", "cp_rating": "(a) Fair; (b) Poor", "cp_mistakes": "(a) 许多考生未意识到 αβ = 49；(b) 大多数考生混淆等差数列 (AS) 与等比数列 (GS)，且误以为该等差数列的公差为 0", "level": "poor"}, {"id": "P1-2023-Q19", "year": 2023, "era": "recent", "q": 19, "section": "B", "marks": 12, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "三角形四心（外心、垂心、内心）、共线性与面积比 (Four centres & coordinate geometry)", "brief": "P(50,0), Q(32,t) (t>0)，OQ 为 △OPR 中线，G,H 为外心与垂心：(a) 以 t 表示 G,H；(b) S 在 OP 上且 QS⊥OP，∠PQS=∠POQ：(i) 用 tan∠PQS 证 t=24，(ii) 判断 O,G,Q 是否共线，(iii) I 为内心，求 △GHR 与 △IPQ 面积比", "cp_rating": "(a) Poor; (b)(i) Poor (~90% unable); (b)(ii) Poor; (b)(iii) Poor", "cp_mistakes": "(a) 大多数考生未意识到外心 G 位于 PR 的垂直平分线上；(b)(i) 约 90% 考生未能利用 tan∠PQS 完整证明 t=24；(b)(ii) 大多数考生未能通过比较 OG 与 OQ 斜率证明共线；(b)(iii) 大多数考生未意识到 O,H,I,G,Q 五点共线，无法求出面积比", "level": "poor"}, {"id": "P1-2022-Q1", "year": 2022, "era": "recent", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "指数定律与正指数化简", "brief": "化简 (a^3 b^-2)^4 / (a^-5 b^6) 并以正指数表示", "cp_rating": "Very good (~90%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2022-Q2", "year": 2022, "era": "recent", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "联立一次方程文字题", "brief": "已知两数 x、y 之和为 456 且 7 与 x 之积为 y，求 x", "cp_rating": "Very good", "cp_mistakes": "少数误以为 7 与 x 之和等于 y", "level": "vgood"}, {"id": "P1-2022-Q3", "year": 2022, "era": "recent", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "代数分式通分化简", "brief": "通分化简 3/(k-9) + 2/(5k+6)", "cp_rating": "Very good (>80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2022-Q4", "year": 2022, "era": "recent", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解（完全平方与平方差公式）", "brief": "因式分解 9c^2-6c+1 及 (4c+d)^2-9c^2+6c-1", "cp_rating": "Good", "cp_mistakes": "部分考生未能运用(a)的结果对(b)式进行因式分解", "level": "good"}, {"id": "P1-2022-Q5", "year": 2022, "era": "recent", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数（折扣、盈利与标价）", "brief": "已知风扇七折出售、盈利 $78 且盈利百分率为 26%，求风扇标价", "cp_rating": "Very good", "cp_mistakes": "少数混淆标价与售价", "level": "vgood"}, {"id": "P1-2022-Q6", "year": 2022, "era": "recent", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式 (or) 与最大整数解", "brief": "解复合不等式 -2(3x+2) > x+10 or 2x <= -8，并写出最大整数解", "cp_rating": "(a) Very good; (b) Good (>60%)", "cp_mistakes": "无明显失误", "level": "good"}, {"id": "P1-2022-Q7", "year": 2022, "era": "recent", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "坐标旋转与反射变换及斜率", "brief": "求 S(12,-5) 绕原点逆时针转 90° 的像 S' 及 T(-3,-7) 关于 x 轴反射像 T'，再求 S'T' 斜率", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "(a)少数误按顺时针旋转", "level": "vgood"}, {"id": "P1-2022-Q8", "year": 2022, "era": "recent", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "全等三角形证明、平行线性质与求角", "brief": "在四边形 BCDE 内已知平行与等角等边条件，证明 ΔABC ≅ ΔAED 并求 ∠ACD", "cp_rating": "(a) Fair; (b) Good", "cp_mistakes": "(a)许多未能写出完整证明，误以为 ∠BAC 与 ∠DAE 是对顶角", "level": "fair"}, {"id": "P1-2022-Q9", "year": 2022, "era": "recent", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "分组频数与累积频数表、组中值求平均数及概率", "brief": "由赛跑时间频数表与累积频数表求 x、分组数据平均数及耗时少于 19.5 分钟的概率", "cp_rating": "(a) Very good (>80%); (b) Fair (~40%); (c) Good (>65%)", "cp_mistakes": "(b)约 60% 考生未能正确计算分组数据的平均数", "level": "fair"}, {"id": "P1-2022-Q10", "year": 2022, "era": "recent", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变分、函数伸缩截距与判别式", "brief": "由 f(x) 部分随 x^2 及 x 正变求 f(x)，写 y=8f(x) 的 x 截距，并求 f(x)=k 有两相异实根时 k 范围", "cp_rating": "(a) Very good (>75%); (b) Good (~55%); (c) Good", "cp_mistakes": "(c)部分误设判别式 Δ >= 0（应为 Δ > 0）", "level": "good"}, {"id": "P1-2022-Q11", "year": 2022, "era": "recent", "q": 11, "section": "A(2)", "marks": 7, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "干叶图、中位数与 IQR、移除数据后众数与最大标准差", "brief": "由年龄干叶图 IQR=14 及中位数 31 求 a、b；分析一人离队后众数变化及全距缩小时最大可能标准差", "cp_rating": "(a) Very good (>70%); (b)(i) Very good (>75%); (b)(ii) Good", "cp_mistakes": "(b)(ii)部分选错离队者误答 7.13", "level": "good"}, {"id": "P1-2022-Q12", "year": 2022, "era": "recent", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆的方程、两点距离与圆上动点三角形最大面积", "brief": "求圆心 G 与 H(65,48) 距离；当 ΔGHP 面积最大时描述 GH 与 GP 几何关系并求周界", "cp_rating": "(a) Very good; (b)(i) Good; (b)(ii) Good", "cp_mistakes": "(b)(i)部分误以为 GH 是 GP 垂直平分线；(b)(ii)部分误求面积而非周界", "level": "good"}, {"id": "P1-2022-Q13", "year": 2022, "era": "recent", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "球体表面积比与体积、熔铸等体积及相似圆锥判别", "brief": "由两球表面积比 4:9 求小球体积；两球熔铸成圆锥 A、B 后判别 A 与 B 是否相似", "cp_rating": "(a) Good (~60%); (b) Good", "cp_mistakes": "(a)未对面积比开方；(b)混淆圆锥与圆柱体积公式", "level": "good"}, {"id": "P1-2022-Q14", "year": 2022, "era": "recent", "q": 14, "section": "A(2)", "marks": 8, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "多项式除法与恒等式、因式定理与无理根/非实根判别", "brief": "由 p(x) 除以 x^2-2x+3 的余式求 a、b，判别 x-5 是否因式，再判断 p(x)=0 是否有两无理根", "cp_rating": "(a) Good; (b) Good; (c) Fair", "cp_mistakes": "(c)许多考生混淆无理根与非实根", "level": "fair"}, {"id": "P1-2022-Q15", "year": 2022, "era": "recent", "q": 15, "section": "B", "marks": 4, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合概率与互补事件", "brief": "从 10 男 12 女中任选 4 人组成委员会，求 2 男 2 女及男女人数不同的概率", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b)部分未能运用互补事件求解", "level": "good"}, {"id": "P1-2022-Q16", "year": 2022, "era": "recent", "q": 16, "section": "B", "marks": 5, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "配方法求顶点、函数图像变换与定比分点公式", "brief": "配方法求 y=g(x) 顶点 A，结合 y=2g(-x) 顶点 B 及面积比 3:1 求线段 AB 上点 M 坐标", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a)逾 50% 未能用配方法表顶点；(b)许多未察觉 BM = 3AM", "level": "fair"}, {"id": "P1-2022-Q17", "year": 2022, "era": "recent", "q": 17, "section": "B", "marks": 7, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "根与系数关系、等差数列求和与二次不等式", "brief": "由二次方程两根 α、β 以 c 表 α^2+β^2；由等差数列前三项求满足 S_n > 2×10^6 的最小整数 n", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a)误以为 α^2+β^2=(α+β)^2；(b)混淆 AS 与 GS 且解二次不等式遇困难", "level": "fair"}, {"id": "P1-2022-Q18", "year": 2022, "era": "recent", "q": 18, "section": "B", "marks": 7, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "余弦与正弦公式、三维线面角", "brief": "三角形纸卡 PQR 求 QR 及 ∠PQR；PR 与水平面夹角 70°，判断中线 PM 与水平面夹角是否超过 40°", "cp_rating": "(a)(i) Good; (a)(ii) Good; (b) Poor", "cp_mistakes": "(b)逾 75% 未能证明，多数误以为 PM ⊥ QR", "level": "poor"}, {"id": "P1-2022-Q19", "year": 2022, "era": "recent", "q": 19, "section": "B", "marks": 12, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆的切线与切点弦、直线方程、三角形内切圆与外接圆面积比", "brief": "外点 A 引圆切线 AP、AQ；求直线 AG、AG 与 PQ 交点、ΔAPQ 内切圆方程，并判别内切圆与外接圆面积比是否为 1:4", "cp_rating": "(a) Good; (b) Poor; (c) Poor; (d) Poor", "cp_mistakes": "(a)误求 AG 垂直平分线；(b)未察觉 AG ⊥ PQ；(c)未用切线性质求内切圆；(d)未察觉 AG 为外接圆直径", "level": "poor"}, {"id": "P1-2021-Q1", "year": 2021, "era": "recent", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "指数定律与正指数化简", "brief": "化简 (αβ^3)(α^-2 β^4)^5 并以正指数表示", "cp_rating": "Very good", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2021-Q2", "year": 2021, "era": "recent", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "公式主项变换", "brief": "将公式 (4-3a)/b = 5 变换以 a 为主项", "cp_rating": "Very good (~90%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2021-Q3", "year": 2021, "era": "recent", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解（十字相乘与分组分解）", "brief": "因式分解 6x^2+xy-2y^2 及 8x-4y-6x^2-xy+2y^2", "cp_rating": "Very good", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2021-Q4", "year": 2021, "era": "recent", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式 (and) 与正整数解个数", "brief": "解复合不等式 7(x-2)/5 + 11 > 3(x-1) and x+4 >= 0，并求满足条件的正整数个数", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b)部分考生误将满足不等式的整数个数（含 0 及负整数）当作正整数个数作答", "level": "good"}, {"id": "P1-2021-Q5", "year": 2021, "era": "recent", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "一次方程应用题", "brief": "根据男女生贴纸数量倍数及转移 20 张后的倍数关系列方程求贴纸总数", "cp_rating": "Very good", "cp_mistakes": "少数考生主客倒置", "level": "vgood"}, {"id": "P1-2021-Q6", "year": 2021, "era": "recent", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数（标价、折扣、成本与盈利百分率）", "brief": "已知标价高于成本 $80、九折出售且盈利 30%，求衬衫标价", "cp_rating": "Very good", "cp_mistakes": "少数考生混淆标价与成本", "level": "vgood"}, {"id": "P1-2021-Q7", "year": 2021, "era": "recent", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "极坐标与等边三角形性质", "brief": "由极坐标 P(r, 80°)、Q(r, 140°) 及 PQ=21 求 ∠POQ、r 及 ΔOPQ 周界", "cp_rating": "(a) Very good (>80%); (b) Good; (c) Good", "cp_mistakes": "(b)部分误以为 r = 21/2；(c)部分忽略 ΔOPQ 为等边三角形", "level": "good"}, {"id": "P1-2021-Q8", "year": 2021, "era": "recent", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "相似三角形证明、勾股定理逆定理与相似面积比", "brief": "证明 ΔACE ~ ΔDBE，判别 ΔACE 是否直角三角形，并求 ΔBDE 面积", "cp_rating": "(a) Good (>60%); (b)(i) Very good (>75%); (b)(ii) Very good (~70%)", "cp_mistakes": "(a)部分未能写出完整几何证明步骤", "level": "good"}, {"id": "P1-2021-Q9", "year": 2021, "era": "recent", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "棒形图、古典概率与离差量度（全距、IQR、标准差）", "brief": "由学生阅读量棒形图及少于 26 本的概率 7/10 求频数 k，并写出全距、四分位距与标准差", "cp_rating": "(a) Very good (>80%); (b) Good", "cp_mistakes": "无明显失误", "level": "good"}, {"id": "P1-2021-Q10", "year": 2021, "era": "recent", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变分与二次函数图像截距", "brief": "由 f(x) 部分为常数部分随 (x+4)^2 正变求 f(0)，并求图像 y=f(x)+3 的 y 截距与 x 截距", "cp_rating": "(a) Very good (~75%); (b)(i) Good; (b)(ii) Good", "cp_mistakes": "(b)(ii)部分误将 y=f(x) 的 x 截距当作 y=f(x)+3 的 x 截距", "level": "good"}, {"id": "P1-2021-Q11", "year": 2021, "era": "recent", "q": 11, "section": "A(2)", "marks": 7, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "频数表、集中趋势量度与数据变动", "brief": "求代币数分布的平均数并比较中位数与众数；分析增加 n 名各获 5 枚代币后三量变化", "cp_rating": "(a) Very good; (b) Very good (>75%); (c) Good", "cp_mistakes": "无明显失误", "level": "good"}, {"id": "P1-2021-Q12", "year": 2021, "era": "recent", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "除法算式、因式定理、高次多项式分解与判别式判根", "brief": "用除法算式与因式定理求常数 c 并证 x+3 为因式，再判断 p(x)=0 是否所有根均为实数", "cp_rating": "(a) Very good; (b) Good; (c) Fair", "cp_mistakes": "(c)许多无法彻底分解 p(x)，逾 60% 未能得出并非所有根均为实数的结论", "level": "fair"}, {"id": "P1-2021-Q13", "year": 2021, "era": "recent", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆的方程、点与圆位置关系、垂直平分线轨迹与菱形面积", "brief": "求圆心 G 到原点距离并判别 O 是否在圆内；结合轨迹 OP=GP 与圆交点求四边形 OMGN 面积", "cp_rating": "(a) Good; (b) Good; (c) Fair", "cp_mistakes": "(c)许多考生忽略四边形 OMGN 为菱形，无法求出面积", "level": "fair"}, {"id": "P1-2021-Q14", "year": 2021, "era": "recent", "q": 14, "section": "A(2)", "marks": 8, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "圆柱与圆锥体积、相似立体判别与曲面面积比较", "brief": "由圆锥 Y 体积求底半径，判别圆锥 Y 与 Z 是否相似，并比较圆柱 X 与圆锥 Y 曲面面积之和与 Z 的曲面面积", "cp_rating": "(a) Very good; (b) Good; (c) Good", "cp_mistakes": "(a)少数误以为 Y 是圆柱；(b)部分混淆圆柱与圆锥公式", "level": "good"}, {"id": "P1-2021-Q15", "year": 2021, "era": "recent", "q": 15, "section": "B", "marks": 4, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "排列总数与插空法概率", "brief": "求 7 名教师与 3 名学生排队的总排列数，及任意两名学生不相邻的概率", "cp_rating": "(a) Good; (b) Good", "cp_mistakes": "(b)部分错算为 (7!3!)/10!", "level": "good"}, {"id": "P1-2021-Q16", "year": 2021, "era": "recent", "q": 16, "section": "B", "marks": 5, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "垂直直线方程与线性规划求最值", "brief": "求互相垂直的直线 L1、L2 与 x 轴围成区域 R 的不等式组，并求 8x-5y 在 R 内的最小值", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a)许多误以为 x 轴方程是 x=0；(b)未能找出可行域 R 的所有顶点", "level": "fair"}, {"id": "P1-2021-Q17", "year": 2021, "era": "recent", "q": 17, "section": "B", "marks": 7, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等差数列通项与求和、对数换底与二次不等式", "brief": "由等差数列 A(5)=26、A(12)=61 求 A(1)；结合 log_2 G(n)=A(n) 求满足 log_8(G(1)...G(k)) < 999 的最大整数 k", "cp_rating": "(a) Good (~65%); (b) Fair", "cp_mistakes": "(a)混淆 AS 与 GS；(b)对乘积误用 GS 求和公式", "level": "fair"}, {"id": "P1-2021-Q18", "year": 2021, "era": "recent", "q": 18, "section": "B", "marks": 7, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "正弦/余弦公式、三维折叠棱锥与二面角", "brief": "平面梯形求 CD；沿 BE 折叠成棱锥后求 ∠CAD，并判断平面 ACD 与底面夹角是否超 30°", "cp_rating": "(a) Fair; (b)(i) Poor; (b)(ii) Poor", "cp_mistakes": "(a)未用正弦公式；(b)(i)忽略 BE⊥AD；(b)(ii)逾 90% 未能论证两平面夹角超过 30°", "level": "poor"}, {"id": "P1-2021-Q19", "year": 2021, "era": "recent", "q": 19, "section": "B", "marks": 12, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "配方法求顶点、函数对称变换、三角形内切圆方程与矩形判别", "brief": "配方法表 y=f(x) 顶点 Q 及 y=f(14-x) 顶点 R；求直线 QS 及 ΔQRS 内切圆 C 方程，并判别 STUV 能否为矩形", "cp_rating": "(a) Fair; (b) Poor; (c)(i) Fair; (c)(ii) Poor; (c)(iii) Poor", "cp_mistakes": "(a)难用配方法；(b)未利用(a)求 R；(c)(ii)忽略内切圆几何关系；(c)(iii)逾 95% 未能求出 k 及论证矩形", "level": "poor"}, {"id": "P1-2020-Q1", "year": 2020, "era": "recent", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "正指数化简（Laws of indices）", "brief": "化简 (mn^-2)^5 / m^-4 并以正指数表示答案", "cp_rating": "Very good (>85%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2020-Q2", "year": 2020, "era": "recent", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解（Factorization）", "brief": "(a) 分解 α^2+α-6；(b) 分解 α^4+α^3-6α^2", "cp_rating": "Very good (>80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2020-Q3", "year": 2020, "era": "recent", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "估算与舍入（Rounding up/down/off）", "brief": "将 534.7698 分别上舍入至最接近百位、下舍入至2位小数、四舍五入至2位有效数字", "cp_rating": "Very good", "cp_mistakes": "少数考生混淆上舍入/下舍入与四舍五入", "level": "vgood"}, {"id": "P1-2020-Q4", "year": 2020, "era": "recent", "q": 4, "section": "A(1)", "marks": 3, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "连比与代数求值（Ratio）", "brief": "非零数满足 a/b = 6/7 及 3a = 4c，求 (b+2c)/(a+2b) 的值", "cp_rating": "Good", "cp_mistakes": "部分考生比例方向弄反，误以为 a:c = 3:4", "level": "good"}, {"id": "P1-2020-Q5", "year": 2020, "era": "recent", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数应用题（Percentages）", "brief": "招聘中男性申请者比女性多 28%，男女人数相差 91 人，求男性申请者人数", "cp_rating": "Very good (~75%)", "cp_mistakes": "少数审题不清，混淆男性与女性申请者人数", "level": "vgood"}, {"id": "P1-2020-Q6", "year": 2020, "era": "recent", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式（or）", "brief": "(a) 解复合不等式 3-x > (7-x)/2 或 5+x > 4；(b) 写出满足条件的最大负整数", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分误以为 -1 是最大负整数（忽略 x ≠ -1）", "level": "good"}, {"id": "P1-2020-Q7", "year": 2020, "era": "recent", "q": 7, "section": "A(1)", "marks": 5, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "判别式（等根）与二次函数图像截距", "brief": "p(x) = 4x^2+12x+c 且 p(x)=0 有等根：(a) 求 c；(b) 求图像 y = p(x)-169 的 x 轴截距", "cp_rating": "(a) Very good (~70%); (b) Good", "cp_mistakes": "(b) 部分混淆 x 轴截距（数值）与交点坐标", "level": "good"}, {"id": "P1-2020-Q8", "year": 2020, "era": "recent", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "等腰三角形、平行线与角度计算", "brief": "AB=BE, BD // CE, ∠CAE=30°, ∠ADB=42°：(a) 求 ∠BEC；(b) 设 ∠BDC=θ，用 θ 表 ∠CFE", "cp_rating": "(a) Very good (>75%); (b) Very good", "cp_mistakes": "少数漏写关键角等式或误判平行线", "level": "vgood"}, {"id": "P1-2020-Q9", "year": 2020, "era": "recent", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "集中趋势、标准差与数据加入对中位数的影响", "brief": "选修科目数频数表：(a) 写平均数、中位数及标准差；(b) 新加入1名选修5科学生，求中位数的变化", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分忽略变化方向（减少），误答 0.5（实为 -0.5）", "level": "good"}, {"id": "P1-2020-Q10", "year": 2020, "era": "recent", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变分应用题（Partial variation）", "brief": "价格 $P 部分为常数、部分随 h^3 正变：(a) 求高 4 cm 价格；(b) 判断 1 个高 5 cm 是否贵过 2 个高 4 cm 总价", "cp_rating": "(a) Very good (>80%); (b) Very good (>75%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2020-Q11", "year": 2020, "era": "recent", "q": 11, "section": "A(2)", "marks": 6, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "茎叶图、极差、四分位距与概率", "brief": "信件重量茎叶图含未知数 w，极差为 IQR 的3倍：(a) 求 w；(b) 随机抽1封，求重量不小于众数的概率", "cp_rating": "(a) Very good (~75%); (b) Good", "cp_mistakes": "(a) 少数误答 w=56（应为 6）；(b) 部分混淆「不小于」与「大于」", "level": "good"}, {"id": "P1-2020-Q12", "year": 2020, "era": "recent", "q": 12, "section": "A(2)", "marks": 6, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "相似圆锥与平截头体（圆台）体积及曲面面积", "brief": "实心直立圆锥被两平行平面分成等高三部分，以 π 表示中间部分的体积与曲面面积", "cp_rating": "(a) Good; (b) Good", "cp_mistakes": "(a) 混淆高与底半径；(b) 混淆高与斜高", "level": "good"}, {"id": "P1-2020-Q13", "year": 2020, "era": "recent", "q": 13, "section": "A(2)", "marks": 8, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "三次多项式、因式与余式定理及方程整数根", "brief": "三次多项式 f(x) 被 x-1 整除、除 x^2-1 余 kx+8：(a) 求 k；(b) 结合 x+3 为因式及除 x 余 24 判断所有根是否皆为整数", "cp_rating": "(a) Fair; (b) Poor (~75% failed)", "cp_mistakes": "(a) 许多忽略商式为一次多项式；(b) 大部分忽略 f(0)=24，约75%无法推出全为整数根", "level": "poor"}, {"id": "P1-2020-Q14", "year": 2020, "era": "recent", "q": 14, "section": "A(2)", "marks": 9, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆的方程、平行线轨迹与圆内角度判断", "brief": "圆 C 过 (-10,0),(30,0) 且圆心纵坐标 -15 求圆方程；动点到两平行线等距得轨迹 Γ 过 A，求 Γ 方程并判断 ∠GAH < 70° 是否成立", "cp_rating": "(a) Good; (b)(i) Good; (b)(ii) Fair; (b)(iii) Poor", "cp_mistakes": "(b)(i) 部分误以为是垂直平分线；(b)(ii) 忽略 Γ 过 A；(b)(iii) 大部分未求出 ∠ABG 无法判断 ∠GAH", "level": "poor"}, {"id": "P1-2020-Q15", "year": 2020, "era": "recent", "q": 15, "section": "B", "marks": 5, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合与概率（互补事件）", "brief": "3蓝7绿9紫碟同时抽4只：(a) 求4只同色概率；(b) 求至少有2只不同色的概率", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分未能利用(a)的互补事件求解", "level": "good"}, {"id": "P1-2020-Q16", "year": 2020, "era": "recent", "q": 16, "section": "B", "marks": 5, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等比数列通项、求和与对数不等式（GS）", "brief": "等比数列第3项144、第6项486：(a) 求首项；(b) 求使前 n 项和大于 8×10^18 的最小 n", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a) 混淆 GS 与 AS 通项公式；(b) 混淆前 n 项和 S_n 与第 n 项 T_n", "level": "fair"}, {"id": "P1-2020-Q17", "year": 2020, "era": "recent", "q": 17, "section": "B", "marks": 6, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "配方法、图像变换与三角形外心（Circumcentre）", "brief": "g(x)=x^2-2kx+2k^2+4 配方求顶点；D,E 为 y=g(x+2) 及 y=-g(x-2) 顶点，判断是否存在 F 使 △DEF 外心为 (0,3)", "cp_rating": "(a) Good; (b) Poor", "cp_mistakes": "(b) 大部分未能利用 D、E 到外心等距条件解释不存在点 F", "level": "poor"}, {"id": "P1-2020-Q18", "year": 2020, "era": "recent", "q": 18, "section": "B", "marks": 7, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "弦切角定理、相似三角形与直径性质", "brief": "TU 切圆于 U、TVW 为直线：(a) 证 △UTV ~ △WTU；(b) VW 为直径求圆周界，并判断 △UVW 周界是否超 35 m", "cp_rating": "(a) Fair; (b)(i) Good; (b)(ii) Fair (~75% failed)", "cp_mistakes": "(a) 未能运用弦切角定理；(b)(ii) 约75%未能用 VW 为直径（直角）证明周界超 35 m", "level": "fair"}, {"id": "P1-2020-Q19", "year": 2020, "era": "recent", "q": 19, "section": "B", "marks": 12, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "正余弦公式、四边形面积与3D斜置纸卡", "brief": "四边形纸卡 PQRS 已知边角求 RS 与面积；QR 置地、纸卡倾角 32° 求 P 到地最短距离，并判断 RS 与地面夹角是否至多 20°", "cp_rating": "(a) Good; (b) Fair; (c)(i) Fair; (c)(ii) Poor (>90% failed)", "cp_mistakes": "(b) 未分割成两三角形；(c)(i) 误以为 PR 倾角为 32°；(c)(ii) 逾90%未能求出 RS 与地面夹角", "level": "poor"}, {"id": "P1-2019-Q1", "year": 2019, "era": "early", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "主项变换（Change of subject）", "brief": "将公式 9(h+6k) = 7h+8 的主项变换为 h", "cp_rating": "Very good", "cp_mistakes": "少数考生移项变号或约简出错", "level": "vgood"}, {"id": "P1-2019-Q2", "year": 2019, "era": "early", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "代数分式化简（Algebraic fractions）", "brief": "化简代数分式 3/(7x-6) - 2/(5x-4)", "cp_rating": "Very good (~75%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2019-Q3", "year": 2019, "era": "early", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "毕氏定理与一元二次方程", "brief": "长方形长 24 cm、宽 (13+r) cm、对角线长 (17-3r) cm，求 r", "cp_rating": "Good", "cp_mistakes": "部分考生虽列出正确二次方程，却未能解出正确的 r 值", "level": "good"}, {"id": "P1-2019-Q4", "year": 2019, "era": "early", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解（Factorization）", "brief": "(a) 分解 4m^2-9；(b) 分解 2m^2 n+7mn-15n；(c) 分解组合式", "cp_rating": "Good", "cp_mistakes": "部分考生在(b)未提取公因式 n，误答 (2m-3)(mn+5n)", "level": "good"}, {"id": "P1-2019-Q5", "year": 2019, "era": "early", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数应用（折扣与盈利）", "brief": "钱包以标价75折按 $690 售出，盈利 15%：(a) 求标价；(b) 求成本", "cp_rating": "(a) Very good (>85%); (b) Very good", "cp_mistakes": "(b) 少数考生混淆标价与售价", "level": "vgood"}, {"id": "P1-2019-Q6", "year": 2019, "era": "early", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式（Compound inequalities）", "brief": "(a) 解 (7x+26)/4 <= 2(3x-1)；(b) 求同时满足该不等式及 45-5x >= 0 的整数个数", "cp_rating": "(a) Very good (~90%); (b) Very good", "cp_mistakes": "(b) 少数审题不清，列出全部整数而非写出整数个数", "level": "vgood"}, {"id": "P1-2019-Q7", "year": 2019, "era": "early", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "比与线性方程应用题（Ratio）", "brief": "游乐场成人与儿童原比为 13:6，再进入 9 名成人与 24 名儿童后比变为 8:7，求原有成人数", "cp_rating": "Very good", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2019-Q8", "year": 2019, "era": "early", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "圆形图、众数、平均数与基础概率", "brief": "由女生拥有戒指数的圆形图：(a) 写众数；(b) 求平均数；(c) 求随机抽中拥有多于3只戒指的概率", "cp_rating": "(a) Very good (~90%); (b) Good; (c) Good (~60%)", "cp_mistakes": "(b) 部分考生未能正确求出分布的平均数", "level": "good"}, {"id": "P1-2019-Q9", "year": 2019, "era": "early", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "球体体积与表面积（Spheres）", "brief": "两球体体积之和为 324π cm^3，大球半径等于小球直径，以 π 表示大球体积及两球表面积之和", "cp_rating": "(a) Good; (b) Good", "cp_mistakes": "(b) 部分考生混淆球体的体积公式与表面积公式", "level": "good"}, {"id": "P1-2019-Q10", "year": 2019, "era": "early", "q": 10, "section": "A(2)", "marks": 5, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变分与二次方程（Partial variation）", "brief": "h(x) 部分为常数、部分随 x 正变，h(-2)=-96, h(5)=72：(a) 求 h(x)；(b) 解方程 h(x) = 3x^2", "cp_rating": "(a) Very good (>80%); (b) Very good", "cp_mistakes": "(b) 少数考生解二次方程出错", "level": "vgood"}, {"id": "P1-2019-Q11", "year": 2019, "era": "early", "q": 11, "section": "A(2)", "marks": 6, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "三次多项式、余式定理与有理根判别", "brief": "三次多项式 p(x) 除以 x-1 余 50、除以 x+2 余 -52，且能被 2x^2+9x+14 整除：(a) 求商式；(b) 求有理根个数并解释", "cp_rating": "(a) Fair; (b) Poor", "cp_mistakes": "(a) 许多忽略商式为一次多项式；(b) 大部分考生混淆无理根与非实根", "level": "poor"}, {"id": "P1-2019-Q12", "year": 2019, "era": "early", "q": 12, "section": "A(2)", "marks": 8, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "茎叶图、四分位距、极差、平均数与标准差", "brief": "男生400米赛跑时间茎叶图含未知数 a, b, c，IQR = 8 秒：(a) 求 c；(b) 极差>34且平均数69，求 a, b 及最小可能标准差", "cp_rating": "(a) Very good (~70%); (b)(i) Good; (b)(ii) Fair", "cp_mistakes": "(b)(i) 部分漏掉 a=0, b=7 解；(b)(ii) 许多无法解释为何最小可能标准差为 7.34 秒", "level": "fair"}, {"id": "P1-2019-Q13", "year": 2019, "era": "early", "q": 13, "section": "A(2)", "marks": 8, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "圆的基本性质与扇形周界（Mensuration）", "brief": "圆 ABCDE 直径 AC，∠AED=115°：(a) 求 ∠CBF；(b) 若 BC // OD 且 OB=18 cm，判断扇形 OBC 周界是否小于 60 cm", "cp_rating": "(a) Good (~60%); (b) Fair", "cp_mistakes": "(b) 许多考生混淆扇形 OBC 的周界与面积", "level": "fair"}, {"id": "P1-2019-Q14", "year": 2019, "era": "early", "q": 14, "section": "A(2)", "marks": 8, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "全等/相似三角形证明与毕氏定理", "brief": "正方形 ABCD 结合平行线：(a) 证 △BCG ≅ △CBF 及 △BCF ~ △DEF；(b) 以边长 ℓ 表 DF 并判断 AE > DF 是否成立", "cp_rating": "(a)(i) Good; (a)(ii) Good; (b)(i) Fair; (b)(ii) Poor (~80% failed)", "cp_mistakes": "(b)(i) 仅部分用毕氏定理以 ℓ 表 DF；(b)(ii) 约80%未能以 ℓ 表 AE 致无法解释 AE > DF", "level": "poor"}, {"id": "P1-2019-Q15", "year": 2019, "era": "early", "q": 15, "section": "B", "marks": 3, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合（Combinations）", "brief": "班上有 21 名男生、11 名女生，选 5 人组成至少含 1 名男生的委员会，求不同组合数", "cp_rating": "Good", "cp_mistakes": "部分审题不清，误以为要求至少含 1 名女生", "level": "good"}, {"id": "P1-2019-Q16", "year": 2019, "era": "early", "q": 16, "section": "B", "marks": 6, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "联立方程与含对数的等差数列求和（AS）", "brief": "(a) 解联立方程 β=5α-18 及 β=α^2-13α+63；(b) 等差数列首两项为 log α 及 log β，求使前 n 项和大于 888 的最小 n", "cp_rating": "(a) Very good; (b) Fair", "cp_mistakes": "(b) 约半数未能求出最小 n，许多混淆等差与等比数列前 n 项和公式", "level": "fair"}, {"id": "P1-2019-Q17", "year": 2019, "era": "early", "q": 17, "section": "B", "marks": 7, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "内切圆性质、角平分线轨迹与内心（In-centre）", "brief": "(a) 证 △CDE 面积 a、周界 p 与内切圆半径 r 满足 pr=2a；(b) 动点 P 到 OH, HK 垂距相等形成轨迹 Γ，描述关系并用(a)求 Γ 方程", "cp_rating": "(a) Poor; (b)(i) Fair; (b)(ii) Poor (~85% failed)", "cp_mistakes": "(a) 大部分未能用切线性质证 pr=2a；(b)(i) 许多误以为是垂直平分线；(b)(ii) 约85%未能用内心求 Γ 方程", "level": "poor"}, {"id": "P1-2019-Q18", "year": 2019, "era": "early", "q": 18, "section": "B", "marks": 7, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "3D四面体三角学与两平面夹角判别", "brief": "四面体 ABCD 中 BP ⊥ AD：(a) 求 ∠BAD 及 CP；(b) 判断 ∠BPC 是否面 ABD 与面 ACD 的夹角并解释", "cp_rating": "(a)(i) Good; (a)(ii) Fair; (b) Poor", "cp_mistakes": "(a)(i) 误用正弦公式漏写 sin；(a)(ii) 许多误以为 ∠APC=90°；(b) 未检验 CP 是否垂直 AD", "level": "poor"}, {"id": "P1-2019-Q19", "year": 2019, "era": "early", "q": 19, "section": "B", "marks": 12, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "二次函数、图像变换、配方法、外接圆最值与四点共圆", "brief": "含参二次函数 f(x) 证过定点 F(4,33)；经 y 轴反射并上移4单位得 g(x) 顶点 U：配方表 U、求过 F,O,U 最小圆时的 k、判断四点共圆", "cp_rating": "(a) Fair; (b)(i) Fair; (b)(ii) Poor; (b)(iii) Poor (>95% failed)", "cp_mistakes": "(b)(i) 误以为 g(x)=-f(x)+4；(b)(ii) 忽略 FO 为直径时圆最小；(b)(iii) 逾95%无法解释为何 F,G,O,V 不共圆", "level": "poor"}, {"id": "P1-2018-Q1", "year": 2018, "era": "early", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "主项变换（Change of subject）", "brief": "将公式 (a+4)/3 = (b+1)/2 的主项变换为 b", "cp_rating": "Very good (>80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2018-Q2", "year": 2018, "era": "early", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "正指数化简（Laws of indices）", "brief": "化简 (xy^7) / (x^-2 y^3)^4 并以正指数表示答案", "cp_rating": "Very good (~85%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2018-Q3", "year": 2018, "era": "early", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "估算与舍入（Rounding up/down/off）", "brief": "将 265.473 分别上舍入至最接近整数、下舍入至1位小数、四舍五入至2位有效数字", "cp_rating": "Very good", "cp_mistakes": "少数考生混淆上舍入/下舍入与四舍五入", "level": "vgood"}, {"id": "P1-2018-Q4", "year": 2018, "era": "early", "q": 4, "section": "A(1)", "marks": 3, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "基础概率（Basic probability）", "brief": "袋中有 n 个白球、5 个黑球、8 个红球，抽得红球概率为 2/5，求 n", "cp_rating": "Very good (>80%)", "cp_mistakes": "少数考生混淆白球数量与红球数量", "level": "vgood"}, {"id": "P1-2018-Q5", "year": 2018, "era": "early", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解（Factorization）", "brief": "(a) 分解 9r^3 - 18r^2 s；(b) 分解 9r^3 - 18r^2 s - rs^2 + 2s^3", "cp_rating": "(a) Very good (~85%); (b) Very good", "cp_mistakes": "(a) 少数未提最大公因式；(b) 少数分组变号出错", "level": "vgood"}, {"id": "P1-2018-Q6", "year": 2018, "era": "early", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式（Compound inequalities）", "brief": "(a) 解复合不等式 (3-x)/2 > 2x+7 及 x+8 >= 0；(b) 写出满足条件的最大整数", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分考生把最小整数边界当最大整数，误答 -8", "level": "good"}, {"id": "P1-2018-Q7", "year": 2018, "era": "early", "q": 7, "section": "A(1)", "marks": 5, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数应用（折扣与亏蚀）", "brief": "花瓶标价高于成本30%，按标价打6折（40% discount）出售亏蚀$88，求标价", "cp_rating": "Very good", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2018-Q8", "year": 2018, "era": "early", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "圆的基本性质与平行线", "brief": "圆 ABCDE 中 AB // ED，AD 与 BE 交于 F，以 θ（∠BCD）表示 x（∠BAD）及 y（∠EFD）", "cp_rating": "Good", "cp_mistakes": "部分考生误以为交点 F 是圆 ABCDE 的圆心", "level": "good"}, {"id": "P1-2018-Q9", "year": 2018, "era": "early", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "速率与线性方程应用题（Rate & linear equations）", "brief": "汽车由 P 至 Q 时速 72 km/h、Q 至 R 时速 90 km/h，全程 210 km 耗时 161 分钟，求 P 至 Q 所需时间", "cp_rating": "Good", "cp_mistakes": "部分考生审题不清，误将 P 至 Q 的距离而非所需时间作为答案", "level": "good"}, {"id": "P1-2018-Q10", "year": 2018, "era": "early", "q": 10, "section": "A(2)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "框线图、极差与四分位距（Box-and-whisker, range, IQR）", "brief": "(a) 由 team X 框线图及 range=43、IQR=21 求 a, b；(b) 合并含5名职员的 team Y，判断合并后 range 是否必与 team X 相同", "cp_rating": "(a) Very good (>80%); (b) Fair", "cp_mistakes": "(b) 许多考生难以清晰解释为何合并后的极差未必与 team X 相同", "level": "fair"}, {"id": "P1-2018-Q11", "year": 2018, "era": "early", "q": 11, "section": "A(2)", "marks": 6, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "集中趋势（众数、中位数、平均数）", "brief": "家庭子女数频数表含未知正整数 k：(a) 众数为2求 k 极值；(b) 中位数为2求 k 最小及最大可能值；(c) 平均数为2求 k", "cp_rating": "(a) Good; (b) Fair; (c) Good", "cp_mistakes": "(b) 许多考生无法求出中位数为2时 k 的最小及最大可能值", "level": "fair"}, {"id": "P1-2018-Q12", "year": 2018, "era": "early", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "因式定理、余式定理与无理根判别", "brief": "f(x) = 4x(x+1)^2 + ax + b，x-3 为因式，除以 x+2 余数为 2b+165：(a) 求 a, b；(b) 判断 f(x)=0 是否至少有一个无理根", "cp_rating": "(a) Very good; (b) Fair", "cp_mistakes": "(a) 少数代入正负号出错；(b) 许多考生混淆无理根与非实根，误以为方程至少有一无理根", "level": "fair"}, {"id": "P1-2018-Q13", "year": 2018, "era": "early", "q": 13, "section": "A(2)", "marks": 8, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "相似三角形证明、毕氏定理与垂距判断", "brief": "直角梯形 ABCD，E 在 BC 上且 ∠AED=90°：(a) 证 △ABE ~ △ECD；(b) 求 CD、△ADE 面积，并判断 AD 上是否存在点 F 使 EF < 23 cm", "cp_rating": "(a) Poor; (b)(i) Good (~65%); (b)(ii) Very good; (b)(iii) Fair", "cp_mistakes": "(a) 大部分考生无法给出完整严谨证明；(b)(iii) 过半考生无法完整解释为何不存在点 F 使 EF < 23 cm", "level": "poor"}, {"id": "P1-2018-Q14", "year": 2018, "era": "early", "q": 14, "section": "A(2)", "marks": 9, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "圆柱、圆锥、球体体积与相似立体", "brief": "满水圆柱倒入倒置圆锥容器：(a) 求水体积；(b) 求水深；(c) 放入实心金属球并完全浸没，判断是否溢水", "cp_rating": "(a) Good (>60%); (b) Good; (c) Good", "cp_mistakes": "(a) 部分误将水体积当作两容器容积之差；(b) 部分误以为水面半径等于圆锥底半径 20 cm", "level": "good"}, {"id": "P1-2018-Q15", "year": 2018, "era": "early", "q": 15, "section": "B", "marks": 3, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "排列（Permutations）", "brief": "用数字 2 至 9 组成无重复的八位电话号码：(a) 求总排列数；(b) 求首尾均为奇数的排列数", "cp_rating": "(a) Very good; (b) Fair", "cp_mistakes": "(b) 约半数考生未能正确计算首尾受限时的八位数排列总数", "level": "fair"}, {"id": "P1-2018-Q16", "year": 2018, "era": "early", "q": 16, "section": "B", "marks": 5, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等比数列通项与对数不等式（GS）", "brief": "等比数列第3项为720、第4项为864：(a) 求首项；(b) 求使第 (n+1) 项与第 (2n+1) 项之和小于 5×10^14 的最大 n", "cp_rating": "(a) Good; (b) Poor", "cp_mistakes": "(b) 大部分考生难以解出最大 n，许多考生将第 (n+1) 项与前 (n+1) 项之和混淆", "level": "poor"}, {"id": "P1-2018-Q17", "year": 2018, "era": "early", "q": 17, "section": "B", "marks": 7, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "正弦/余弦公式与3D折纸两平面夹角", "brief": "平行四边形纸卡 ABCD：(a) 求 AD；(b) 沿 BD 折叠使 AC=40，求 ∠ABC 及平面 ABD 与平面 BCD 的夹角", "cp_rating": "(a) Very good; (b)(i) Good; (b)(ii) Poor", "cp_mistakes": "(b)(i) 部分忽略平行四边形对边相等；(b)(ii) 多数无法找出两平面夹角，误以为 AC 垂直折痕 BD", "level": "poor"}, {"id": "P1-2018-Q18", "year": 2018, "era": "early", "q": 18, "section": "B", "marks": 8, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "部分变分、配方法、图像变换与外心（Circumcentre）", "brief": "f(x) 部分随 x^2 及 x 正变求 f(x)；配方法求 y=f(x) 顶点 Q 与 y=27-f(x) 顶点 R；S(56,0)，P 为 △QRS 外心，描述并解释 P, Q, R 几何关系", "cp_rating": "(a) Very good (~80%); (b)(i) Fair; (b)(ii) Fair; (b)(iii) Poor (>95% failed)", "cp_mistakes": "(b)(i) 许多无法用配方法求 Q；(b)(iii) 超过95%考生难以完整解释 P, Q, R 的几何关系", "level": "poor"}, {"id": "P1-2018-Q19", "year": 2018, "era": "early", "q": 19, "section": "B", "marks": 12, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆的方程、切线条件与三角形内切圆", "brief": "圆 C 圆心 (8,2)、半径 r 与直线 L 相切：(a) 表圆方程并用 k 表 r^2；(b) L 过 D(18,39) 求 r；C 为 △DEF 内切圆，判断 △DEF 是否钝角三角形", "cp_rating": "(a) Fair; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(a) 许多误以为圆心在直线 L 上；(b)(i) 求出 k 却无法求 r；(b)(ii) 大部分难以解释为何 △DEF 为钝角三角形", "level": "poor"}, {"id": "P1-2017-Q1", "year": 2017, "era": "early", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "主项变换", "brief": "令 y 成为公式 k = (3x - y) / y 的主项", "cp_rating": "Very good (>85%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2017-Q2", "year": 2017, "era": "early", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "正指数化简", "brief": "化简 (m^4 n^-1)^3 / (m^-2)^5 并以正指数表示答案", "cp_rating": "Very good (>85%)", "cp_mistakes": "少数考生混淆变量 m 与 n", "level": "vgood"}, {"id": "P1-2017-Q3", "year": 2017, "era": "early", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解（十字相乘、分组）", "brief": "因式分解 (a) x^2 - 4xy + 3y^2 及 (b) x^2 - 4xy + 3y^2 + 11x - 33y", "cp_rating": "(a) Very good (>80%); (b) Very good", "cp_mistakes": "少数考生在(b)提错公因式，误写成 (x - y)(x - 3y + 11)", "level": "vgood"}, {"id": "P1-2017-Q4", "year": 2017, "era": "early", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "一元一次/联立方程应用题", "brief": "正价票$126、优惠票$78，正价票数为优惠票的5倍，总收入$50976，求售出门票总数", "cp_rating": "Very good (~80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2017-Q5", "year": 2017, "era": "early", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式（and）", "brief": "(a) 解复合不等式 7(x - 2) <= (11x + 8)/3 及 6 - x < 5；(b) 求同时满足两式的整数个数", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "少数考生在(a)误以为解为 1 <= x <= 5，在(b)误答5个", "level": "vgood"}, {"id": "P1-2017-Q6", "year": 2017, "era": "early", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "坐标旋转与反射、直线垂直证明", "brief": "A(-3,4)绕原点逆时针转90°得A'，B(9,-9)沿x轴反射得B'，求A', B'坐标并证AB⊥A'B'", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "少数误将A顺时针旋转或将B沿y轴反射；少数在(b)未能给出正确垂直证明", "level": "vgood"}, {"id": "P1-2017-Q7", "year": 2017, "era": "early", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "饼图与简单概率", "brief": "学生出生季节饼图（秋90°、夏158°、春x），已知春季概率为1/9求x；冬季180人求全校人数", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "少数审题失误，混淆冬季与春季条件", "level": "vgood"}, {"id": "P1-2017-Q8", "year": 2017, "era": "early", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "反变与数值变化", "brief": "y随√x反变，x=144时y=81，以x表示y并求x由144增至324时y的变化", "cp_rating": "(a) Very good (>75%); (b) Good (~50%)", "cp_mistakes": "约50%考生未能正确写出y的变化值（须带负号或明确注明减少量）", "level": "good"}, {"id": "P1-2017-Q9", "year": 2017, "era": "early", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "量度误差与上下限推理", "brief": "标准瓶量得200 mL（准至最接近10 mL），求最小可能容量并判断120瓶总容量能否量得23.3 L（准至0.1 L）", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b)约半数考生虽结论正确，但未能给出完整解释", "level": "good"}, {"id": "P1-2017-Q10", "year": 2017, "era": "early", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "全等三角形、圆心性质与扇形面积", "brief": "四边形OPQR中OP=OQ=OR，S为PR中点，证△OPS≅△ORS；O为圆心、OQ=6、∠PRQ=10°求扇形OPQR面积", "cp_rating": "(a) Good; (b) Good", "cp_mistakes": "部分考生在(b)误以为OPQR是圆内接四边形", "level": "good"}, {"id": "P1-2017-Q11", "year": 2017, "era": "early", "q": 11, "section": "A(2)", "marks": 7, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "茎叶图、平均数、分域、中位数、标准差与概率", "brief": "工人时薪茎叶图含未知叶a, b，已知平均数$70、分域$22，求中位数、标准差及抽中时薪逾$70的概率", "cp_rating": "(a) Very good; (b) Very good (~70%)", "cp_mistakes": "少数考生在(a)混淆 7a 与 70+a；少数在(b)误答 6/15", "level": "vgood"}, {"id": "P1-2017-Q12", "year": 2017, "era": "early", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "熔铸体积守恒、相似棱锥体积与总表面积", "brief": "底面积84 cm^2、高20 cm直立棱柱熔铸为两相似正四棱锥（底面积比4:9），求大棱锥体积及小棱锥总表面积", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a)很多混淆棱柱与棱锥体积公式；(b)仅部分能求出小棱锥的总表面积", "level": "fair"}, {"id": "P1-2017-Q13", "year": 2017, "era": "early", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆的标准方程、点与圆位置关系、圆上最远点", "brief": "圆心G(2,-1)过E(-6,5)求圆方程、证F(-3,11)在圆外；动点H离F最远时描述F,G,H几何关系并求直线FH方程", "cp_rating": "(a) Good; (b) Good; (c)(i) Good; (c)(ii) Good", "cp_mistakes": "部分考生在(a)误以为E是圆心，致未能正确求出圆方程", "level": "good"}, {"id": "P1-2017-Q14", "year": 2017, "era": "early", "q": 14, "section": "A(2)", "marks": 8, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "多项式除法算法、整除证明、根的性质", "brief": "f(x)=6x^3-13x^2-46x+34 除 2x^2+ax+4 得商3x+7余bx+c求a；二次式g(x)同余，证整除并判断f(x)-g(x)=0的根是否全为整数", "cp_rating": "(a) Good; (b)(i) Poor (~17%); (b)(ii) Poor", "cp_mistakes": "(b)(i)仅约17%能正确证明，多数忽略g(x)为二次多项式；(b)(ii)多数能下结论但极少能完整解释", "level": "poor"}, {"id": "P1-2017-Q15", "year": 2017, "era": "early", "q": 15, "section": "B", "marks": 4, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "subtopics": "对数函数图像与反解变量", "brief": "y = a + log_b(x) 图像的x截距为9且过(243, 3)，以y表示x", "cp_rating": "Fair", "cp_mistakes": "很多考生能以x表示y，但未能进一步反解出以y表示x", "level": "fair"}, {"id": "P1-2017-Q16", "year": 2017, "era": "early", "q": 16, "section": "B", "marks": 4, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等比数列前n项和与无穷项和", "brief": "首年输水1.5×10^7 m^3且每年递减10%，求首20年总输水量并判断总输水量会否超1.6×10^8 m^3", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a)很多将项数误用为19；(b)很多难以论证无穷等比数列和小于1.6×10^8", "level": "fair"}, {"id": "P1-2017-Q17", "year": 2017, "era": "early", "q": 17, "section": "B", "marks": 6, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合概率与互补事件", "brief": "4绿7蓝8黑笔同时抽5支，求恰4绿、恰3绿及不多于2绿的概率", "cp_rating": "(a) Good; (b) Good; (c) Good", "cp_mistakes": "部分考生在(c)混淆「不多于2支绿笔」与「多于2支绿笔」", "level": "good"}, {"id": "P1-2017-Q18", "year": 2017, "era": "early", "q": 18, "section": "B", "marks": 8, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "抛物线与直线交点判别式、韦达定理、配方法求最值", "brief": "Γ: y=2x^2-2kx+2x-3k+8 与 L: y=19，证两相异交点、证(a-b)^2=k^2+4k+23并判断AB<4是否可能", "cp_rating": "(a) Poor; (b)(i) Poor (<20%); (b)(ii) Poor", "cp_mistakes": "(a)多数提及判别式但未能证明其恒正；(b)(i)少于20%证出，很多忽略根与系数关系；(b)(ii)多数难解释为何AB<4不可能", "level": "poor"}, {"id": "P1-2017-Q19", "year": 2017, "era": "early", "q": 19, "section": "B", "marks": 13, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "正弦定理、三维相似三角形、平面倾角、投影面积", "brief": "三角铁片ABC求AC；仅B着地，D,E为A,C垂直投影，AC延长交地于F，求CF、△ABF面积、铁片对地面倾角并判断△BDF面积是否超460 cm^2", "cp_rating": "(a) Very good (~67%); (b)(i) Fair; (b)(ii) Fair; (b)(iii) Poor; (b)(iv) Poor", "cp_mistakes": "(b)(i)仅部分用到△ADF∼△CEF；(b)(iii)多数难求平面倾角；(b)(iv)多数难推出△BDF面积不超460 cm^2", "level": "poor"}, {"id": "P1-2016-Q1", "year": 2016, "era": "early", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "正指数化简", "brief": "化简 (x^8 y^7)^2 / (x^5 y^-6) 并以正指数表示答案", "cp_rating": "Very good (~90%)", "cp_mistakes": "少数考生难处理负指数，误以为 (x^16 y^14)/(x^5 y^-6) = x^11 y^8", "level": "vgood"}, {"id": "P1-2016-Q2", "year": 2016, "era": "early", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "主项变换", "brief": "令 x 成为公式 Ax = (4x + B)C 的主项", "cp_rating": "Very good (>80%)", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2016-Q3", "year": 2016, "era": "early", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "代数分式通分与化简", "brief": "化简 2/(4x - 5) + 3/(1 - 6x)", "cp_rating": "Very good", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2016-Q4", "year": 2016, "era": "early", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解（公因式、十字相乘、分组）", "brief": "因式分解 (a) 5m - 10n、(b) m^2 + mn - 6n^2、(c) m^2 + mn - 6n^2 - 5m + 10n", "cp_rating": "(a) Very good; (b) Very good; (c) Very good", "cp_mistakes": "少数考生在(b)正负号错误写成 (m - 3n)(m + 2n)", "level": "vgood"}, {"id": "P1-2016-Q5", "year": 2016, "era": "early", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数应用题", "brief": "180名会员中男生人数比女生多40%，求男女会员人数之差", "cp_rating": "Very good", "cp_mistakes": "少数考生误以为男生占60%、女生占40%", "level": "vgood"}, {"id": "P1-2016-Q6", "year": 2016, "era": "early", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式（or）", "brief": "(a) 解复合不等式 x + 6 < 6(x + 11) 或 x <= -5；(b) 写出最大负整数解", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a)部分考生混淆「或」与「及」，误答 -12 < x <= -5；(b)很多考生误答 -5（正解为 -1）", "level": "fair"}, {"id": "P1-2016-Q7", "year": 2016, "era": "early", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "极坐标、等边三角形、旋转对称", "brief": "极坐标A(12, 75°)、B(12, 135°)，求∠AOB、△AOB周界及旋转对称折数", "cp_rating": "(a) Very good (>80%); (b) Good; (c) Good", "cp_mistakes": "部分考生在(b)忽略△AOB为等边三角形", "level": "good"}, {"id": "P1-2016-Q8", "year": 2016, "era": "early", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变分与一元二次方程", "brief": "f(x)由正变于x及正变于x^2两部之和组成，已知f(3)=48、f(9)=198，求f(x)并解f(x)=90", "cp_rating": "(a) Very good (>80%); (b) Very good", "cp_mistakes": "少数考生在(b)误将因式分解式 (x - 5)(x + 18) = 0 当作最终答案", "level": "vgood"}, {"id": "P1-2016-Q9", "year": 2016, "era": "early", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "频数分布表、累积频数表与概率", "brief": "由植物高度频数表及累积频数表求x, y, z，并求随机抽中高度在[0.65, 1.25) m的概率", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "部分考生在(b)误算高度在[0.35, 1.25) m的概率", "level": "good"}, {"id": "P1-2016-Q10", "year": 2016, "era": "early", "q": 10, "section": "A(2)", "marks": 5, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "轨迹方程（垂直平分线）、截距、圆周", "brief": "求与A(5,7)、B(13,1)等距的轨迹Γ；Γ交两轴于H, K，判断过O, H, K的圆周是否超过30", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a)部分误以为轨迹Γ通过A, B；(b)很多忽略HK是圆C的直径", "level": "fair"}, {"id": "P1-2016-Q11", "year": 2016, "era": "early", "q": 11, "section": "A(2)", "marks": 6, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "相似圆锥体积比、曲面面积", "brief": "倒置圆锥牛奶原深12 cm，倒入444π cm^3后深16 cm，求最终体积并判断湿润曲面面积是否至少800 cm^2", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a)很多混淆圆锥与圆柱体积公式，且很多漏写单位；(b)仅部分能正确求湿润曲面面积并得出结论", "level": "fair"}, {"id": "P1-2016-Q12", "year": 2016, "era": "early", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "条形图、中位数反推参数、分域不变极值", "brief": "已知条形图频数11, a, 11, b, 4及中位数7.5求a, b；新增4名不同年龄且分域不变，求最大可能中位数及最小可能平均数", "cp_rating": "(a) Fair; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(a)很多未能找出两组(a, b)解；(b)(i)很多忽略4人年龄全不相同；(b)(ii)多数未比较两组(a, b)下的平均数", "level": "poor"}, {"id": "P1-2016-Q13", "year": 2016, "era": "early", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "全等三角形证明、等腰三角形、勾股定理及其逆定理", "brief": "△ABC中BD=CE、∠ADC=∠AEB、DM=EM，证△ACD≅△ABE，求AM并判断△ABE是否直角三角形", "cp_rating": "(a) Fair; (b)(i) Very good (>80%); (b)(ii) Fair", "cp_mistakes": "(a)很多忽略AD=AE致证明不完整；(b)(ii)仅部分能正确说明直角原因", "level": "fair"}, {"id": "P1-2016-Q14", "year": 2016, "era": "early", "q": 14, "section": "A(2)", "marks": 10, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "余式定理、恒等式比较系数、实根个数判定", "brief": "四次多项式p(x)除x+2与x-2余数相同且可分解为两二次式之积，求l, m, n并解释p(x)=0有多少实根", "cp_rating": "(a) Good; (b) Poor", "cp_mistakes": "(a)部分未能利用等余数条件求n；(b)多数能判断有2个实根但未能给出完整解释", "level": "poor"}, {"id": "P1-2016-Q15", "year": 2016, "era": "early", "q": 15, "section": "B", "marks": 3, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "排列概率（插空法/不相邻问题）", "brief": "4男5女随机排成一列，求没有男生相邻而排的概率", "cp_rating": "Fair", "cp_mistakes": "很多考生误以为概率是 (4! 5!) / (4+5)!", "level": "fair"}, {"id": "P1-2016-Q16", "year": 2016, "era": "early", "q": 16, "section": "B", "marks": 3, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "标准分(z-score)与分域下界推理", "brief": "已知平均分61、两人标准分-2.6与1.4及Albert实分22，判断分数分域是否最多为59分", "cp_rating": "Good", "cp_mistakes": "部分考生误以为分域等于Mary与Albert分数之差（忽略分域大于或等于两者之差）", "level": "good"}, {"id": "P1-2016-Q17", "year": 2016, "era": "early", "q": 17, "section": "B", "marks": 5, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等差数列通项与前n项和不等式", "brief": "等差数列首项666、第38项555，求公差及使前n项和为正数的最大n值", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a)部分考生将公差误答为3（漏负号）；(b)仅部分能求得最大n值", "level": "fair"}, {"id": "P1-2016-Q18", "year": 2016, "era": "early", "q": 18, "section": "B", "marks": 6, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "配方法求顶点、函数图像平移与反射变换", "brief": "f(x)=-(1/3)x^2+12x-121，配方求顶点、竖直平移相切x轴求g(x)、描述变为-(1/3)x^2-12x-121的几何意义", "cp_rating": "(a) Fair; (b) Fair; (c) Fair", "cp_mistakes": "(a)很多难用配方法求顶点；(b)仅部分看出 g(x)=f(x)+13；(c)很多误以为是沿x轴反射（正解为沿y轴反射）", "level": "fair"}, {"id": "P1-2016-Q19", "year": 2016, "era": "early", "q": 19, "section": "B", "marks": 6, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "正余弦定理、三维线面角概念辨析", "brief": "四面体ABCD已知部分边角，求∠ABD及CD；判断AB与平面BCD的夹角是否为∠ABC", "cp_rating": "(a) Good; (b) Poor", "cp_mistakes": "(a)部分误以为∠BCD=90°而用勾股定理求CD；(b)多数因∠ACB=90°误以为线面角是∠ABC（忽略AC未必垂直面BCD）", "level": "poor"}, {"id": "P1-2016-Q20", "year": 2016, "era": "early", "q": 20, "section": "B", "marks": 12, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "内心与外心共线性质、外接圆方程、切线与梯形面积", "brief": "钝角△OPQ中P、内心I、外心J共线证OP=PQ；求过O,P,Q的圆方程；斜率3/4的两切线交轴成梯形STUV判断面积是否超17000", "cp_rating": "(a) Poor; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(a)多数未能证OP=PQ；(b)(i)很多难求P的x坐标或误以为OQ中点为圆心；(b)(ii)多数难求两切线方程致无法算梯形面积", "level": "poor"}, {"id": "P1-2015-Q1", "year": 2015, "era": "early", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "正指数化简", "brief": "化简 m^9 / (m^3 n^-7)^5 并以正指数表示答案", "cp_rating": "Very good", "cp_mistakes": "少数考生难处理负指数，或误以为 m^9 / (m^15 n^-35) = m^-6 n^-35", "level": "vgood"}, {"id": "P1-2015-Q2", "year": 2015, "era": "early", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "主项变换", "brief": "令 b 成为公式 (4a + 5b - 7) / b = 8 的主项", "cp_rating": "Very good", "cp_mistakes": "少数考生误将 a 设为公式主项", "level": "vgood"}, {"id": "P1-2015-Q3", "year": 2015, "era": "early", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "古典概率、列举法", "brief": "从袋A{1,3,5,7}与袋B{2,4,6,8,10}各随机抽一卡，求两数之和小于9的概率", "cp_rating": "Good", "cp_mistakes": "部分考生误算两数之和小于或等于9的概率；少数考生误答 6/20", "level": "good"}, {"id": "P1-2015-Q4", "year": 2015, "era": "early", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "因式分解（公因式、分组、平方差）", "brief": "因式分解 (a) x^3 + x^2y - 7x^2 及 (b) x^3 + x^2y - 7x^2 - x - y + 7", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "部分考生在(b)部未能继续把 x^2 - 1 分解为 (x + 1)(x - 1)", "level": "good"}, {"id": "P1-2015-Q5", "year": 2015, "era": "early", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式（and）", "brief": "(a) 解复合不等式 (7 - 3x)/5 <= 2(x + 2) 及 4x - 13 > 0；(b) 写出最小整数解", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "少数考生未能正确处理复合不等式", "level": "good"}, {"id": "P1-2015-Q6", "year": 2015, "era": "early", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "盈利百分率、折扣与标价", "brief": "玩具成本$250、盈利20%，求售价；若按标价七五折售出，求标价", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "部分考生混淆标价(marked price)与售价(selling price)", "level": "good"}, {"id": "P1-2015-Q7", "year": 2015, "era": "early", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "一元一次/联立方程应用题", "brief": "Ada苹果数是Billy的4倍，Ada给Billy 12个后两人相等，求两人苹果总数", "cp_rating": "Very good", "cp_mistakes": "少数考生分别求出两人数量后，未写出苹果总数", "level": "vgood"}, {"id": "P1-2015-Q8", "year": 2015, "era": "early", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "圆的基本性质、等腰三角形", "brief": "圆ABCD中E在AC上，已知BC=CE、AB=AD、∠ADB=58°、∠CBD=25°，求∠BDC及∠ABE", "cp_rating": "Good", "cp_mistakes": "部分考生误以为BC=BE而非BC=CE，致误答∠ABE=19°", "level": "good"}, {"id": "P1-2015-Q9", "year": 2015, "era": "early", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "扇形面积、圆心角、弧长与周界", "brief": "半径12 cm、面积30π cm^2的扇形，求圆心角并以π表示周界", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "部分考生混淆扇形周界与弧长，或漏写单位", "level": "good"}, {"id": "P1-2015-Q10", "year": 2015, "era": "early", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变分", "brief": "月收入S为常数与随售出件数n正变两部之和，求n=20时的收入并判断某月收入能否达$18000", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2015-Q11", "year": 2015, "era": "early", "q": 11, "section": "A(2)", "marks": 6, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "余式定理、因式定理、二次方程根的性质", "brief": "f(x)=(x-2)^2(x+h)+k 除 x-2 余 -5 且被 x-3 整除，求h, k并判断f(x)=0的根是否全为整数", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "少数考生在(a)误以为 f(-3)=0 或 f(2)-5=0", "level": "good"}, {"id": "P1-2015-Q12", "year": 2015, "era": "early", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "茎叶图、平均数、中位数、分域及数据变动", "brief": "由茎叶图求平均数、中位数及分域；新加入2名成员后平均数及分域各增1 kg，求两人体重", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "少数考生在(a)混淆平均数与中位数", "level": "good"}, {"id": "P1-2015-Q13", "year": 2015, "era": "early", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "全等三角形证明、垂直判定、相似三角形/勾股定理", "brief": "正方形ABCD中AE=BF交于G，证△ABE≅△BCF，判断△BGE是否直角三角形并求BG", "cp_rating": "(a) Fair; (b) Fair; (c) Good", "cp_mistakes": "很多考生在(a)混淆SAS与RHS全等条件；(b)仅部分能正确解释直角原因", "level": "fair"}, {"id": "P1-2015-Q14", "year": 2015, "era": "early", "q": 14, "section": "A(2)", "marks": 9, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "垂直平分线、圆的方程证明、外接圆直径", "brief": "求PQ垂直平分线L；证圆心G在L上且过P,Q的圆方程；求过P,Q,R的圆的直径", "cp_rating": "(a)(i) Good; (a)(ii) Fair; (b) Poor", "cp_mistakes": "(a)(i)部分误以为L∥PQ或未求PQ中点；(a)(ii)很多仅验证圆过P,Q而未完成证明；(b)多数误以为PQ是直径且难求出圆方程", "level": "poor"}, {"id": "P1-2015-Q15", "year": 2015, "era": "early", "q": 15, "section": "B", "marks": 4, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "标准分(z-score)与相对表现比较", "brief": "已知数学与科学平均分及标准差，由数学标准分-0.5求实分，并比较科学49分的相对表现", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "部分考生难解释相对表现较佳的原因；部分比较负数标准分时大小方向搞反", "level": "good"}, {"id": "P1-2015-Q16", "year": 2015, "era": "early", "q": 16, "section": "B", "marks": 4, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合概率（不放回同时抽取）", "brief": "5红6黄3白碗中同时抽4个，求恰有2红及至少2红的概率", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a)很多漏乘排列数或漏乘非红碗组合；(b)很多误以为「恰2红」与「至少2红」互补", "level": "fair"}, {"id": "P1-2015-Q17", "year": 2015, "era": "early", "q": 17, "section": "B", "marks": 5, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等差数列求和、对数性质、一元二次不等式", "brief": "已知A(n)=4n-5及B(n)=10^(4n-5)，求A(n)前n项和及满足 log(B(1)B(2)...B(n)) <= 8000 的最大正整数n", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a)仅部分能以n表示等差数列和；(b)很多难以处理对数化简及一元二次不等式", "level": "fair"}, {"id": "P1-2015-Q18", "year": 2015, "era": "early", "q": 18, "section": "B", "marks": 9, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "判别式、配方法求顶点、函数变换、外心性质", "brief": "f(x)=2x^2-4kx+3k^2+5，判断图像是否交x轴、配方求顶点，结合y=2-f(x)判断最近点S,T构成的△OST外心是否在x轴", "cp_rating": "(a) Fair; (b) Fair; (c) Poor", "cp_mistakes": "(a)很多误令判别式等于0；(b)很多难用配方法以k表示顶点；(c)多数未能解释外心不在x轴上", "level": "poor"}, {"id": "P1-2015-Q19", "year": 2015, "era": "early", "q": 19, "section": "B", "marks": 13, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "正余弦定理、面积变化分析、三维折纸棱锥体积", "brief": "五边形纸卡ABCDB'已知边角，求AC、∠ACB、分析面积随∠BCD∈[105°,145°]的变化；折叠成棱锥ABCD求体积", "cp_rating": "(a)(i) Good; (a)(ii) Good; (a)(iii) Poor; (b) Poor", "cp_mistakes": "(a)(iii)多数无法描述面积变化规律；(b)多数难求棱锥的高致无法求体积", "level": "poor"}, {"id": "P1-2014-Q1", "year": 2014, "era": "early", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "指数定律、正指数表示", "brief": "化简 (xy^-2)^3 / y^4 并以正指数表示答案", "cp_rating": "Very good", "cp_mistakes": "少数难处理负指数，未化为正指数", "level": "vgood"}, {"id": "P1-2014-Q2", "year": 2014, "era": "early", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "十字相乘法、分组因式分解", "brief": "因式分解 (a) a^2-2a-3；(b) ab^2+b^2+a^2-2a-3", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "(a) 少数符号写反；(b) 少数分组漏写加号", "level": "vgood"}, {"id": "P1-2014-Q3", "year": 2014, "era": "early", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "估算与舍入（上舍入、四舍五入、下舍入）", "brief": "将 123.45 分别上舍入至1位有效数字、四舍五入至最接近整数、下舍入至1位小数", "cp_rating": "(a) Good; (b) Good; (c) Good", "cp_mistakes": "部分混淆上舍入、下舍入与四舍五入", "level": "good"}, {"id": "P1-2014-Q4", "year": 2014, "era": "early", "q": 4, "section": "A(1)", "marks": 3, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "频数表、中位数、众数、标准差 (SD)", "brief": "由学生拥有计算器数量的频数表求中位数、众数及标准差", "cp_rating": "Very good", "cp_mistakes": "少数混淆中位数与均值、误以最大频数为众数或误用样本标准差", "level": "vgood"}, {"id": "P1-2014-Q5", "year": 2014, "era": "early", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "主项变换、变量改变量", "brief": "公式 2(3m+n)=m+7，(a)将n设为主项；(b)求m增加2时n值的改变", "cp_rating": "(a) Very good; (b) Fair", "cp_mistakes": "(b) 许多能代入 m+2，但无法正确写出 n 值的改变（减少5）", "level": "fair"}, {"id": "P1-2014-Q6", "year": 2014, "era": "early", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "折扣、售价、盈利百分率、成本", "brief": "玩具标价$255并以40%折扣出售，(a)求售价；(b)若盈利百分率为2%，求成本", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(a) 少数误按60%折扣算；(b) 部分误将 2% 当作 0.2", "level": "good"}, {"id": "P1-2014-Q7", "year": 2014, "era": "early", "q": 7, "section": "A(1)", "marks": 5, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "余式定理、因式定理、三次方程求根、有理数判别", "brief": "f(x)=4x^3-5x^2-18x+c 除以 x-2 余 -33，(a)判断 x+1 是否因式；(b)判断 f(x)=0 所有根是否全为有理数", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分误以为分数 -3/4 不是有理数", "level": "good"}, {"id": "P1-2014-Q8", "year": 2014, "era": "early", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "坐标变换（旋转与平移）、斜率与垂直证明", "brief": "P(-3,5)绕原点逆时针转270°得P'，Q(2,-7)左移21单位得Q'，(a)写P',Q'坐标；(b)证PQ⊥P'Q'", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "(a) 少数混淆旋转与反射或平移方向", "level": "vgood"}, {"id": "P1-2014-Q9", "year": 2014, "era": "early", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "相似三角形证明、勾股定理逆定理", "brief": "D在ΔABC边AC上且∠BAC=∠CBD，(a)证ΔABC~ΔBDC；(b)给定边长判断ΔBCD是否直角三角形", "cp_rating": "(a) Good; (b) Good", "cp_mistakes": "(a) 部分混淆相似与全等；(b) 误以为 CD=25 cm", "level": "good"}, {"id": "P1-2014-Q10", "year": 2014, "era": "early", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "行程图 (Travel graph)、速率与平均速率、比与比例", "brief": "由A、B两车7:30–9:30行程图求(a)8:15距X距离；(b)首次相遇时间；(c)比较8:15–9:30平均速率", "cp_rating": "(a) Very good; (b) Good; (c) Good", "cp_mistakes": "(b) 算出分钟数后写错具体时刻；(c) 误以为两车平均速率相同", "level": "good"}, {"id": "P1-2014-Q11", "year": 2014, "era": "early", "q": 11, "section": "A(2)", "marks": 6, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "箱形图、全距、四分位距 (IQR)、删除数据后均值与中位数", "brief": "33幅画价格箱形图且均值53千元，(a)求全距与IQR；(b)捐出4幅画后求余下画作均值与中位数", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(a) 混淆全距与IQR及“千元”单位；(b) 混淆均值与中位数", "level": "good"}, {"id": "P1-2014-Q12", "year": 2014, "era": "early", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆方程、垂直平分线轨迹 (Locus)、菱形性质与周界", "brief": "圆C过A(6,11)圆心G(0,3)，(a)求C方程；(b)动点P满足AP=GP轨迹Γ，求Γ方程、描述关系及求四边形AQGR周界", "cp_rating": "(a) Good; (b)(i) Good; (b)(ii) Good; (b)(iii) Poor", "cp_mistakes": "(b)(ii) 误称Γ是角平分线；(b)(iii) 多数未察觉AQGR是菱形而无法求周界", "level": "poor"}, {"id": "P1-2014-Q13", "year": 2014, "era": "early", "q": 13, "section": "A(2)", "marks": 8, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变 (Partial Variation)、抛物线对称性、坐标三角形面积", "brief": "f(x)为常数与随x^2正变之和，(a)求f(6)；(b)A(6,a), B(-6,b)在抛物线上、C在x轴上，求ΔABC面积", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分误以为C为抛物线与x轴交点并用特例求面积", "level": "good"}, {"id": "P1-2014-Q14", "year": 2014, "era": "early", "q": 14, "section": "A(2)", "marks": 8, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "圆台 (Frustum)、相似圆锥、曲面面积、体积与单位换算", "brief": "倒置圆台容器注水深28cm，(a)以π表湿曲面面积；(b)判断水体积是否大于0.1 m^3", "cp_rating": "(a) Good; (b) Good", "cp_mistakes": "(a) 漏写π；(b) cm^3 与 m^3 单位换算出错", "level": "good"}, {"id": "P1-2014-Q15", "year": 2014, "era": "early", "q": 15, "section": "B", "marks": 3, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "subtopics": "对数线性关系图像、换底公式", "brief": "log_8 y 对 log_4 x 的直线斜率为 -1/3、横截距为3，将关系表示为 y = A x^k", "cp_rating": "Poor", "cp_mistakes": "多数误以为纵轴截距为3，且在换底公式变形时有困难", "level": "poor"}, {"id": "P1-2014-Q16", "year": 2014, "era": "early", "q": 16, "section": "B", "marks": 4, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等差数列求和 (AS)、一元二次不等式", "brief": "第1图案有3点，此后每图案增2点，求前m个图案总点数超6888的最小正整数m", "cp_rating": "Fair", "cp_mistakes": "许多考生难以正确解出二次不等式", "level": "fair"}, {"id": "P1-2014-Q17", "year": 2014, "era": "early", "q": 17, "section": "B", "marks": 7, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "3D三角、正弦/余弦公式、梯形截面面积", "brief": "矩形底棱锥VABCD，(a)求∠VBA；(b)沿中点截去PBCQNM，判断梯形PQNM面积是否小于70 cm^2", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a) 误以为 ∠VAB=90°；(b) 许多忽略 MP//VA，误以为 MP⊥AB", "level": "fair"}, {"id": "P1-2014-Q18", "year": 2014, "era": "early", "q": 18, "section": "B", "marks": 8, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "二元线性不等式组、线性规划 (Linear Programming) 最值应用", "brief": "(a)由直线L1,L2写阴影区域不等式组；(b)求生产衣柜X,Y最大利润并判断是否可超$80000", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a) 误把x截距180当y截距；(b) 未检验全部可行域顶点", "level": "fair"}, {"id": "P1-2014-Q19", "year": 2014, "era": "early", "q": 19, "section": "B", "marks": 13, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "无限等比级数概率、排列组合概率、数学期望、全概率", "brief": "(a)Ada与Billy轮掷骰子求Ada先掷出3胜出概率；(b)第二轮8管投球两方案求期望、选最优方案及判断得0代币概率是否超0.9", "cp_rating": "(a) Poor; (b)(i)-(iii) Poor", "cp_mistakes": "(a) 多数未用无限等比级数求和；(b) 多数无法求出两方案得分概率与0代币全概率", "level": "poor"}, {"id": "P1-2013-Q1", "year": 2013, "era": "early", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "指数定律、正指数表示", "brief": "化简 (x^20 y^13)/(x^5 y)^6 并以正指数表示答案", "cp_rating": "Very good", "cp_mistakes": "少数未化正指数，或误以为 (x^5 y)^6 = x^11 y^6", "level": "vgood"}, {"id": "P1-2013-Q2", "year": 2013, "era": "early", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "分式公式主项变换", "brief": "将 k 设为公式 3/h - 1/k = 2 的主项", "cp_rating": "Very good", "cp_mistakes": "少数不善处理分式倒数", "level": "vgood"}, {"id": "P1-2013-Q3", "year": 2013, "era": "early", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "平方差公式、分组因式分解", "brief": "因式分解 (a) 4m^2-25n^2；(b) 4m^2-25n^2+6m-15n", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "(a) 少数误答 (2m-5n)^2；(b) 少数分组提公因式出错", "level": "vgood"}, {"id": "P1-2013-Q4", "year": 2013, "era": "early", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "二元一次联立方程应用题", "brief": "7个梨与3个橙共$47，5个梨与6个橙共$49，求1个梨的价钱", "cp_rating": "Very good", "cp_mistakes": "少数列对联立方程但解方程计算出错", "level": "vgood"}, {"id": "P1-2013-Q5", "year": 2013, "era": "early", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式、整数解", "brief": "(a)解 (19-7x)/3 > 23-5x；(b)写出同时满足(a)及 18-2x >= 0 的所有整数", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "(b) 少数漏掉边界整数 9", "level": "vgood"}, {"id": "P1-2013-Q6", "year": 2013, "era": "early", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "极坐标、对称轴几何关系、等腰三角形", "brief": "极坐标 A(26,10°), B(26,130°)，L为ΔOAB对称轴，(a)描述L与∠AOB关系；(b)求L与AB交点的极坐标", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a) 误写“平分ΔAOB”；(b) 许多给出直角坐标而非极坐标", "level": "fair"}, {"id": "P1-2013-Q7", "year": 2013, "era": "early", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "全等三角形证明、全等与相似三角形计数", "brief": "四边形ABCD对角线交于E，BE=CE且∠BAC=∠BDC，(a)证ΔABC≅ΔDCB；(b)求图中全等与相似三角形对数", "cp_rating": "(a) Fair; (b)(i) Fair; (b)(ii) Fair", "cp_mistakes": "(a) 漏写公共边BC；(b)(i) 漏数 ΔABE≅ΔDCE；(b)(ii) 忽略全等也属于相似", "level": "fair"}, {"id": "P1-2013-Q8", "year": 2013, "era": "early", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "量度误差、上下限计算", "brief": "标准海盐包量得100g（准至最接近g），(a)求最小可能重量；(b)判断32包总重量能否量得3.1kg", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分未能运用(a)所得下限验证", "level": "good"}, {"id": "P1-2013-Q9", "year": 2013, "era": "early", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "柱状图、均值、四分位距 (IQR)、标准差改变", "brief": "员工家庭人数柱状图，(a)求均值、IQR与SD；(b)一名家庭人数为7的员工离职，求SD的改变", "cp_rating": "(a) Good; (b) Poor", "cp_mistakes": "(a) 求上下四分位数有困难；(b) 多数误答 0.05（未说明减少或漏负号）", "level": "poor"}, {"id": "P1-2013-Q10", "year": 2013, "era": "early", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "茎叶图、中位数、众数、全距、基本概率", "brief": "委员会A与B(含未知叶a,b，全距47)年龄数据，(a)求A的中位数和众数；(b)求a,b及两会各抽1人年龄差>40的概率", "cp_rating": "(a) Very good; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(b)(i) 许多漏掉 a=0, b=7 解；(b)(ii) 大多数未能算出正确概率", "level": "poor"}, {"id": "P1-2013-Q11", "year": 2013, "era": "early", "q": 11, "section": "A(2)", "marks": 6, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变 (Partial Variation)、一元二次方程", "brief": "托盘重W由随周界l正变与随l^2正变两部分之和组成，(a)求l=1.2时重量；(b)已知W=594求周界l", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "无明显失误", "level": "vgood"}, {"id": "P1-2013-Q12", "year": 2013, "era": "early", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "恒等式比较系数、因式分解、判别式判实根", "brief": "3x^3-7x^2+kx-8 ≡ (x-2)(ax^2+bx+c)，(a)求a,b,c；(b)判断方程 f(x)=0 是否全为实根并解释", "cp_rating": "(a) Very good; (b) Fair", "cp_mistakes": "(b) 许多套错二次公式或判别式导致误判", "level": "fair"}, {"id": "P1-2013-Q13", "year": 2013, "era": "early", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "圆柱体积熔铸守恒、面积与半径比、相似立体判别", "brief": "2个大圆柱熔铸成27个高10cm小圆柱，大底面积为小的9倍，(a)求r:R及大圆柱高；(b)判断大小圆柱是否相似", "cp_rating": "(a)(i) Good; (a)(ii) Fair; (b) Fair", "cp_mistakes": "(a)(ii) 许多误把大小圆柱当作相似立体来求高；(b) 未能得出正确结论", "level": "fair"}, {"id": "P1-2013-Q14", "year": 2013, "era": "early", "q": 14, "section": "A(2)", "marks": 9, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆的一般式与圆心、点到直线距离、共线关系、三角形面积比", "brief": "圆C圆心R，直线L与C不相交，P为L上距R最近点，Q为C上距P最近点，求PR距、描述P,Q,R关系及求ΔOPQ与ΔOQR面积比", "cp_rating": "(a) Very good; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(b)(i) 忽略不相交而联立求交点；(b)(ii) 多数未察觉 ΔOPQ 与 ΔOQR 同高（面积比=PQ:QR）", "level": "poor"}, {"id": "P1-2013-Q15", "year": 2013, "era": "early", "q": 15, "section": "B", "marks": 4, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "箱形图、标准分 (z-score)、均值与中位数比较", "brief": "由测验分数箱形图及两人标准分求均值，并判断“至少一半学生标准分为负”是否正确", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a) 混淆均值与中位数误答55；(b) 文字解释漏提中位数为55", "level": "fair"}, {"id": "P1-2013-Q16", "year": 2013, "era": "early", "q": 16, "section": "B", "marks": 4, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合概率、分类加法、互补事件", "brief": "盒内5白杯11蓝杯同时抽6杯，(a)求至少4白杯概率；(b)求至少3蓝杯概率", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a) 连乘概率遗漏排列数或漏计5白杯；(b) 未意识到(b)与(a)互补", "level": "fair"}, {"id": "P1-2013-Q17", "year": 2013, "era": "early", "q": 17, "section": "B", "marks": 6, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "subtopics": "配方法求顶点、二次函数最值应用", "brief": "(a)用配方法求 f(x)=36x-x^2 顶点；(b)108m绳围矩形加一条分隔线，表面积A并判断是否可超500 m^2", "cp_rating": "(a) Fair; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(a) 未按要求用配方法；(b)(i) 误列面积式；(b)(ii) 误令面积=500而列错方程", "level": "poor"}, {"id": "P1-2013-Q18", "year": 2013, "era": "early", "q": 18, "section": "B", "marks": 8, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "2D/3D折叠三角、正弦/余弦公式、二面角辨识", "brief": "三角形纸卡ABC沿BM折起使∠AMC=107°，(a)求∠BCM与CM；(b)求地面AC距并判断面BCM与地面夹角是否为∠ANM", "cp_rating": "(a)(i) Good; (a)(ii) Good; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(b)(i) 误以为折起后仍有 AC=35cm；(b)(ii) 多数误以为 AN⊥BC 而错判二面角", "level": "poor"}, {"id": "P1-2013-Q19", "year": 2013, "era": "early", "q": 19, "section": "B", "marks": 13, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "递推与等比数列求和 (GS)、对数方程、指数不等式比较", "brief": "公屋总面积每年增r%并拆3×10^5 m^2，(a)求r；(b)表第n年末面积并求首超4×10^7年份；(c)对比需求判断供应会否超需求", "cp_rating": "Poor (全题)", "cp_mistakes": "(a) 误乘 r% 且递推式列错；(b) 不会用等比求和及对数解不等式；(c) 无法解指数不等式", "level": "poor"}, {"id": "P1-2012-Q1", "year": 2012, "era": "early", "q": 1, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "指数定律、正指数表示", "brief": "化简 (m^-12 n^8)/n^3 并以正指数表示答案", "cp_rating": "Very good", "cp_mistakes": "少数考生误答 n^5 m^-12（未化为正指数形式）", "level": "vgood"}, {"id": "P1-2012-Q2", "year": 2012, "era": "early", "q": 2, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "主项变换", "brief": "将 a 设为公式 (3a+b)/8 = b-1 的主项", "cp_rating": "Very good", "cp_mistakes": "少数考生误将 b 而非 a 设为主项", "level": "vgood"}, {"id": "P1-2012-Q3", "year": 2012, "era": "early", "q": 3, "section": "A(1)", "marks": 3, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "完全平方公式、分组因式分解", "brief": "因式分解 (a) x^2-6xy+9y^2；(b) x^2-6xy+9y^2+7x-21y", "cp_rating": "(a) Very good; (b) Very good", "cp_mistakes": "(a) 少数误答 (x+3y)^2 或 (x-3)^2；(b) 少数未彻底因式分解", "level": "vgood"}, {"id": "P1-2012-Q4", "year": 2012, "era": "early", "q": 4, "section": "A(1)", "marks": 4, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "subtopics": "百分数增减、比较数值", "brief": "Ada日薪比Billy高20%，Billy($480)比Christine低20%，(a)求Ada日薪；(b)判断谁日薪最高并解释", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(b) 部分考生误以为Ada与Christine日薪相同", "level": "good"}, {"id": "P1-2012-Q5", "year": 2012, "era": "early", "q": 5, "section": "A(1)", "marks": 4, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "subtopics": "一元一次方程/联立方程应用题", "brief": "展览中心6区共132名保安，每区人数相等且女比男多4人，求中心男保安总数", "cp_rating": "Very good", "cp_mistakes": "少数考生误给出每区男保安人数而非整个中心的男保安总数", "level": "vgood"}, {"id": "P1-2012-Q6", "year": 2012, "era": "early", "q": 6, "section": "A(1)", "marks": 4, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "subtopics": "复合一元一次不等式、正整数解", "brief": "(a)解复合不等式 (4x+6)/7 > 2(x-3) 且 2x-10 <= 0；(b)求满足两式的正整数个数", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(a) 少数误答 4.8 < x <= 5；(b) 部分考生误将0视作正整数而答5", "level": "good"}, {"id": "P1-2012-Q7", "year": 2012, "era": "early", "q": 7, "section": "A(1)", "marks": 4, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "箱形图 (Box-and-whisker diagram)、全距、四分位距 (IQR)", "brief": "100m跑箱形图(a, 12.1, 13.2, b, 18.1)，IQR=3.2s，全距=6.8s，(a)求a,b；(b)最长时间减2.9s后判断至少25%学生有进步是否合理", "cp_rating": "(a) Very good; (b) Fair", "cp_mistakes": "(a) 少数误算上四分位数；(b) 许多考生无法给出正确解释", "level": "fair"}, {"id": "P1-2012-Q8", "year": 2012, "era": "early", "q": 8, "section": "A(1)", "marks": 5, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "subtopics": "圆内弦与相似三角形、勾股定理逆定理", "brief": "圆内弦AC与BD交于E，BE=8, CE=20, DE=15，(a)写出相似三角形并求AE；(b)若AB=10，判断AC是否垂直于BD", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(a) 少数误以为 ΔABC 与 ΔABD 相似", "level": "good"}, {"id": "P1-2012-Q9", "year": 2012, "era": "early", "q": 9, "section": "A(1)", "marks": 5, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "直棱柱体积、总表面面积、直角梯形", "brief": "直角梯形底直棱柱体积1020 cm^3，AB=12, BC=6, DE=10，(a)求AD；(b)求总表面面积", "cp_rating": "(a) Very good; (b) Good", "cp_mistakes": "(a) 少数误以为 AC=AD；(b) 部分求总表面面积时漏计侧面 CDEH", "level": "good"}, {"id": "P1-2012-Q10", "year": 2012, "era": "early", "q": 10, "section": "A(2)", "marks": 6, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "茎叶图、均值、中位数、新增数据影响", "brief": "20份每周功课时数茎叶图，(a)求均值与中位数；(b)新增4份均值18(含19,20)，求24份均值并判断中位数能否不变", "cp_rating": "(a) Very good; (b)(i) Very good; (b)(ii) Fair", "cp_mistakes": "(b)(ii) 许多考生虽算出余下两份数据之和，但无法完整解释为何新旧中位数必不相同", "level": "fair"}, {"id": "P1-2012-Q11", "year": 2012, "era": "early", "q": 11, "section": "A(2)", "marks": 6, "topic_en": "Variation", "topic_cn": "变分", "subtopics": "部分变 (Partial Variation)、相似立体面积与体积比", "brief": "罐涂漆费C为常数与随表面积A正变之和，(a)求A=13时费用；(b)相似大罐体积为8倍，求涂漆费用", "cp_rating": "(a) Very good; (b) Fair", "cp_mistakes": "(b) 许多考生未能察觉体积为8倍时表面积应为4倍", "level": "fair"}, {"id": "P1-2012-Q12", "year": 2012, "era": "early", "q": 12, "section": "A(2)", "marks": 7, "topic_en": "Mensuration", "topic_cn": "求积法", "subtopics": "圆锥体积、半球体积、相似圆锥、单位换算", "brief": "金属直立圆锥(r=48cm, h=96cm)，(a)以π表体积；(b)放入半径60cm盛满奶的半球容器，求原奶体积并判断余下奶是否超过0.3 m^3", "cp_rating": "(a) Very good; (b)(i) Good; (b)(ii) Poor", "cp_mistakes": "(b)(i) 部分误用球体公式而非半球；(b)(ii) 多数直接减整个圆锥体积（忽略圆锥未完全浸没），且单位换算易错", "level": "poor"}, {"id": "P1-2012-Q13", "year": 2012, "era": "early", "q": 13, "section": "A(2)", "marks": 7, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "subtopics": "因式定理、三次方程求根、判别式、二次曲线面积应用", "brief": "(a)x-2为 kx^3-21x^2+24x-4 因式求k；(b)抛物线 y=15x^2-63x+72 上动点Q构矩形OPQR，以m表面积并判断面积为12的Q是否有3个位置", "cp_rating": "(a) Very good; (b)(i) Fair; (b)(ii) Fair", "cp_mistakes": "(b)(i) 许多无法用m表示矩形面积；(b)(ii) 未能利用(a)的结果分解三次方程，部分算错判别式", "level": "fair"}, {"id": "P1-2012-Q14", "year": 2012, "era": "early", "q": 14, "section": "A(2)", "marks": 9, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "subtopics": "平行线间轨迹 (Locus)、直线方程、圆与直线交点、三角形面积比", "brief": "平行线L,l，P到两线等距轨迹为Γ，(a)描述Γ与L关系及求Γ方程；(b)判断Γ是否过圆C圆心Q并求ΔAQH与ΔBQK面积比", "cp_rating": "(a)(i) Good; (a)(ii) Fair; (b)(i) Fair; (b)(ii) Poor", "cp_mistakes": "(a)(i) 少数误称Γ垂直于L；(a)(ii) 不知Γ的y截距为-2；(b)(ii) 多数未能求出面积比", "level": "poor"}, {"id": "P1-2012-Q15", "year": 2012, "era": "early", "q": 15, "section": "B", "marks": 3, "topic_en": "Statistics", "topic_cn": "统计学", "subtopics": "线性变换对标准差与标准分 (z-score) 的影响", "brief": "测验标准差为10，每人先加20%再加5分，(a)求新标准差；(b)判断每人标准分是否改变并解释", "cp_rating": "(a) Fair; (b) Poor", "cp_mistakes": "(a) 许多误答17（把+5也加到标准差中）；(b) 多数仅举特例未用代数一般性证明", "level": "poor"}, {"id": "P1-2012-Q16", "year": 2012, "era": "early", "q": 16, "section": "B", "marks": 4, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "subtopics": "组合概率、互补事件", "brief": "8部门各派2人共16人中随机选4人，(a)求来自4个不同部门的概率；(b)求至多来自3个不同部门的概率", "cp_rating": "(a) Fair; (b) Fair", "cp_mistakes": "(a) 许多漏乘每部门2选1；(b) 未意识到(b)是(a)的互补事件", "level": "fair"}, {"id": "P1-2012-Q17", "year": 2012, "era": "early", "q": 17, "section": "B", "marks": 7, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "subtopics": "圆方程（与x轴相切）、直线与圆交点中点、韦达定理", "brief": "圆C圆心(6,10)且与x轴相切，(a)求C方程；(b)斜率-1、y截距k的直线L交C于A,B，以k表AB中点坐标", "cp_rating": "(a) Good; (b) Fair", "cp_mistakes": "(a) 部分误以半径为6而非10；(b) 许多误用判别式而非两根之和求中点", "level": "fair"}, {"id": "P1-2012-Q18", "year": 2012, "era": "early", "q": 18, "section": "B", "marks": 8, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "subtopics": "3D三角、正弦/余弦公式、二面角与线面角比较", "brief": "正四棱锥VABCD截去VPBCQ，(a)求AP；(b)求平面PBCQ与底面夹角α，并与PB与底面夹角β比较大小", "cp_rating": "(a) Good; (b)(i) Poor; (b)(ii) Poor", "cp_mistakes": "(a) 误把∠AVB当成72°；(b)(i) 多数不会作图求二面角α；(b)(ii) 无法辨认线面角β", "level": "poor"}, {"id": "P1-2012-Q19", "year": 2012, "era": "early", "q": 19, "section": "B", "marks": 13, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "subtopics": "等比数列求和 (GS)、对数解指数不等式、应用题建模", "brief": "货运站X货量A(n)=ab^(2n)，求a,b、第4年与前n年总货量；4年后Y启运B(m)=2ab^m，比较每年货量并求总货量首超20000000吨的年份", "cp_rating": "(a)(i) Good; (a)(ii) Poor; (b)(i) Poor; (b)(ii) Poor", "cp_mistakes": "(a)(ii) 混淆总和与单项；(b)(i) 仅比较首年草率下结论；(b)(ii) 无法建立及求解指数/对数不等式", "level": "poor"}], "mc": [{"id": "P2-2025-Q15", "year": 2025, "era": "recent", "q": 15, "topic_en": "Mensuration", "topic_cn": "求积法", "correct_rate": "25%", "pct": 25, "top_distractor": "C (31%)", "concept_and_trap": "扇形周长12π、半径3π，判断面积/三角形周长/圆心角；考生算错扇形面积错选C"}, {"id": "P2-2025-Q19", "year": 2025, "era": "recent", "q": 19, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "28%", "pct": 28, "top_distractor": "A/B (25%)", "concept_and_trap": "正方形+菱形+平行线组合几何判断；考生未看出∠ABG=∠BFG或∠BFG=∠DEF"}, {"id": "P2-2025-Q23", "year": 2025, "era": "recent", "q": 23, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "correct_rate": "23%", "pct": 23, "top_distractor": "B (40%)", "concept_and_trap": "四边形内角关系与直角三角形正切比值；40%考生误以为AC=CD错选B"}, {"id": "P2-2025-Q24", "year": 2025, "era": "recent", "q": 24, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "26%", "pct": 26, "top_distractor": "A/B (27%)", "concept_and_trap": "极坐标下三点组成等边三角形求r；考生误套直角勾股公式算成√(2^2±1^2)"}, {"id": "P2-2025-Q26", "year": 2025, "era": "recent", "q": 26, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "34%", "pct": 34, "top_distractor": "D (24%)", "concept_and_trap": "两垂直直线与x轴围成三角形面积求参数n；考生混淆参数m与n"}, {"id": "P2-2025-Q34", "year": 2025, "era": "recent", "q": 34, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "correct_rate": "25%", "pct": 25, "top_distractor": "B (29%)", "concept_and_trap": "y=log_a x与y=a^x交点及x轴截距性质；考生未意识到OQ=1"}, {"id": "P2-2025-Q36", "year": 2025, "era": "recent", "q": 36, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "correct_rate": "26%", "pct": 26, "top_distractor": "D (41%)", "concept_and_trap": "线性规划可行域求8x-6y+11最大值；41%考生误以为(11,-5)在可行域内错选D"}, {"id": "P2-2025-Q45", "year": 2025, "era": "recent", "q": 45, "topic_en": "Statistics", "topic_cn": "统计学", "correct_rate": "36%", "pct": 36, "top_distractor": "B (23%)", "concept_and_trap": "数据×2与+3变换对均值、极差、方差的影响；考生未意识到r1+r3=2r1=r2"}, {"id": "P2-2024-Q21", "year": 2024, "era": "recent", "q": 21, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "36%", "pct": 36, "top_distractor": "D (27%)", "concept_and_trap": "菱形、矩形与全等三角形综合推理；许多考生未意识到 ∠ABE 与 ∠GCH 互余 (complementary angles)，误以为两角相等而错选 D"}, {"id": "P2-2024-Q25", "year": 2024, "era": "recent", "q": 25, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "40%", "pct": 40, "top_distractor": "B (31%)", "concept_and_trap": "直线交点与垂直平分线（到两定点等距的动点）；许多考生误以为 P 是 AB 的中点而错选 B"}, {"id": "P2-2024-Q35", "year": 2024, "era": "recent", "q": 35, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "correct_rate": "34%", "pct": 34, "top_distractor": "C (27%)", "concept_and_trap": "复数化简（分母实数化与虚部为零求实数条件）；许多考生未能正确求出实数 a 的值而答错"}, {"id": "P2-2024-Q37", "year": 2024, "era": "recent", "q": 37, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "correct_rate": "41%", "pct": 41, "top_distractor": "A (23%)", "concept_and_trap": "线性规划可行域与目标函数最小值；许多考生混淆 5x - 2y + c 的最小值与最大值而误选 A"}, {"id": "P2-2024-Q41", "year": 2024, "era": "recent", "q": 41, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "27%", "pct": 27, "top_distractor": "D (29%)", "concept_and_trap": "钝角等腰三角形四心（重心、垂心、内心、外心）位置与共线性；许多考生未意识到共线的是 I, J, P（顶角顶点），误以为 I, J, Q 共线而错选 D"}, {"id": "P2-2023-Q16", "year": 2023, "era": "recent", "q": 16, "topic_en": "Mensuration", "topic_cn": "求积法", "correct_rate": "27%", "pct": 27, "top_distractor": "B (28%)", "concept_and_trap": "两圆相交的扇形与弓形阴影面积；许多考生漏算 △OBD 的面积而误选 B"}, {"id": "P2-2023-Q35", "year": 2023, "era": "recent", "q": 35, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "correct_rate": "32%", "pct": 32, "top_distractor": "C (25%)", "concept_and_trap": "二次函数图像变换 y = -f(3x)（水平缩放与沿 x 轴反射）后的顶点坐标；许多考生未能求出变换后的顶点为 (-m, 5m^2) 而答错"}, {"id": "P2-2023-Q37", "year": 2023, "era": "recent", "q": 37, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "correct_rate": "25%", "pct": 25, "top_distractor": "C (34%)", "concept_and_trap": "线性规划中含参目标函数在可行域取最大值时反求参数范围；考生未能正确处理复合不等式而误选 C"}, {"id": "P2-2023-Q39", "year": 2023, "era": "recent", "q": 39, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "31%", "pct": 31, "top_distractor": "C (28%)", "concept_and_trap": "直线与圆相交的弦中点性质（圆心到弦中点连线垂直于弦）；许多考生误以为直线 hx + ky = 6 的斜率为 -2/3 而误选 C"}, {"id": "P2-2023-Q40", "year": 2023, "era": "recent", "q": 40, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "correct_rate": "29%", "pct": 29, "top_distractor": "C (30%)", "concept_and_trap": "正四棱锥相邻两斜面 △ABV 与 △BCV 之间的 3-D 二面角余弦值；许多考生未能正确辨认两平面夹角而误选 C"}, {"id": "P2-2022-Q16", "year": 2022, "era": "recent", "q": 16, "topic_en": "Mensuration", "topic_cn": "求积法", "correct_rate": "32%", "pct": 32, "top_distractor": "C (31%)", "concept_and_trap": "优弓形面积（直径 10、弦长 8）；考生误求优扇形面积漏加三角形面积，错选 C"}, {"id": "P2-2022-Q30", "year": 2022, "era": "recent", "q": 30, "topic_en": "Statistics", "topic_cn": "统计学", "correct_rate": "25%", "pct": 25, "top_distractor": "A (48%)", "concept_and_trap": "整数数据集平均数=中位数=6 的众数/全距/方差推理；近半数忽略 x 可取 8 或 9，错选 A"}, {"id": "P2-2022-Q32", "year": 2022, "era": "recent", "q": 32, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "correct_rate": "34%", "pct": 34, "top_distractor": "B (24%)", "concept_and_trap": "对数线性图像（0<a<1）与 y=mn^x 参数判断；忽略底数 0<a<1 导致不等号方向反转"}, {"id": "P2-2022-Q40", "year": 2022, "era": "recent", "q": 40, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "correct_rate": "29%", "pct": 29, "top_distractor": "C (25%)", "concept_and_trap": "正方体三维二面角 α、β 与 60° 比较；未能察觉 α=45° 且 β=90°"}, {"id": "P2-2022-Q41", "year": 2022, "era": "recent", "q": 41, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "30%", "pct": 30, "top_distractor": "C (28%)", "concept_and_trap": "直角三角形外心坐标落在给定直线上求 a:b；误将外心当形心 (a/3, b/3) 错选 C"}, {"id": "P2-2022-Q43", "year": 2022, "era": "recent", "q": 43, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "correct_rate": "30%", "pct": 30, "top_distractor": "C (35%)", "concept_and_trap": "放回轮流抽球与无限等比概率；大量考生误以为女生先抽错选 C"}, {"id": "P2-2021-Q8", "year": 2021, "era": "recent", "q": 8, "topic_en": "Polynomials", "topic_cn": "多项式与根的性质", "correct_rate": "29%", "pct": 29, "top_distractor": "C (28%)", "concept_and_trap": "多项式除法算式与余式定理（求除以 x^2-1 的余式）；考生难以设 ax+b 联立求解"}, {"id": "P2-2021-Q25", "year": 2021, "era": "recent", "q": 25, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "36%", "pct": 36, "top_distractor": "B (35%)", "concept_and_trap": "圆轨迹 PM=MN（以 M 为圆心）；考生误当成 PM=PN（垂直平分线）错选 B"}, {"id": "P2-2021-Q33", "year": 2021, "era": "recent", "q": 33, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "correct_rate": "30%", "pct": 30, "top_distractor": "B (28%)", "concept_and_trap": "对数函数图像与 x 截距比 OT:OS；考生处理对数与指数互化及截距比转换困难"}, {"id": "P2-2021-Q35", "year": 2021, "era": "recent", "q": 35, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "correct_rate": "33%", "pct": 33, "top_distractor": "B (27%)", "concept_and_trap": "复数 w=(α+i)/(α-i) 实部与虚部性质；考生误以为 v 非纯虚数且 w 为实数错选 B"}, {"id": "P2-2021-Q37", "year": 2021, "era": "recent", "q": 37, "topic_en": "Quadratic Functions & Equations", "topic_cn": "二次函数与图像变换", "correct_rate": "27%", "pct": 27, "top_distractor": "D (41%)", "concept_and_trap": "二次函数恒非负条件 x^2+kx+k+8 >= 0；41%考生误设 Δ >= 0（应为 Δ <= 0）错选 D"}, {"id": "P2-2021-Q40", "year": 2021, "era": "recent", "q": 40, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "31%", "pct": 31, "top_distractor": "C (31%)", "concept_and_trap": "直线与圆交点及以弦 MN 为直径的圆方程；考生误将直径当半径致 r^2 错算为 100 选 C"}, {"id": "P2-2020-Q35", "year": 2020, "era": "recent", "q": 35, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "correct_rate": "33%", "pct": 33, "top_distractor": "C (32%)", "concept_and_trap": "判断含对数与三角比的数列是否为 AS；忽略 log(a^n)=n log a 未识别等差数列，错选 C"}, {"id": "P2-2020-Q38", "year": 2020, "era": "recent", "q": 38, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "correct_rate": "29%", "pct": 29, "top_distractor": "C (27%)", "concept_and_trap": "直立三棱柱 ABCDEF 中求空间三角形 △BDP 面积；未能正确应用海伦公式化简"}, {"id": "P2-2020-Q39", "year": 2020, "era": "recent", "q": 39, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "28%", "pct": 28, "top_distractor": "B (31%)", "concept_and_trap": "两内切圆与公切线、弦切角求 ∠ABC；误以为 ∠ADE = ∠ABC + ∠BCQ，错选 B"}, {"id": "P2-2020-Q40", "year": 2020, "era": "recent", "q": 40, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "23%", "pct": 23, "top_distractor": "C (31%)", "concept_and_trap": "已知三角形三边方程及内心横坐标为 31 求参数 a；误将 a 当作高（漏加交点横坐标 6），错选 C"}, {"id": "P2-2020-Q41", "year": 2020, "era": "recent", "q": 41, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "33%", "pct": 33, "top_distractor": "B/C (26%)", "concept_and_trap": "圆与直线相交（Δ >= 0）求参数 c 范围；未能正确解出一元二次不等式"}, {"id": "P2-2019-Q16", "year": 2019, "era": "early", "q": 16, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "25%", "pct": 25, "top_distractor": "B (31%)", "concept_and_trap": "平行四边形与正方形组合图形中相似三角形面积比；审题误求四边形 EFYX 面积而非 CDYF，错选 B"}, {"id": "P2-2019-Q18", "year": 2019, "era": "early", "q": 18, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "26%", "pct": 26, "top_distractor": "B/C (29%)", "concept_and_trap": "等腰三角形结合平行线与直角求线段 EF 长度；误以为 △EFC ~ △ADF，错选 B 或 C"}, {"id": "P2-2019-Q23", "year": 2019, "era": "early", "q": 23, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "32%", "pct": 32, "top_distractor": "B/C (23%)", "concept_and_trap": "由直线 ax+by+15=0 截距图像判断 a, b 不等式；忽略 b<0 误判 b > -5 成立"}, {"id": "P2-2019-Q32", "year": 2019, "era": "early", "q": 32, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "correct_rate": "35%", "pct": 35, "top_distractor": "C (26%)", "concept_and_trap": "解含 log x 的分式方程求 log(1/x)；求出 log x 后忘记取相反数，错选 C"}, {"id": "P2-2019-Q37", "year": 2019, "era": "early", "q": 37, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "31%", "pct": 31, "top_distractor": "B (28%)", "concept_and_trap": "直线与圆相交弦 PQ 中点横坐标求圆方程参数 k；误把两根之和当中点横坐标（忘记除以2），错选 B"}, {"id": "P2-2018-Q6", "year": 2018, "era": "early", "q": 6, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "22%", "pct": 22, "top_distractor": "C (31%)", "concept_and_trap": "由两直线 3x+ay=b 与 cx+y=d 图像判断不等式；忽略 a, c 为负数未反转不等号，错选 C"}, {"id": "P2-2018-Q17", "year": 2018, "era": "early", "q": 17, "topic_en": "Mensuration", "topic_cn": "求积法", "correct_rate": "28%", "pct": 28, "top_distractor": "C (34%)", "concept_and_trap": "扇形 OABCD 中结合垂径定理与三角比求扇形 OBC 面积；误以为 OC=24 cm 及 ∠BOC=60°，错选 C"}, {"id": "P2-2018-Q19", "year": 2018, "era": "early", "q": 19, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "24%", "pct": 24, "top_distractor": "A (39%)", "concept_and_trap": "正五边形 ABCDE 对角线交点几何性质；忽略 ∠CDF=∠CFD=72° 漏判选项 III，错选 A"}, {"id": "P2-2018-Q33", "year": 2018, "era": "early", "q": 33, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "correct_rate": "30%", "pct": 30, "top_distractor": "C (27%)", "concept_and_trap": "对数线性图（log_4 y 对 log_4 x）求 y=kx^a 中的 k；误将直线斜率当作 log_4 k，错选 C"}, {"id": "P2-2018-Q39", "year": 2018, "era": "early", "q": 39, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "28%", "pct": 28, "top_distractor": "C (34%)", "concept_and_trap": "圆切线与等弦（AB=CD）求圆内接四边形内角 ∠ABC；误以为 ∠ABC=∠AED=72°，错选 C"}, {"id": "P2-2018-Q40", "year": 2018, "era": "early", "q": 40, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "20%", "pct": 20, "top_distractor": "C (34%)", "concept_and_trap": "由直线 2x+5y=a 与垂心横坐标 10 求顶点 R 纵坐标；误将高线斜率当作 -2/5（应为垂直斜率 5/2），错选 C"}, {"id": "P2-2018-Q43", "year": 2018, "era": "early", "q": 43, "topic_en": "Probability & Combinatorics (P&C)", "topic_cn": "概率与排列组合", "correct_rate": "26%", "pct": 26, "top_distractor": "B (57%)", "concept_and_trap": "两人轮流掷骰子直至掷出1或6求先手掷得6概率；忽略多轮循环无穷等比级数，57%错选 B"}, {"id": "P2-2017-Q16", "year": 2017, "era": "early", "q": 16, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "32%", "pct": 32, "top_distractor": "C (36%)", "concept_and_trap": "平行四边形与相似三角形面积比；考生误以为四边形DFGH与△ABG面积比为2:3致误选C (90 cm^2)"}, {"id": "P2-2017-Q17", "year": 2017, "era": "early", "q": 17, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "36%", "pct": 36, "top_distractor": "C (32%)", "concept_and_trap": "等边三角形中一线三等角相似模型(△ACD∼△BDE)；考生误以为两三角形全等致误选C (12 cm)"}, {"id": "P2-2017-Q20", "year": 2017, "era": "early", "q": 20, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "15%", "pct": 15, "top_distractor": "B (39%)", "concept_and_trap": "平行四边形角三等分与中点几何推理；考生忽略∠ABC为钝角（可推得∠ABC=135°）致误选B"}, {"id": "P2-2017-Q23", "year": 2017, "era": "early", "q": 23, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "30%", "pct": 30, "top_distractor": "C (28%)", "concept_and_trap": "直线一般式 x+my=n 与 x+py=q 的斜率截距判断；考生忽略 m+n=0、p<0 及 q<0 致误选B或C"}, {"id": "P2-2017-Q41", "year": 2017, "era": "early", "q": 41, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "21%", "pct": 21, "top_distractor": "C (32%)", "concept_and_trap": "直角三角形△OPQ内心坐标性质（内切圆半径r满足内心为(r, r)）；考生忽略内心x坐标与y坐标相等"}, {"id": "P2-2016-Q25", "year": 2016, "era": "early", "q": 25, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "35%", "pct": 35, "top_distractor": "B (31%)", "concept_and_trap": "两直线垂直且相交于x轴求参数k；考生忽略交点在x轴上的条件致误选B (-4)"}, {"id": "P2-2016-Q26", "year": 2016, "era": "early", "q": 26, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "37%", "pct": 37, "top_distractor": "D (38%)", "concept_and_trap": "点C在直线x-2y=0上且满足AC=BC（在垂直平分线上）；考生误以为C是AB中点致误选D (4)"}, {"id": "P2-2016-Q34", "year": 2016, "era": "early", "q": 34, "topic_en": "Indices & Algebra", "topic_cn": "指数与基础代数", "correct_rate": "38%", "pct": 38, "top_distractor": "A (28%)", "concept_and_trap": "复数 u=7/(a+i) 与 v=7/(a-i)（a为实数）性质；考生误以为 uv=49/(a^2+1) 必为有理数（忽略a可为无理数）致误选A"}, {"id": "P2-2016-Q36", "year": 2016, "era": "early", "q": 36, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "correct_rate": "35%", "pct": 35, "top_distractor": "D (38%)", "concept_and_trap": "等比数列a_3=21, a_7=189的性质判断；考生忽略公比可为√3或-√3致误选D"}, {"id": "P2-2016-Q39", "year": 2016, "era": "early", "q": 39, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "correct_rate": "35%", "pct": 35, "top_distractor": "C (26%)", "concept_and_trap": "长方体三维空间角 sin∠PFQ 计算（勾股定理与余弦定理）；考生不熟悉三维立体几何问题"}, {"id": "P2-2015-Q17", "year": 2015, "era": "early", "q": 17, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "26%", "pct": 26, "top_distractor": "B (34%)", "concept_and_trap": "平行四边形与相似三角形面积比；考生误以为△CEG∼△DEF致误选B (18 cm^2)"}, {"id": "P2-2015-Q32", "year": 2015, "era": "early", "q": 32, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "correct_rate": "30%", "pct": 30, "top_distractor": "B (26%)", "concept_and_trap": "log_3(y)对log_3(x)线性图像化指数关系(x^2 y^3 = 729)；考生不熟悉对数性质与截距转换"}, {"id": "P2-2015-Q37", "year": 2015, "era": "early", "q": 37, "topic_en": "Sequences (AS / GS)", "topic_cn": "等差与等比数列", "correct_rate": "27%", "pct": 27, "top_distractor": "B (29%)", "concept_and_trap": "等比数列公比正负两解及无穷项/偶项和；考生忽略公比可为2/3或-2/3"}, {"id": "P2-2015-Q42", "year": 2015, "era": "early", "q": 42, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "30%", "pct": 30, "top_distractor": "B (26%)", "concept_and_trap": "坐标系中求△OPQ垂心(orthocentre)的x坐标；考生将垂心与形心(centroid)混淆致误选B (32)"}, {"id": "P2-2015-Q45", "year": 2015, "era": "early", "q": 45, "topic_en": "Statistics", "topic_cn": "统计学", "correct_rate": "26%", "pct": 26, "top_distractor": "C (33%)", "concept_and_trap": "删去等于平均数的数据对平均数、中位数及方差的影响；考生误以为50个数的中位数必大于或等于49个数的中位数"}, {"id": "P2-2014-Q16", "year": 2014, "era": "early", "q": 16, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "33%", "pct": 33, "top_distractor": "B (41%)", "concept_and_trap": "正方形内全等三角形求角度 ∠DFE；高比例考生误判对应顶点次序错选 B"}, {"id": "P2-2014-Q17", "year": 2014, "era": "early", "q": 17, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "24%", "pct": 24, "top_distractor": "C (33%)", "concept_and_trap": "平行线相似三角形与同高面积比求梯形面积；忽略面积比为相似比平方错选 C"}, {"id": "P2-2014-Q21", "year": 2014, "era": "early", "q": 21, "topic_en": "Geometry & Triangles", "topic_cn": "平面几何与圆基本性质", "correct_rate": "19%", "pct": 19, "top_distractor": "C (29%)", "concept_and_trap": "圆内等弦性质推得圆心为内心求 ∠QOR；不熟悉等弦等距及内心角关系"}, {"id": "P2-2014-Q30", "year": 2014, "era": "early", "q": 30, "topic_en": "Statistics", "topic_cn": "统计学", "correct_rate": "31%", "pct": 31, "top_distractor": "A (28%)", "concept_and_trap": "含未知叶茎叶图结合全距>=33判断不等式；未充分利用全距下界推导未知数范围"}, {"id": "P2-2014-Q39", "year": 2014, "era": "early", "q": 39, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "correct_rate": "28%", "pct": 28, "top_distractor": "C (27%)", "concept_and_trap": "0°<=x<=360° 内解 7 sin^2 x = sin x 根的个数；忽略边界 0°/180°/360° 少算1个根"}, {"id": "P2-2013-Q12", "year": 2013, "era": "early", "q": 12, "topic_en": "Percentages, Ratios & Estimation", "topic_cn": "百分数、比例与估算", "correct_rate": "31%", "pct": 31, "top_distractor": "D (36%)", "concept_and_trap": "地图比例尺与面积换算；忽略面积比为长度比例尺的平方，错选 D"}, {"id": "P2-2013-Q14", "year": 2013, "era": "early", "q": 14, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "21%", "pct": 21, "top_distractor": "A (38%)", "concept_and_trap": "由直线 x+ay+b=0 图像判断 a,b 不等式；忽略 y 截距 > -1 条件，漏选条件 III"}, {"id": "P2-2013-Q34", "year": 2013, "era": "early", "q": 34, "topic_en": "Exponential & Logarithmic Functions", "topic_cn": "指数与对数函数", "correct_rate": "29%", "pct": 29, "top_distractor": "C (34%)", "concept_and_trap": "含对数联立方程 x-log y = x^2-log(y^2)-10 = 2；不熟悉对数法则与换元解二次方程"}, {"id": "P2-2013-Q39", "year": 2013, "era": "early", "q": 39, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "correct_rate": "29%", "pct": 29, "top_distractor": "B (31%)", "concept_and_trap": "三角函数图像 y=h+k tan(2x°) 性质判别；不熟悉正切周期与图像平移"}, {"id": "P2-2013-Q40", "year": 2013, "era": "early", "q": 40, "topic_en": "Mensuration", "topic_cn": "求积法", "correct_rate": "21%", "pct": 21, "top_distractor": "D (34%)", "concept_and_trap": "已知正四面体高为 2 cm 求体积；不熟悉正四面体高与棱长的三维几何关系"}, {"id": "P2-2013-Q43", "year": 2013, "era": "early", "q": 43, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "30%", "pct": 30, "top_distractor": "C (31%)", "concept_and_trap": "直角三角形外心 y 坐标；考生混淆垂心与外心（外心在斜边中点而非直角顶点）错选 C"}, {"id": "P2-2012-Q25", "year": 2012, "era": "early", "q": 25, "topic_en": "Coordinate Geometry & Transformation", "topic_cn": "坐标几何与轨迹", "correct_rate": "40%", "pct": 40, "top_distractor": "A (21%)", "concept_and_trap": "由两条直线 ax+y=b 与 cx+y=d 图像比较斜率与截距；忽略 a、c 皆为负数，误判 a<c"}, {"id": "P2-2012-Q36", "year": 2012, "era": "early", "q": 36, "topic_en": "Inequalities & Linear Programming", "topic_cn": "不等式与线性规划", "correct_rate": "37%", "pct": 37, "top_distractor": "B (26%)", "concept_and_trap": "用二元线性不等式组表示坐标平面阴影区域；不熟悉不等号方向与阴影半平面对应关系"}, {"id": "P2-2012-Q40", "year": 2012, "era": "early", "q": 40, "topic_en": "Trigonometry (2D & 3D)", "topic_cn": "三角学 (2D & 3D)", "correct_rate": "30%", "pct": 30, "top_distractor": "C (32%)", "concept_and_trap": "求正四面体相邻两平面二面角；高比例考生误以 ∠ACD=60° 为二面角而错选 C"}, {"id": "P2-2012-Q42", "year": 2012, "era": "early", "q": 42, "topic_en": "Equations of Circles & Four Centres", "topic_cn": "圆方程、切线与四心", "correct_rate": "36%", "pct": 36, "top_distractor": "C (29%)", "concept_and_trap": "圆与直线交于两相异点求参数 k 范围（Δ>0）；列出判别式后解错一元二次不等式"}, {"id": "P2-2012-Q45", "year": 2012, "era": "early", "q": 45, "topic_en": "Statistics", "topic_cn": "统计学", "correct_rate": "36%", "pct": 36, "top_distractor": "C (25%)", "concept_and_trap": "在数据组中加入原平均值后分析均值、全距及方差变化；考生误以为方差保持不变"}], "pitfalls": [{"id": 1, "topic": "圆方程、切线与四心", "title": "四心性质互混 & 忽略切线外接圆直径", "detail": "外心(Circumcentre)/内心(In-centre)/垂心(Orthocentre)/形心(Centroid)高频互混；忽略「两切线+圆心→四点共圆且圆心到外点连线为直径」大招。", "examples": "2025 Q19 · 2024 Q17 & P2 Q41 · 2023 Q19 · 2022 Q19 & P2 Q41 · 2021 Q19", "strategy": "用一张「四心坐标+几何特征速查卡」横向对比；见到外点引双切线立刻联想到直径与垂径对称。"}, {"id": 2, "topic": "二次函数与图像变换", "title": "含参配方法失误率超 50% & 变换方向反写", "detail": "含参数 k/m 的配方法出错极高；混淆水平平移/缩放/反射方向（如 f(x/5)+7 或 f(14-x)）；近年必与四心、菱形或四点共圆大跨界。", "examples": "2025 Q18 · 2024 Q19 · 2023 P2 Q35 · 2022 Q16 · 2021 Q19 · 2020 Q17", "strategy": "固化含参配方「提系数 → 半平方 → 还原」三步法；所有图像变换紧盯「顶点坐标变化」而非死背口诀。"}, {"id": 3, "topic": "三角学 (2D & 3D)", "title": "误判二面角/线面角 & 把非直角当直角", "detail": "立体图形中找错两平面交线上的垂线，误以为 PM⊥QR、PR⊥底面或 AC⊥折痕，导致 3D 题全港几乎年年 Poor（75%–90% 失分）。", "examples": "2024 Q18 · 2023 Q17 & P2 Q40 · 2022 Q18 & P2 Q40 · 2021 Q18 · 2020 Q19", "strategy": "严格执行「找垂足 → 画投影 → 验证两垂线交于棱上同一点」三步法；用计算器 STO 存储中间值防舍入误差。"}, {"id": 4, "topic": "多项式与根的性质", "title": "混淆无理根与非实根 & 漏掉根 x=0", "detail": "把 irrational roots（实数但开不尽根号）与 non-real roots（Δ<0）混为一谈；忽略 0 也是有理根；高次除法忘记设商式次数。", "examples": "2025 Q10 · 2024 Q14 · 2023 Q13 · 2022 Q14 · 2021 Q12 & P2 Q8 · 2020 Q13", "strategy": "画清实数分类树（实根 = 有理根 + 无理根；虚根 = Δ<0）；见到除以二次/三次式先写恒等式 f(x)=D(x)Q(x)+R(x)。"}, {"id": 5, "topic": "等差与等比数列", "title": "AS/GS 互混 & T(n) 与 S(n) 混淆", "detail": "把等比连乘取对数 log(G(1)...G(k)) 误套 GS 求和公式；忽略等比数列公比可正可负；解求和二次不等式算错正整数边界。", "examples": "2025 Q17 · 2023 Q18 · 2022 Q17 · 2021 Q17 · 2020 Q16 & P2 Q35 · 2018 Q16", "strategy": "牢记口诀「等比取对数变等差，连乘取对数变连加」；看到“求最小/最大 n”必须检验相邻两个整数。"}, {"id": 6, "topic": "指数与对数函数", "title": "忽略定义域舍根 & 对数图斜率截距搞反", "detail": "解对数方程忽略 0<x<y 导致多留增根；线性对数图把斜率当截距，或忽略底数 0<a<1 导致不等号方向反向。", "examples": "2025 Q16 & P2 Q34 · 2024 Q15 · 2022 P2 Q32 · 2021 P2 Q33 · 2018 P2 Q33", "strategy": "所有对数线性图一律先写 Y = mX + c，再代回对数坐标硬推指数关系，绝不靠目测猜。"}, {"id": 7, "topic": "概率与排列组合", "title": "乱用互补事件 & 轮流抽球忘无穷等比", "detail": "把「全不同色」误算成 1 -「全同色」；不相邻插空误写 (7!3!)/10!；两人轮流抽球/掷骰子只算第一轮而忘无穷等比级数。", "examples": "2025 Q15 · 2024 Q16 · 2023 Q15 · 2022 P2 Q43 · 2021 Q15 · 2018 P2 Q43", "strategy": "只有“互斥且穷尽两类”才能用 1-P；不相邻固定用「先排其他人 → 算空位 → 选空位插入」。"}, {"id": 8, "topic": "不等式与线性规划", "title": "恒非负误设 Δ≥0 & 线性规划错判顶点", "detail": "ax²+bx+c≥0 恒成立误写 Δ≥0（实为 Δ≤0）；复合不等式混淆 or/and；线性规划把可行域外点代入求极值。", "examples": "2025 Q6 & P2 Q36 · 2024 P2 Q37 · 2023 P2 Q37 · 2021 Q16 & P2 Q37", "strategy": "恒非负记「开口向上且不穿 x 轴 → Δ≤0」；LP 必画出阴影并代入全部交点逐一比对。"}, {"id": 9, "topic": "求积法", "title": "误把圆台当相似体 & 漏算上下底面", "detail": "误以为小圆锥与圆台(frustum)相似；求圆台总表面积忘加两个圆形底面；混淆弓形(segment)与扇形(sector)、混淆高与斜高。", "examples": "2025 Q14 & P2 Q15 · 2024 Q13 · 2023 Q14 & P2 Q16 · 2022 Q13 & P2 Q16", "strategy": "死记「相似只能是小锥 vs 大锥，绝不是小锥 vs 台体」；表面积先列构成清单防漏项。"}, {"id": 10, "topic": "统计学", "title": "极值推演选错点 & 混淆方差/标准差", "detail": "茎叶图/频数表求最大/最小 SD 或 IQR 极值选错数据；混淆方差与标准差；数据变换漏看方差乘 k² 或漏写中位数减少的负号。", "examples": "2025 Q9, Q12 & P2 Q45 · 2024 Q11 · 2023 Q11 · 2022 Q11 & P2 Q30", "strategy": "要让 SD 最大→把未知数据推向两端；要让 SD 最小→推向均值；极差/IQR/SD 只受乘除影响，方差乘 k²。"}, {"id": 11, "topic": "变分", "title": "A(2) 跨界第二问失分（Δ>0 vs Δ≥0）", "detail": "近年 A(2) 变分题必带跨界追问：两相异实根(Δ>0)与实根(Δ≥0)混淆、平移后截距求错、忽略直角三角形斜边为圆直径。", "examples": "2025 Q11 · 2024 Q10 · 2023 Q12 · 2022 Q10 · 2021 Q10", "strategy": "把 A(2) 变分当成必拿满分的 6-7 分保底题，第二问动笔前先圈出「distinct / real / +3」关键词。"}, {"id": 12, "topic": "坐标几何与轨迹", "title": "轨迹 PM=MN 与 PM=PN 混淆 & 极坐标乱用勾股", "detail": "到两点等距(中垂线)误答角平分线或忘过中点；PM=MN（以 M 为圆心的圆）误当垂直平分线；极坐标夹角 60° 却乱套勾股定理。", "examples": "2025 Q13 & P2 Q24 · 2024 Q7, Q12 & P2 Q25 · 2023 Q10 · 2021 P2 Q25", "strategy": "轨迹口诀：两点等距=中垂线、一点定距=圆、两线等距=角平分线/平行中线；极坐标先算 Δθ 再画草图。"}]};
+
+const API_BASE = (location.protocol.startsWith('http') && location.hostname === '127.0.0.1') ? '' : 'http://127.0.0.1:8765';
+
+const STATE = {
+  era: 'recent',
+  sec: 'all',
+  mcEra: 'recent',
+  hideTraps: false,
+  engineReady: false,
+  cartOrder: JSON.parse(localStorage.getItem('hkdse_math_cart_v1') || '[]')
+};
+STATE.cart = new Set(STATE.cartOrder);
+
+function saveCart() {
+  STATE.cartOrder = STATE.cartOrder.filter(id => STATE.cart.has(id));
+  STATE.cart.forEach(id => { if (!STATE.cartOrder.includes(id)) STATE.cartOrder.push(id); });
+  localStorage.setItem('hkdse_math_cart_v1', JSON.stringify(STATE.cartOrder));
+  document.getElementById('cartBadge').textContent = STATE.cart.size;
+  document.getElementById('planCountText').textContent = STATE.cart.size;
+}
+
+async function checkPdfEngine() {
+  const pill = document.getElementById('engineStatusPill');
+  const hint = document.getElementById('pdfEngineHint');
+  const folderBtn = document.getElementById('openFolderBtn');
+  try {
+    const r = await fetch(API_BASE + '/api/health', { mode: 'cors' });
+    const j = await r.json();
+    if (j && j.ok) {
+      STATE.engineReady = true;
+      pill.textContent = '🟢 PDF 裁切引擎已就绪';
+      pill.style.background = 'rgba(20,184,166,0.22)';
+      pill.style.borderColor = '#5EEAD4';
+      pill.style.color = '#CCFBF1';
+      hint.innerHTML = `<span style="color:#0F766E;font-weight:700;">🟢 引擎已连接</span>（已索引 ${j.years} 年 · P1 ${j.p1_indexed} 题 · P2 ${j.p2_indexed} 题 · MS ${j.ms_indexed} 题），勾选题目后点击右侧按钮即可直接裁切拼接原版 PDF！`;
+      folderBtn.style.display = 'inline-block';
+      return true;
+    }
+  } catch (e) {}
+  STATE.engineReady = false;
+  const isHosted = location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname);
+  pill.textContent = isHosted ? '🌐 在线浏览模式' : '⚪ 离线浏览模式';
+  hint.innerHTML = isHosted
+    ? '🌐 当前为 <strong>GitHub Pages 在线浏览模式</strong>（可完整浏览 14 年题型演变、CP 错因与勾选备课单）。如需<strong>一键裁切原版 PDF 讲义</strong>，请克隆本仓库并在本地放入自备真题后运行 <code>启动_HKDSE备课看板与PDF生成器.bat</code>。'
+    : '💡 当前为离线静态浏览模式。如需<strong>一键裁切原版 PDF</strong>，请双击项目根目录里的 <code>启动_HKDSE备课看板与PDF生成器.bat</code>（macOS/Linux 运行 <code>./start_mac_linux.sh</code>），启动后自动连接。';
+  return false;
+}
+
+async function exportHandoutPdf() {
+  if (!STATE.cartOrder.length) {
+    toast('请先勾选至少 1 道题目（或点击上方一键载入推荐题单）');
+    return;
+  }
+  if (!STATE.engineReady) {
+    const ok = await checkPdfEngine();
+    if (!ok) {
+      document.getElementById('modalBody').innerHTML = `
+        <h3 style="font-size:17px;color:var(--navy);margin-bottom:10px;">需要先启动本地 PDF 裁切引擎</h3>
+        <p style="font-size:13.5px;color:#334155;margin-bottom:12px;">浏览器出于安全限制无法直接读取硬盘里的原版 PDF，请按以下 2 步一键启用：</p>
+        <ol style="padding-left:20px;font-size:13.5px;color:#1E293B;line-height:1.8;margin-bottom:14px;">
+          <li>进入本项目根目录文件夹（确保已放入自备的 <code>2012/</code>–<code>2025/</code> 真题 PDF）</li>
+          <li>Windows 双击运行 <strong><code>启动_HKDSE备课看板与PDF生成器.bat</code></strong>（macOS/Linux 运行 <code>./start_mac_linux.sh</code>），会自动弹出已连接引擎的看板网页，或先复制您已选的 <strong>${STATE.cartOrder.length}</strong> 道题号</li>
+        </ol>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn btn-teal" onclick="checkPdfEngine().then(ok => { if(ok){ closeModal(); exportHandoutPdf(); } else toast('尚未检测到本地引擎，请先双击 .bat 文件'); })">🔄 我已启动，重新检测</button>
+          <button class="btn btn-outline" onclick="closeModal()">知道了</button>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.add('open');
+      return;
+    }
+  }
+
+  const btn = document.getElementById('exportPdfBtn');
+  const statusEl = document.getElementById('pdfExportStatus');
+  const modeVal = document.getElementById('pdfLayoutMode').value;
+  const layout_mode = modeVal === 'full_lines' ? 'full_lines' : 'compact';
+  const workspace_pt = modeVal === 'compact_ws' ? 95 : (modeVal === 'compact_tight' ? 14 : 0);
+
+  btn.disabled = true;
+  btn.textContent = '⏳ 正在裁切拼接原版 PDF...';
+  statusEl.style.display = 'block';
+  statusEl.style.color = '#0F766E';
+  statusEl.textContent = '正在从原版 P1 / P2 / MS 高清裁切并排版，请稍候（约 2–5 秒）...';
+
+  try {
+    const resp = await fetch(API_BASE + '/api/export-pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ids: STATE.cartOrder,
+        title: document.getElementById('pdfTitle').value,
+        subtitle: document.getElementById('pdfSubtitle').value,
+        include_cover: document.getElementById('optCover').checked,
+        include_ms: document.getElementById('optMs').checked,
+        include_cp_tips: document.getElementById('optCpTips').checked,
+        layout_mode,
+        workspace_pt,
+      })
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ error: resp.statusText }));
+      throw new Error(err.error || '生成失败');
+    }
+    const blob = await resp.blob();
+    const savedName = decodeURIComponent(resp.headers.get('X-Saved-Filename') || 'HKDSE_Maths_讲义.pdf');
+    const pageCount = resp.headers.get('X-Page-Count') || '?';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = savedName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+    statusEl.style.color = '#15803D';
+    statusEl.innerHTML = `✅ <strong>生成成功！</strong>共 <strong>${pageCount}</strong> 页高清可打印 PDF（已自动下载，并同步保存在 <code>Mathematics/生成讲义/${savedName}</code>）。`;
+    toast(`PDF 讲义已生成（共 ${pageCount} 页）！`);
+  } catch (err) {
+    statusEl.style.color = '#B91C1C';
+    statusEl.textContent = '❌ 生成出错：' + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📄 一键生成可打印 PDF 讲义';
+  }
+}
+
+async function openOutputFolder() {
+  try {
+    await fetch(API_BASE + '/api/open-folder', { method: 'POST' });
+  } catch (e) {
+    toast('请直接打开 Mathematics/生成讲义 文件夹');
+  }
+}
+
+function moveCartItem(id, delta) {
+  const i = STATE.cartOrder.indexOf(id);
+  if (i < 0) return;
+  const j = i + delta;
+  if (j < 0 || j >= STATE.cartOrder.length) return;
+  const tmp = STATE.cartOrder[i];
+  STATE.cartOrder[i] = STATE.cartOrder[j];
+  STATE.cartOrder[j] = tmp;
+  saveCart();
+  renderPlan();
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  if (name === 'plan') renderPlan();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+function toggleCart(id) {
+  if (STATE.cart.has(id)) {
+    STATE.cart.delete(id);
+    toast('已从备课清单移除 ' + id);
+  } else {
+    STATE.cart.add(id);
+    toast('已加入备课清单：' + id);
+  }
+  saveCart();
+  renderBank();
+  renderMCs();
+  if (document.getElementById('tab-plan').classList.contains('active')) renderPlan();
+}
+
+function jumpToTopic(topicEn) {
+  STATE.era = 'all';
+  STATE.sec = 'all';
+  document.getElementById('qTopic').value = topicEn;
+  document.getElementById('qYear').value = '';
+  document.getElementById('qLevel').value = '';
+  document.getElementById('qSearch').value = '';
+  syncChipUI();
+  renderBank();
+  switchTab('bank');
+}
+
+function renderOverview() {
+  // 1. Chart
+  const maxVal = Math.max(...DATA.topic_stats.map(t => Math.max(t.early_avg, t.recent_avg)), 16);
+  const sorted = [...DATA.topic_stats].sort((a, b) => b.recent_avg - a.recent_avg);
+  document.getElementById('topicChart').innerHTML = sorted.map(t => {
+    const wEarly = (t.early_avg / maxVal * 100).toFixed(1);
+    const wRec = (t.recent_avg / maxVal * 100).toFixed(1);
+    const diffClass = t.diff >= 1.0 ? 'diff-up' : (t.diff <= -1.0 ? 'diff-down' : 'diff-flat');
+    const diffStr = (t.diff > 0 ? '+' : '') + t.diff.toFixed(1) + ' 分/年';
+    const isSurge = t.diff >= 3.0;
+    return `
+      <div class="chart-row" onclick="jumpToTopic('${t.en}')" title="点击查看「${t.cn}」全部历年真题">
+        <div class="c-label">${t.cn}<small>近年 Sec B: ${t.recent_b}题 · 共${t.total_q}题</small></div>
+        <div class="bars-wrap">
+          <div class="bar-track"><div class="bar-fill bar-early" style="width:${wEarly}%"></div></div>
+          <div class="bar-track"><div class="bar-fill bar-recent ${isSurge ? 'surge' : ''}" style="width:${wRec}%"></div></div>
+        </div>
+        <div class="c-nums">
+          <div style="color:#64748B;">早 ${t.early_avg.toFixed(1)}</div>
+          <div style="color:${isSurge ? '#B91C1C' : '#0F766E'};font-weight:700;">近 ${t.recent_avg.toFixed(1)}</div>
+        </div>
+        <div class="c-diff ${diffClass}">${diffStr}</div>
+      </div>
+    `;
+  }).join('');
+
+  // 2. Overview table
+  document.getElementById('overviewTableBody').innerHTML = DATA.overviews.map(o => `
+    <tr>
+      <td><strong>${o.year}</strong></td>
+      <td><span class="badge ${o.era === 'recent' ? 'b-recent' : 'b-early'}">${o.era === 'recent' ? '近年' : '早期'}</span></td>
+      <td>${o.p1_mean}</td>
+      <td>${o.p2_mean}</td>
+      <td style="font-size:12px;color:#475569;">${o.p2_unsat}</td>
+      <td><span class="badge b-sec-B">${o.finale_q}</span></td>
+      <td><strong>${o.finale_topic}</strong>：${o.finale_sub}</td>
+      <td style="font-size:12px;color:#475569;">${o.sec_b_summary}</td>
+    </tr>
+  `).join('');
+}
+
+function initFilters() {
+  const ySel = document.getElementById('qYear');
+  for (let y = 2025; y >= 2012; y--) {
+    ySel.innerHTML += `<option value="${y}">${y} 年</option>`;
+  }
+  const tSel = document.getElementById('qTopic');
+  const mcSel = document.getElementById('mcTopic');
+  DATA.topics.forEach(t => {
+    tSel.innerHTML += `<option value="${t.en}">${t.cn}</option>`;
+    mcSel.innerHTML += `<option value="${t.en}">${t.cn}</option>`;
+  });
+
+  document.querySelectorAll('#eraChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      STATE.era = c.dataset.era;
+      syncChipUI();
+      renderBank();
+    });
+  });
+  document.querySelectorAll('#secChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      STATE.sec = c.dataset.sec;
+      syncChipUI();
+      renderBank();
+    });
+  });
+  document.querySelectorAll('#mcEraChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      STATE.mcEra = c.dataset.mcEra;
+      document.querySelectorAll('#mcEraChips .chip').forEach(x => x.classList.toggle('teal-active', x.dataset.mcEra === STATE.mcEra));
+      renderMCs();
+    });
+  });
+}
+
+function syncChipUI() {
+  document.querySelectorAll('#eraChips .chip').forEach(x => x.classList.toggle('teal-active', x.dataset.era === STATE.era));
+  document.querySelectorAll('#secChips .chip').forEach(x => x.classList.toggle('active', x.dataset.sec === STATE.sec));
+}
+
+function resetBankFilters() {
+  STATE.era = 'recent';
+  STATE.sec = 'all';
+  document.getElementById('qSearch').value = '';
+  document.getElementById('qYear').value = '';
+  document.getElementById('qTopic').value = '';
+  document.getElementById('qLevel').value = '';
+  syncChipUI();
+  renderBank();
+}
+
+function renderBank() {
+  const kw = document.getElementById('qSearch').value.trim().toLowerCase();
+  const yr = document.getElementById('qYear').value;
+  const tp = document.getElementById('qTopic').value;
+  const lv = document.getElementById('qLevel').value;
+
+  const list = DATA.p1.filter(q => {
+    if (STATE.era !== 'all' && q.era !== STATE.era) return false;
+    if (STATE.sec !== 'all' && q.section !== STATE.sec) return false;
+    if (yr && String(q.year) !== yr) return false;
+    if (tp && q.topic_en !== tp) return false;
+    if (lv === 'poor' && q.level !== 'poor') return false;
+    if (lv === 'fair_poor' && !(q.level === 'poor' || q.level === 'fair')) return false;
+    if (lv === 'good_vgood' && !(q.level === 'good' || q.level === 'vgood')) return false;
+    if (kw) {
+      const hay = `${q.year} q${q.q} ${q.topic_cn} ${q.topic_en} ${q.subtopics} ${q.brief} ${q.cp_mistakes} ${q.cp_rating}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  const totalM = list.reduce((s, x) => s + x.marks, 0);
+  document.getElementById('bankSummary').innerHTML = `共筛选出 <strong>${list.length}</strong> 道 Paper 1 真题（累计 <strong>${totalM}</strong> 分）`;
+
+  const tbody = document.getElementById('bankTableBody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:32px;color:#64748B;">没有匹配的题目，试试放宽筛选条件或切换到「全部 14 年」。</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(q => {
+    const secCls = q.section === 'B' ? 'b-sec-B' : (q.section === 'A(2)' ? 'b-sec-A2' : 'b-sec-A1');
+    const lvCls = 'b-' + q.level;
+    const inCart = STATE.cart.has(q.id);
+    return `
+      <tr>
+        <td>
+          <strong>${q.year}</strong><br>
+          <span class="badge ${q.era === 'recent' ? 'b-recent' : 'b-early'}" style="margin-top:3px;">${q.era === 'recent' ? '近年' : '早期'}</span>
+        </td>
+        <td><strong>Q${q.q}</strong></td>
+        <td><span class="badge ${secCls}">${q.section}</span></td>
+        <td><strong>${q.marks}</strong></td>
+        <td><strong>${q.topic_cn}</strong></td>
+        <td style="font-size:12.5px;color:#334155;">${q.subtopics}</td>
+        <td style="font-size:12.5px;">${q.brief}</td>
+        <td><span class="badge ${lvCls}" style="white-space:normal;line-height:1.35;">${q.cp_rating}</span></td>
+        <td style="font-size:12px;color:#475569;">${q.cp_mistakes}</td>
+        <td>
+          <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleCart('${q.id}')">
+            ${inCart ? '✓ 已选' : '+ 备课'}
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderMatrix() {
+  const yrs = [];
+  for (let y = 2012; y <= 2025; y++) yrs.push(y);
+  let html = `<thead><tr><th style="text-align:left;padding-left:12px;">一级课题</th>`;
+  yrs.forEach(y => {
+    html += `<th class="${y >= 2020 ? 'recent-col' : ''}">${y}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  DATA.topics.forEach(t => {
+    html += `<tr><td>${t.cn}<div style="font-size:10.5px;font-weight:400;color:#64748B;">${t.desc}</div></td>`;
+    yrs.forEach(y => {
+      const qs = DATA.p1.filter(q => q.year === y && q.topic_en === t.en);
+      const tdCls = y >= 2020 ? 'recent-cell' : '';
+      if (!qs.length) {
+        html += `<td class="${tdCls}" style="color:#CBD5E1;">—</td>`;
+      } else {
+        const pills = qs.map(q => {
+          const pCls = q.section === 'B' ? 'm-B' : (q.section === 'A(2)' ? 'm-A2' : 'm-A1');
+          return `<span class="m-pill ${pCls}" onclick="openQuestionModal('${q.id}')" title="${q.subtopics}">Q${q.q} (${q.marks}m)</span>`;
+        }).join('');
+        html += `<td class="${tdCls}">${pills}</td>`;
+      }
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody>`;
+  document.getElementById('matrixTable').innerHTML = html;
+}
+
+function openQuestionModal(id) {
+  const q = DATA.p1.find(x => x.id === id);
+  if (!q) return;
+  const inCart = STATE.cart.has(q.id);
+  const secCls = q.section === 'B' ? 'b-sec-B' : (q.section === 'A(2)' ? 'b-sec-A2' : 'b-sec-A1');
+  const lvCls = 'b-' + q.level;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+      <span class="badge ${q.era === 'recent' ? 'b-recent' : 'b-early'}">${q.year} 年</span>
+      <span class="badge ${secCls}">Paper 1 · Section ${q.section} · Q${q.q}</span>
+      <span class="badge" style="background:#F1F5F9;color:#0F172A;">${q.marks} 分</span>
+    </div>
+    <h3 style="font-size:18px;color:var(--navy);margin-bottom:6px;">${q.topic_cn}</h3>
+    <div style="font-size:13px;color:var(--teal);font-weight:600;margin-bottom:14px;">细分考点：${q.subtopics}</div>
+    <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;">
+      <div style="font-size:12px;color:#64748B;font-weight:700;margin-bottom:4px;">题目核心简述</div>
+      <div style="font-size:13.5px;">${q.brief}</div>
+    </div>
+    <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:#92400E;font-weight:700;">HKEAA 考评局 CP 报告表现与常见失分点</span>
+        <span class="badge ${lvCls}">${q.cp_rating}</span>
+      </div>
+      <div style="font-size:13px;color:#451A03;">${q.cp_mistakes}</div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn ${inCart ? 'btn-teal' : 'btn-primary'}" onclick="toggleCart('${q.id}'); openQuestionModal('${q.id}');">
+        ${inCart ? '✓ 已在备课清单中（点击移除）' : '+ 加入圣诞备课清单'}
+      </button>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.remove('open');
+}
+
+function toggleAllTraps() {
+  STATE.hideTraps = !STATE.hideTraps;
+  document.getElementById('toggleTrapsBtn').textContent = STATE.hideTraps
+    ? '🔓 显示全部陷阱解析'
+    : '👁️ 隐藏陷阱解析（课堂互动模式）';
+  renderMCs();
+}
+
+function renderMCs() {
+  const kw = document.getElementById('mcSearch').value.trim().toLowerCase();
+  const tp = document.getElementById('mcTopic').value;
+  const list = DATA.mc.filter(m => {
+    if (STATE.mcEra === 'recent' && m.era !== 'recent') return false;
+    if (STATE.mcEra === 'under30' && !(m.pct !== null && m.pct < 30)) return false;
+    if (tp && m.topic_en !== tp) return false;
+    if (kw) {
+      const hay = `${m.year} q${m.q} ${m.topic_cn} ${m.concept_and_trap} ${m.top_distractor}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+  document.getElementById('mcSummary').innerHTML = `共筛选出 <strong>${list.length}</strong> 道官方 CP 杀手 MC`;
+  document.getElementById('mcGrid').innerHTML = list.map(m => {
+    const pct = m.pct ?? 30;
+    const barColor = pct < 30 ? '#DC2626' : '#D97706';
+    const inCart = STATE.cart.has(m.id);
+    const trapHtml = STATE.hideTraps
+      ? `<div class="mc-trap-box hidden-trap" onclick="this.classList.remove('hidden-trap'); this.innerHTML=this.dataset.reveal;" data-reveal="<strong>陷阱揭秘：</strong>${m.concept_and_trap.replace(/"/g,'&quot;')}<br><span style='color:#B45309;font-size:12px;'>最强干扰项：${m.top_distractor}</span>">🔒 点击揭晓考评局陷阱与最强干扰项</div>`
+      : `<div class="mc-trap-box"><strong>考点与陷阱：</strong>${m.concept_and_trap}<div style="margin-top:5px;font-size:12px;color:#92400E;">⚠️ 最强干扰项：<strong>${m.top_distractor}</strong></div></div>`;
+
+    return `
+      <div class="mc-card">
+        <div class="mc-head">
+          <div>
+            <span class="badge ${m.era === 'recent' ? 'b-recent' : 'b-early'}">${m.year}</span>
+            <strong style="font-size:15px;color:var(--navy);margin-left:4px;">Paper 2 · Q${m.q}</strong>
+            <span class="badge" style="background:#F1F5F9;color:#334155;margin-left:4px;">${m.topic_cn}</span>
+          </div>
+          <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleCart('${m.id}')">${inCart ? '✓ 已选' : '+ 备课'}</button>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span style="color:#64748B;">全港考生答对率</span>
+            <strong style="color:${barColor};">${m.correct_rate}</strong>
+          </div>
+          <div class="mc-rate-bar"><div class="mc-rate-fill" style="width:${Math.min(pct,100)}%;background:${barColor};"></div></div>
+        </div>
+        ${trapHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPitfalls() {
+  document.getElementById('pitfallGrid').innerHTML = DATA.pitfalls.map(p => `
+    <div class="pitfall-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="badge b-sec-B">地雷 #${String(p.id).padStart(2,'0')}</span>
+        <span class="badge b-recent">${p.topic}</span>
+      </div>
+      <h4>${p.title}</h4>
+      <p>${p.detail}</p>
+      <div style="font-size:11.5px;color:#64748B;margin-bottom:8px;">📌 近年真题：<strong>${p.examples}</strong></div>
+      <div class="pitfall-tip">💡 <strong>课堂破题话术：</strong>${p.strategy}</div>
+    </div>
+  `).join('');
+}
+
+function loadRecommendedPack() {
+  const rec = [
+    'P1-2025-Q18', 'P1-2025-Q19', 'P1-2024-Q17', 'P1-2024-Q18', 'P1-2024-Q19',
+    'P1-2025-Q16', 'P1-2025-Q17', 'P1-2023-Q18', 'P1-2025-Q10', 'P1-2025-Q11',
+    'P2-2025-Q34', 'P2-2025-Q36', 'P2-2024-Q41', 'P2-2023-Q35', 'P2-2023-Q39', 'P2-2022-Q41'
+  ];
+  rec.forEach(id => STATE.cart.add(id));
+  saveCart();
+  renderPlan();
+  renderBank();
+  renderMCs();
+  toast('已载入 16 道「圣诞两节课冲星推荐题单」！');
+}
+
+function clearPlan() {
+  STATE.cart.clear();
+  STATE.cartOrder = [];
+  saveCart();
+  renderPlan();
+  renderBank();
+  renderMCs();
+  toast('备课清单已清空');
+}
+
+function renderPlan() {
+  const container = document.getElementById('planContent');
+  const p1Map = Object.fromEntries(DATA.p1.map(q => [q.id, q]));
+  const mcMap = Object.fromEntries(DATA.mc.map(m => [m.id, m]));
+  const p1Items = STATE.cartOrder.filter(id => p1Map[id]).map(id => p1Map[id]);
+  const mcItems = STATE.cartOrder.filter(id => mcMap[id]).map(id => mcMap[id]);
+  if (!p1Items.length && !mcItems.length) {
+    container.innerHTML = `<div style="text-align:center;padding:28px;color:#64748B;background:#F8FAFC;border-radius:10px;border:1px dashed #CBD5E1;">
+      清单还是空的～你可以在「P1 题库」「矩阵」或「杀手 MC」里勾选题目，或者直接点击上方 <strong>「✨ 一键载入圣诞冲星推荐题单」</strong>！
+    </div>`;
+    return;
+  }
+  const totMarks = p1Items.reduce((s, x) => s + x.marks, 0);
+  let html = `<div style="margin-bottom:12px;font-size:13px;color:var(--teal);font-weight:600;">已选 Paper 1 共 ${p1Items.length} 题（合计 ${totMarks} 分） · Paper 2 杀手 MC 共 ${mcItems.length} 题</div>`;
+  if (p1Items.length) {
+    html += `<div class="table-wrap" style="box-shadow:none;margin-bottom:14px;"><table>
+      <thead><tr><th class="no-print" style="width:72px;">顺序</th><th>年份</th><th>题号</th><th>卷别/分值</th><th>课题与考点</th><th>简述 & CP 错因提示</th><th class="no-print">移除</th></tr></thead><tbody>`
+      + p1Items.map(q => `<tr>
+        <td class="no-print" style="white-space:nowrap;">
+          <button class="add-btn" style="padding:2px 6px;" onclick="moveCartItem('${q.id}', -1)">▲</button>
+          <button class="add-btn" style="padding:2px 6px;" onclick="moveCartItem('${q.id}', 1)">▼</button>
+        </td>
+        <td><strong>${q.year}</strong></td>
+        <td><strong>Q${q.q}</strong></td>
+        <td>${q.section} (${q.marks}分)</td>
+        <td><strong>${q.topic_cn}</strong><br><span style="font-size:12px;color:#64748B;">${q.subtopics}</span></td>
+        <td style="font-size:12.5px;">${q.brief}<br><span style="color:#B45309;font-size:12px;">⚠️ CP提醒：${q.cp_mistakes}</span></td>
+        <td class="no-print"><button class="add-btn" onclick="toggleCart('${q.id}')">移除</button></td>
+      </tr>`).join('') + `</tbody></table></div>`;
+  }
+  if (mcItems.length) {
+    html += `<div class="table-wrap" style="box-shadow:none;"><table>
+      <thead><tr><th class="no-print" style="width:72px;">顺序</th><th>年份</th><th>MC 题号</th><th>课题</th><th>全港答对率</th><th>考点与陷阱</th><th class="no-print">移除</th></tr></thead><tbody>`
+      + mcItems.map(m => `<tr>
+        <td class="no-print" style="white-space:nowrap;">
+          <button class="add-btn" style="padding:2px 6px;" onclick="moveCartItem('${m.id}', -1)">▲</button>
+          <button class="add-btn" style="padding:2px 6px;" onclick="moveCartItem('${m.id}', 1)">▼</button>
+        </td>
+        <td><strong>${m.year}</strong></td>
+        <td><strong>P2 Q${m.q}</strong></td>
+        <td><strong>${m.topic_cn}</strong></td>
+        <td><strong style="color:#B91C1C;">${m.correct_rate}</strong> (坑:${m.top_distractor})</td>
+        <td style="font-size:12.5px;">${m.concept_and_trap}</td>
+        <td class="no-print"><button class="add-btn" onclick="toggleCart('${m.id}')">移除</button></td>
+      </tr>`).join('') + `</tbody></table></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function copyPlanText() {
+  const p1Items = DATA.p1.filter(q => STATE.cart.has(q.id));
+  const mcItems = DATA.mc.filter(m => STATE.cart.has(m.id));
+  if (!p1Items.length && !mcItems.length) { toast('清单为空，请先选课或一键载入推荐题单'); return; }
+  let lines = ['【HKDSE 数学圣诞冲刺精选题单（聚焦近年新考法）】', ''];
+  if (p1Items.length) {
+    lines.push('一、Paper 1 精选长问答：');
+    p1Items.forEach((q, i) => lines.push(`${i+1}. ${q.year} P1 Q${q.q} (${q.section}, ${q.marks}分) - ${q.topic_cn}｜${q.subtopics}`));
+    lines.push('');
+  }
+  if (mcItems.length) {
+    lines.push('二、Paper 2 官方低答对率“杀手 MC”：');
+    mcItems.forEach((m, i) => lines.push(`${i+1}. ${m.year} P2 Q${m.q} (${m.topic_cn}，全港答对率 ${m.correct_rate})`));
+  }
+  navigator.clipboard.writeText(lines.join('\n')).then(() => toast('已复制到剪贴板，可直接粘贴发给学生/家长！'));
+}
+
+// Boot
+initFilters();
+renderOverview();
+renderBank();
+renderMatrix();
+renderMCs();
+renderPitfalls();
+saveCart();
+checkPdfEngine();
+</script>
+</body>
+</html>

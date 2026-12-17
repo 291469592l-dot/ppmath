@@ -1,0 +1,29 @@
+# Strictly exclude all copyrighted past paper PDFs and generated handouts
+*.pdf
+*.PDF
+生成讲义/
+2012/
+2013/
+2014/
+2015/
+2016/
+2017/
+2018/
+2019/
+2020/
+2021/
+2022/
+2023/
+2024/
+2025/
+2026/
+2027/
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+*.log
