@@ -480,7 +480,8 @@
   .modal {
     background: #fff;
     border-radius: 14px;
-    max-width: 620px; width: 100%;
+    max-width: 760px; width: 100%;
+    max-height: 88vh; overflow-y: auto;
     padding: 24px 26px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.25);
     position: relative;
@@ -555,6 +556,69 @@
   .quick-tag-item {
     border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #fff;
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+
+  /* Homologous variants & Timed Killer MC Quiz Arena */
+  .variant-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+  .variant-card {
+    border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 13px; background: #F8FAFC;
+    transition: border-color .15s;
+  }
+  .variant-card:hover { border-color: var(--teal); background: #fff; }
+  .variant-diff-tag {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; margin-right: 4px; margin-top: 4px;
+  }
+  .variant-diff-tag.harder { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+  .variant-diff-tag.shared { background: #F0FDFA; color: #0F766E; border-color: #99F6E4; }
+
+  .quiz-arena {
+    background: #fff; border: 2px solid #99F6E4; border-radius: 14px; padding: 18px 20px;
+    margin-bottom: 18px; box-shadow: 0 8px 26px rgba(15, 118, 110, 0.12);
+  }
+  .quiz-top-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .quiz-timer {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 17px; font-weight: 800; padding: 5px 12px; border-radius: 8px;
+    background: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4;
+  }
+  .quiz-timer.urgent { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
+  .quiz-nav-dots { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .quiz-dot {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid #CBD5E1;
+    background: #F8FAFC; font-weight: 700; font-size: 12.5px; cursor: pointer; color: #475569;
+  }
+  .quiz-dot.cur { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .quiz-dot.answered { border-color: var(--teal); background: #CCFBF1; color: #0F766E; }
+  .quiz-dot.cur.answered { background: var(--teal); color: #fff; }
+  .quiz-opt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+  .quiz-opt-btn {
+    padding: 13px 10px; border-radius: 10px; border: 2px solid #CBD5E1; background: #fff;
+    font-size: 16px; font-weight: 800; color: var(--navy); cursor: pointer; transition: all .15s;
+  }
+  .quiz-opt-btn:hover { border-color: var(--teal); background: #F0FDFA; transform: translateY(-1px); }
+  .quiz-opt-btn.selected { border-color: var(--teal); background: var(--teal); color: #fff; box-shadow: 0 4px 12px rgba(15,118,110,0.25); }
+  .quiz-crop-img {
+    width: 100%; max-width: 680px; border: 1px solid #E2E8F0; border-radius: 10px;
+    padding: 10px; background: #fff; display: block; margin: 10px auto;
+  }
+  .quiz-vs-wrap {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0;
+  }
+  .quiz-vs-card {
+    border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px; background: #F8FAFC;
+  }
+  .trap-hit-alert {
+    margin-top: 8px; padding: 8px 11px; border-radius: 8px;
+    background: #FEF2F2; border: 1.5px solid #FCA5A5; color: #991B1B;
+    font-size: 12.5px; font-weight: 700;
+  }
+  @media (max-width: 680px) {
+    .quiz-opt-grid { grid-template-columns: repeat(2, 1fr); }
+    .quiz-vs-wrap { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 900px) {
@@ -772,7 +836,9 @@
         <button class="chip" data-mc-era="under30">🔴 仅看答对率 &lt;30%</button>
       </div>
       <button class="btn btn-outline" id="toggleTrapsBtn" onclick="toggleAllTraps()">👁️ 隐藏陷阱解析（课堂互动模式）</button>
+      <button class="btn btn-teal" id="toggleQuizBtn" onclick="toggleMcQuizArena()" style="box-shadow:0 3px 10px rgba(15,118,110,0.2);">⚡ 开启限时排雷小测</button>
     </div>
+    <div id="mcQuizArena" class="quiz-arena" style="display:none;"></div>
     <div class="result-bar">
       <div id="mcSummary"></div>
       <div style="font-size:12px;">💡 上课时可点「隐藏陷阱解析」，先让学生看原题作答，再点击卡片揭晓全港答对率与考评局踩坑揭秘！</div>
@@ -833,6 +899,7 @@
             <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">Paper 1 学生版排版留白</label>
             <select id="pdfLayoutMode" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;background:#fff;">
               <option value="compact_ws">紧凑讲义版（去原卷横线 + 留简洁解答框 · 推荐）</option>
+              <option value="ipad_landscape">📱 iPad 横屏手写讲课版（GoodNotes 左题右点阵笔记 · 一题一页）</option>
               <option value="compact_tight">密集纯题干版（最省纸 · 仅留少量空隙）</option>
               <option value="full_lines">原卷答题行版（一题一页 · 保留原卷横线）</option>
             </select>
@@ -1093,7 +1160,7 @@ async function exportHandoutPdf() {
   const statusEl = document.getElementById('pdfExportStatus');
   const modeVal = document.getElementById('pdfLayoutMode').value;
   const exportMode = document.getElementById('pdfExportMode').value || 'dual';
-  const layout_mode = modeVal === 'full_lines' ? 'full_lines' : 'compact';
+  const layout_mode = modeVal === 'full_lines' ? 'full_lines' : (modeVal === 'ipad_landscape' ? 'ipad_landscape' : 'compact');
   const workspace_pt = modeVal === 'compact_ws' ? 95 : (modeVal === 'compact_tight' ? 14 : 0);
 
   const basePayload = {
@@ -1355,6 +1422,7 @@ function renderBank() {
             <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleCart('${q.id}')">
               ${inCart ? '✓ 已选' : '+ 备课'}
             </button>
+            <button class="add-btn" style="border-color:#99F6E4;color:#0F766E;background:#F0FDFA;" onclick="openQuestionModal('${q.id}')" title="查看历年同源母题/变式演变并一键打包">🧬 变式</button>
             ${renderMasteryBtn(q.id)}
           </div>
         </td>
@@ -1399,30 +1467,76 @@ function openQuestionModal(id) {
   const inCart = STATE.cart.has(q.id);
   const secCls = q.section === 'B' ? 'b-sec-B' : (q.section === 'A(2)' ? 'b-sec-A2' : 'b-sec-A1');
   const lvCls = 'b-' + q.level;
+  const variants = findHomologousVariants(q, 3);
+  const groupIds = [q, ...variants.map(v => v.q)].sort((a, b) => a.year - b.year).map(x => x.id);
+
+  const variantHtml = variants.length ? `
+    <div style="margin-top:16px;padding-top:14px;border-top:1.5px dashed #CBD5E1;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <div>
+          <strong style="font-size:14.5px;color:var(--navy);">🧬 同源变式链（母题 → 历年换马甲/加难对比）</strong>
+          <div style="font-size:11.5px;color:#64748B;">精准锁定历年考法最接近的 ${variants.length} 道同源题，讲透 1 题 + 现场练变式，告别盲目刷老卷！</div>
+        </div>
+        <button class="btn btn-teal" style="padding:6px 12px;font-size:12px;" onclick='packHomologousGroup(${JSON.stringify(groupIds)}, "${q.id}")'>
+          📦 一键打包同源 ${groupIds.length} 题（由浅入深）
+        </button>
+      </div>
+      <div class="variant-list">
+        ${variants.map(v => {
+          const vq = v.q;
+          const vIn = STATE.cart.has(vq.id);
+          const vSec = vq.section === 'B' ? 'b-sec-B' : (vq.section === 'A(2)' ? 'b-sec-A2' : 'b-sec-A1');
+          return `<div class="variant-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                  <span class="badge ${vq.era==='recent'?'b-recent':'b-early'}">${vq.year}</span>
+                  <strong style="font-size:13.5px;color:var(--navy);cursor:pointer;text-decoration:underline;" onclick="openQuestionModal('${vq.id}')">P1 Q${vq.q}</strong>
+                  <span class="badge ${vSec}">${vq.section} · ${vq.marks}分</span>
+                  <span style="font-size:11.5px;color:#0F766E;font-weight:700;">相似度 ${v.matchPct}%</span>
+                </div>
+                <div style="font-size:12.5px;color:#334155;margin-bottom:4px;"><strong>${vq.subtopics}</strong> — ${vq.brief}</div>
+                <div>
+                  ${v.sharedTags.slice(0,3).map(t => `<span class="variant-diff-tag shared">共享：${t}</span>`).join('')}
+                  <span class="variant-diff-tag ${v.isHarder ? 'harder' : ''}">${v.diffSummary}</span>
+                </div>
+              </div>
+              <button class="add-btn ${vIn ? 'added' : ''}" style="flex-shrink:0;" onclick="toggleCart('${vq.id}'); openQuestionModal('${q.id}');">
+                ${vIn ? '✓ 已选' : '+ 加入'}
+              </button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  ` : '';
+
   document.getElementById('modalBody').innerHTML = `
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
       <span class="badge ${q.era === 'recent' ? 'b-recent' : 'b-early'}">${q.year} 年</span>
       <span class="badge ${secCls}">Paper 1 · Section ${q.section} · Q${q.q}</span>
       <span class="badge" style="background:#F1F5F9;color:#0F172A;">${q.marks} 分</span>
+      ${renderMasteryBtn(q.id)}
     </div>
     <h3 style="font-size:18px;color:var(--navy);margin-bottom:6px;">${q.topic_cn}</h3>
-    <div style="font-size:13px;color:var(--teal);font-weight:600;margin-bottom:14px;">细分考点：${q.subtopics}</div>
+    <div style="font-size:13px;color:var(--teal);font-weight:600;margin-bottom:12px;">细分考点：${q.subtopics}</div>
     <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;">
       <div style="font-size:12px;color:#64748B;font-weight:700;margin-bottom:4px;">题目核心简述</div>
       <div style="font-size:13.5px;">${q.brief}</div>
     </div>
-    <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:16px;">
+    <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
         <span style="font-size:12px;color:#92400E;font-weight:700;">HKEAA 考评局 CP 报告表现与常见失分点</span>
         <span class="badge ${lvCls}">${q.cp_rating}</span>
       </div>
       <div style="font-size:13px;color:#451A03;">${q.cp_mistakes}</div>
     </div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;">
+    <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
       <button class="btn ${inCart ? 'btn-teal' : 'btn-primary'}" onclick="toggleCart('${q.id}'); openQuestionModal('${q.id}');">
-        ${inCart ? '✓ 已在备课清单中（点击移除）' : '+ 加入圣诞备课清单'}
+        ${inCart ? '✓ 已在备课清单中（点击移除）' : '+ 加入备课清单'}
       </button>
     </div>
+    ${variantHtml}
   `;
   document.getElementById('detailModal').classList.add('open');
 }
@@ -1554,7 +1668,10 @@ function renderPlan() {
         <td><strong>${q.topic_cn}</strong><br><span style="font-size:12px;color:#64748B;">${q.subtopics}</span></td>
         <td style="font-size:12.5px;">${q.brief}<br><span style="color:#B45309;font-size:12px;">⚠️ CP提醒：${q.cp_mistakes}</span></td>
         <td class="no-print">${renderMasteryBtn(q.id)}</td>
-        <td class="no-print"><button class="add-btn" onclick="toggleCart('${q.id}')">移除</button></td>
+        <td class="no-print" style="white-space:nowrap;">
+          <button class="add-btn" style="border-color:#99F6E4;color:#0F766E;background:#F0FDFA;margin-right:4px;" onclick="openQuestionModal('${q.id}')">🧬 变式</button>
+          <button class="add-btn" onclick="toggleCart('${q.id}')">移除</button>
+        </td>
       </tr>`).join('') + `</tbody></table></div>`;
   }
   if (mcItems.length) {
@@ -2521,6 +2638,432 @@ function exitSharedPack() {
   renderBank();
   renderMCs();
   toast('已恢复你原本的备课清单');
+}
+
+// =========================================================================
+// FEATURE 4: HOMOLOGOUS VARIANT MATCHER (母题 → 变式连刷一键打包)
+// =========================================================================
+const MATH_CONCEPT_TOKENS = [
+  '配方法', '平移', '反射', '缩放', '图像变换', '顶点', '垂心', '外心', '内心', '形心', '四心',
+  '四点共圆', '切线', '相切', '切点弦', '垂直平分线', '轨迹', '外接圆', '内切圆', '共线',
+  '折叠', '折纸', '棱锥', '二面角', '线面角', '最短距离', '倾角', '余弦', '正弦', '投影',
+  '等差', '等比', '无限等比', '递推', '对数', '换底', '判别式', '有理根', '无理根', '虚根',
+  '余式', '因式', '商式', '除法', '部分变分', '联变', '平截头体', '棱台', '圆台', '圆锥',
+  '相似立体', '熔铸', '重铸', '球体', '扇形', '弓形', '茎叶图', '箱线图', '标准差', '方差',
+  '四分位距', '极差', '分域', '中位数', '众数', '互补事件', '条件概率', '期望', '排列组合',
+  '全等', '相似三角形', '勾股', '极坐标', '旋转', '菱形', '正方形', '矩形', '面积比',
+  '折扣', '标价', '盈亏', '误差', '估算', '复合不等式', '线性规划', '主项', '因式分解', '正指数',
+];
+
+function extractConceptTokens(q) {
+  const txt = `${q.subtopics || ''} ${q.brief || ''}`;
+  return MATH_CONCEPT_TOKENS.filter(tok => txt.includes(tok));
+}
+
+function findHomologousVariants(targetQ, maxCount = 3) {
+  const tTokens = new Set(extractConceptTokens(targetQ));
+  const candidates = DATA.p1.filter(x => x.id !== targetQ.id && x.topic_en === targetQ.topic_en && x.year !== targetQ.year);
+
+  const scored = candidates.map(cand => {
+    const cTokens = extractConceptTokens(cand);
+    const shared = cTokens.filter(t => tTokens.has(t));
+    const uniqueInCand = cTokens.filter(t => !tTokens.has(t));
+    const uniqueInTarget = [...tTokens].filter(t => !cTokens.includes(t));
+
+    let score = shared.length * 22;
+    if (cand.section === targetQ.section) score += 30;
+    else if (cand.section === 'B' || targetQ.section === 'B') score += 4;
+    const markDiff = Math.abs((cand.marks || 0) - (targetQ.marks || 0));
+    if (markDiff <= 1) score += 14;
+    else if (markDiff <= 3) score += 7;
+    if (cand.year >= 2020) score += 8;
+    if (Math.abs(cand.year - targetQ.year) <= 4) score += 4;
+
+    const matchPct = Math.min(98, Math.max(58, Math.round(52 + score * 0.48)));
+    let diffSummary = '';
+    let isHarder = false;
+    if (cand.year < targetQ.year) {
+      const twist = uniqueInTarget.length ? `后年加料：${uniqueInTarget.slice(0,2).join('+')}` : (targetQ.marks > cand.marks ? `后年加分 +${targetQ.marks - cand.marks}分` : '经典早期母题');
+      diffSummary = `🌱 早期母题（${twist}）`;
+    } else {
+      const twist = uniqueInCand.length ? `换马甲新增：${uniqueInCand.slice(0,2).join('+')}` : (cand.marks > targetQ.marks ? `加难 +${cand.marks - targetQ.marks}分` : '近年同源进阶');
+      diffSummary = `🔥 近年加难变式（${twist}）`;
+      isHarder = true;
+    }
+    return { q: cand, score, matchPct, sharedTags: shared.length ? shared : [cand.topic_cn], diffSummary, isHarder };
+  });
+
+  scored.sort((a, b) => b.score - a.score || b.q.year - a.q.year);
+  const picked = [];
+  const usedYears = new Set([targetQ.year]);
+  for (const item of scored) {
+    if (usedYears.has(item.q.year)) continue;
+    usedYears.add(item.q.year);
+    picked.push(item);
+    if (picked.length >= maxCount) break;
+  }
+  return picked.sort((a, b) => a.q.year - b.q.year);
+}
+
+function packHomologousGroup(ids, reopenId) {
+  let added = 0;
+  ids.forEach(id => {
+    if (!STATE.cart.has(id)) {
+      STATE.cart.add(id);
+      if (!STATE.cartOrder.includes(id)) STATE.cartOrder.push(id);
+      added++;
+    }
+  });
+  saveCart();
+  renderBank();
+  renderPlan();
+  if (reopenId) openQuestionModal(reopenId);
+  toast(added ? `已打包本组同源变式（新加入 ${added} 题，按年份由浅入深排列）！` : '本组同源题已全部在备课清单中啦！');
+}
+
+// =========================================================================
+// FEATURE 5: PAPER 2 KILLER MC TIMED QUIZ (78 OFFICIAL HKEAA KEYS + TRAP VERDICT)
+// =========================================================================
+const MC_KEYS = {
+  "P2-2012-Q25":"C", "P2-2012-Q36":"D", "P2-2012-Q40":"D", "P2-2012-Q42":"B", "P2-2012-Q45":"A",
+  "P2-2013-Q12":"C", "P2-2013-Q14":"D", "P2-2013-Q34":"D", "P2-2013-Q39":"A", "P2-2013-Q40":"B", "P2-2013-Q43":"A",
+  "P2-2014-Q16":"C", "P2-2014-Q17":"D", "P2-2014-Q21":"A", "P2-2014-Q30":"B", "P2-2014-Q39":"D",
+  "P2-2015-Q17":"D", "P2-2015-Q32":"A", "P2-2015-Q37":"D", "P2-2015-Q42":"A", "P2-2015-Q45":"B",
+  "P2-2016-Q25":"D", "P2-2016-Q26":"B", "P2-2016-Q34":"B", "P2-2016-Q36":"B", "P2-2016-Q39":"A",
+  "P2-2017-Q16":"D", "P2-2017-Q17":"D", "P2-2017-Q20":"D", "P2-2017-Q23":"A", "P2-2017-Q41":"D",
+  "P2-2018-Q6":"D",  "P2-2018-Q17":"B", "P2-2018-Q19":"D", "P2-2018-Q33":"D", "P2-2018-Q39":"B", "P2-2018-Q40":"A", "P2-2018-Q43":"C",
+  "P2-2019-Q16":"D", "P2-2019-Q18":"D", "P2-2019-Q23":"A", "P2-2019-Q32":"D", "P2-2019-Q37":"A",
+  "P2-2020-Q35":"D", "P2-2020-Q38":"A", "P2-2020-Q39":"A", "P2-2020-Q40":"D", "P2-2020-Q41":"D",
+  "P2-2021-Q8":"B",  "P2-2021-Q25":"C", "P2-2021-Q33":"C", "P2-2021-Q35":"A", "P2-2021-Q37":"B", "P2-2021-Q40":"A",
+  "P2-2022-Q16":"D", "P2-2022-Q30":"B", "P2-2022-Q32":"C", "P2-2022-Q40":"A", "P2-2022-Q41":"A", "P2-2022-Q43":"B",
+  "P2-2023-Q16":"D", "P2-2023-Q35":"D", "P2-2023-Q37":"D", "P2-2023-Q39":"A", "P2-2023-Q40":"A",
+  "P2-2024-Q21":"B", "P2-2024-Q25":"C", "P2-2024-Q35":"A", "P2-2024-Q37":"C", "P2-2024-Q41":"A",
+  "P2-2025-Q15":"D", "P2-2025-Q19":"D", "P2-2025-Q23":"C", "P2-2025-Q24":"C", "P2-2025-Q26":"B", "P2-2025-Q34":"D", "P2-2025-Q36":"B", "P2-2025-Q45":"D"
+};
+
+let MC_QUIZ = {
+  open: false,
+  phase: 'setup',
+  items: [],
+  answers: {},
+  curIdx: 0,
+  totalSec: 600,
+  remainSec: 600,
+  timerId: null,
+  showHint: false,
+};
+
+function toggleMcQuizArena() {
+  MC_QUIZ.open = !MC_QUIZ.open;
+  const el = document.getElementById('mcQuizArena');
+  const btn = document.getElementById('toggleQuizBtn');
+  if (!MC_QUIZ.open) {
+    stopQuizTimer();
+    el.style.display = 'none';
+    btn.textContent = '⚡ 开启限时排雷小测';
+    return;
+  }
+  el.style.display = 'block';
+  btn.textContent = '✕ 收起限时排雷小测';
+  if (MC_QUIZ.phase === 'setup') renderQuizSetup();
+  else if (MC_QUIZ.phase === 'running') renderQuizRunning();
+  else renderQuizResult();
+}
+
+function stopQuizTimer() {
+  if (MC_QUIZ.timerId) {
+    clearInterval(MC_QUIZ.timerId);
+    MC_QUIZ.timerId = null;
+  }
+}
+
+function formatSec(s) {
+  const m = Math.floor(Math.max(0, s) / 60);
+  const r = Math.max(0, s) % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function renderQuizSetup() {
+  stopQuizTimer();
+  MC_QUIZ.phase = 'setup';
+  const el = document.getElementById('mcQuizArena');
+  el.innerHTML = `
+    <div class="quiz-top-bar">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--navy);">⚡ Paper 2「杀手 MC 限时排雷小测」</div>
+        <div style="font-size:12px;color:#475569;margin-top:2px;">已内置全部 78 道官方 HKEAA 标准答案与全港最毒陷阱项数据 · ${STATE.engineReady ? '<strong style="color:#0F766E;">🟢 本地引擎在线：答题时自动加载高清原版 MC 题图！</strong>' : '线上模式可配合纸质/iPad 真题卷计时作答，交卷秒出「全港对比战报」'}</div>
+      </div>
+      <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="toggleMcQuizArena()">收起</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px;">
+      <div>
+        <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">抽题范围</label>
+        <select id="quizScope" style="width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:13px;background:#fff;">
+          <option value="recent">🔥 仅抽 2020–2025 近年杀手 MC（推荐）</option>
+          <option value="under30">☠️ 仅抽全港答对率 &lt;30% 极毒题</option>
+          <option value="all">🎲 全部 78 道杀手 MC 随机抽取</option>
+          <option value="cart">🎄 仅测我备课清单里已选的 MC</option>
+        </select>
+      </div>
+      <div>
+        <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">题量与倒计时</label>
+        <select id="quizPreset" style="width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:13px;background:#fff;">
+          <option value="5:600">⚡ 5 题热身排雷（10 分钟）</option>
+          <option value="8:900">🎯 8 题强化冲星（15 分钟）</option>
+          <option value="10:1200">🏆 10 题高强度模考（20 分钟）</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn btn-teal" style="padding:10px 22px;font-size:14px;" onclick="startMcQuiz()">🚀 开始限时排雷！</button>
+    </div>
+  `;
+}
+
+function startMcQuiz() {
+  const scope = document.getElementById('quizScope')?.value || 'recent';
+  const preset = (document.getElementById('quizPreset')?.value || '5:600').split(':');
+  const count = parseInt(preset[0], 10);
+  const secs = parseInt(preset[1], 10);
+
+  let pool = DATA.mc.filter(m => MC_KEYS[m.id]);
+  if (scope === 'recent') pool = pool.filter(m => m.era === 'recent');
+  else if (scope === 'under30') pool = pool.filter(m => m.pct !== null && m.pct < 30);
+  else if (scope === 'cart') pool = pool.filter(m => STATE.cart.has(m.id));
+
+  if (!pool.length) {
+    toast(scope === 'cart' ? '你的备课清单里还没有勾选杀手 MC，请先勾选或换其他范围！' : '该范围暂无题目');
+    return;
+  }
+
+  const arr = [...pool];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  MC_QUIZ.items = arr.slice(0, Math.min(count, arr.length));
+  MC_QUIZ.answers = {};
+  MC_QUIZ.curIdx = 0;
+  MC_QUIZ.totalSec = secs;
+  MC_QUIZ.remainSec = secs;
+  MC_QUIZ.phase = 'running';
+  MC_QUIZ.showHint = false;
+
+  stopQuizTimer();
+  MC_QUIZ.timerId = setInterval(() => {
+    MC_QUIZ.remainSec--;
+    const tEl = document.getElementById('quizTimerDisplay');
+    if (tEl) {
+      tEl.textContent = '⏱️ ' + formatSec(MC_QUIZ.remainSec);
+      tEl.classList.toggle('urgent', MC_QUIZ.remainSec <= 60);
+    }
+    if (MC_QUIZ.remainSec <= 0) {
+      stopQuizTimer();
+      toast('时间到！自动交卷并生成排雷战报！');
+      submitMcQuiz();
+    }
+  }, 1000);
+
+  renderQuizRunning();
+}
+
+function renderQuizRunning() {
+  const el = document.getElementById('mcQuizArena');
+  const m = MC_QUIZ.items[MC_QUIZ.curIdx];
+  const ans = MC_QUIZ.answers[m.id] || '';
+  const answeredCnt = Object.keys(MC_QUIZ.answers).length;
+
+  const dotsHtml = MC_QUIZ.items.map((item, i) => {
+    const cls = `${i === MC_QUIZ.curIdx ? 'cur' : ''} ${MC_QUIZ.answers[item.id] ? 'answered' : ''}`;
+    return `<button class="quiz-dot ${cls}" onclick="jumpQuizIdx(${i})">${i + 1}</button>`;
+  }).join('');
+
+  const imgBlock = STATE.engineReady
+    ? `<img class="quiz-crop-img" src="${API_BASE}/api/crop-image?id=${m.id}" alt="${m.year} P2 Q${m.q}" onerror="this.style.display='none';">`
+    : `<div style="background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:10px;padding:16px 18px;margin:10px 0;text-align:center;">
+         <div style="font-size:18px;font-weight:800;color:var(--navy);margin-bottom:4px;">${m.year} HKDSE Paper 2 · Question ${m.q}</div>
+         <div style="font-size:13px;color:#475569;">请翻开自备真题卷 <strong>${m.year} Paper 2 第 ${m.q} 题</strong> 限时作答，然后点击下方 A / B / C / D 记录你的选项</div>
+         <div style="margin-top:8px;">
+           <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="MC_QUIZ.showHint=!MC_QUIZ.showHint;renderQuizRunning();">
+             ${MC_QUIZ.showHint ? '🙈 收起考点提示' : '💡 偷看所属专题提示（不剧透答案）'}
+           </button>
+           ${MC_QUIZ.showHint ? `<div style="margin-top:8px;font-size:12.5px;color:#0F766E;font-weight:600;">核心考察方向：${m.topic_cn}（全港仅 ${m.correct_rate} 答对，注意检查限制条件与特例！）</div>` : ''}
+         </div>
+       </div>`;
+
+  el.innerHTML = `
+    <div class="quiz-top-bar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge b-recent">第 ${MC_QUIZ.curIdx + 1} / ${MC_QUIZ.items.length} 题</span>
+        <strong style="font-size:15.5px;color:var(--navy);">${m.year} Paper 2 · Q${m.q}</strong>
+        <span class="badge" style="background:#F1F5F9;color:#334155;">${m.topic_cn}</span>
+        <span class="badge b-poor">全港答对率 ${m.correct_rate}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="quizTimerDisplay" class="quiz-timer ${MC_QUIZ.remainSec <= 60 ? 'urgent' : ''}">⏱️ ${formatSec(MC_QUIZ.remainSec)}</span>
+        <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="renderQuizSetup()">重新选题</button>
+      </div>
+    </div>
+
+    <div class="quiz-nav-dots">${dotsHtml}</div>
+    ${imgBlock}
+
+    <div class="quiz-opt-grid">
+      ${['A', 'B', 'C', 'D'].map(opt => `
+        <button class="quiz-opt-btn ${ans === opt ? 'selected' : ''}" onclick="selectQuizOption('${m.id}', '${opt}')">选项 ${opt}</button>
+      `).join('')}
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;">
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" ${MC_QUIZ.curIdx === 0 ? 'disabled' : ''} onclick="jumpQuizIdx(${MC_QUIZ.curIdx - 1})">← 上一题</button>
+        <button class="btn btn-outline" ${MC_QUIZ.curIdx >= MC_QUIZ.items.length - 1 ? 'disabled' : ''} onclick="jumpQuizIdx(${MC_QUIZ.curIdx + 1})">下一题 →</button>
+      </div>
+      <button class="btn btn-primary" style="padding:9px 18px;" onclick="submitMcQuiz()">
+        🏁 交卷并揭晓战报（已答 ${answeredCnt}/${MC_QUIZ.items.length}）
+      </button>
+    </div>
+  `;
+}
+
+function jumpQuizIdx(i) {
+  if (i < 0 || i >= MC_QUIZ.items.length) return;
+  MC_QUIZ.curIdx = i;
+  MC_QUIZ.showHint = false;
+  renderQuizRunning();
+}
+
+function selectQuizOption(id, opt) {
+  MC_QUIZ.answers[id] = opt;
+  renderQuizRunning();
+}
+
+function extractDistractorLetter(str) {
+  const m = String(str || '').match(/\b([ABCD])\b/);
+  return m ? m[1] : '';
+}
+
+function submitMcQuiz() {
+  stopQuizTimer();
+  MC_QUIZ.phase = 'result';
+  renderQuizResult();
+}
+
+function renderQuizResult() {
+  const el = document.getElementById('mcQuizArena');
+  const items = MC_QUIZ.items;
+  let correctCnt = 0;
+  let trapHitCnt = 0;
+  let hkSum = 0;
+
+  const details = items.map(m => {
+    const userAns = MC_QUIZ.answers[m.id] || '未作答';
+    const key = MC_KEYS[m.id] || '?';
+    const isRight = userAns === key;
+    const trapLetter = extractDistractorLetter(m.top_distractor);
+    const hitTrap = !isRight && trapLetter && userAns === trapLetter;
+    if (isRight) correctCnt++;
+    if (hitTrap) trapHitCnt++;
+    hkSum += (m.pct ?? 30);
+    return { m, userAns, key, isRight, hitTrap, trapLetter };
+  });
+
+  const userPct = Math.round((correctCnt / items.length) * 100);
+  const hkAvgPct = Math.round(hkSum / items.length);
+  const diff = userPct - hkAvgPct;
+  const spentSec = MC_QUIZ.totalSec - MC_QUIZ.remainSec;
+
+  let verdict = '';
+  let vColor = '#0F766E';
+  if (userPct >= 80) { verdict = `🏆 5** 级抗坑王者！高于全港考生平均 +${diff}%`; vColor = '#15803D'; }
+  else if (diff >= 15) { verdict = `🔥 实力碾压全港均值（+${diff}%），再清掉这几颗暗雷稳冲星！`; vColor = '#0F766E'; }
+  else if (diff >= 0) { verdict = `👍 略高于全港平均（+${diff}%），重点复盘下方命中的陷阱项！`; vColor = '#B45309'; }
+  else { verdict = `💣 考前排雷大成功！现在踩中 ${trapHitCnt} 颗官方毒雷，考场就少丢 ${trapHitCnt} 分！`; vColor = '#B91C1C'; }
+
+  el.innerHTML = `
+    <div class="quiz-top-bar">
+      <div>
+        <div style="font-size:17px;font-weight:800;color:${vColor};">${verdict}</div>
+        <div style="font-size:12.5px;color:#475569;margin-top:3px;">答对 <strong>${correctCnt} / ${items.length}</strong> 题 ｜ 用时 <strong>${formatSec(spentSec)}</strong> ｜ 精准踩中官方最毒陷阱 <strong>${trapHitCnt}</strong> 次</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-teal" onclick="syncQuizToDiagnosis()">📈 同步写入学生诊断雷达图</button>
+        <button class="btn btn-primary" onclick="addQuizWrongToCart()">📦 错题一键加入讲义篮</button>
+        <button class="btn btn-outline" onclick="renderQuizSetup()">🔄 再来一局</button>
+      </div>
+    </div>
+
+    <div class="quiz-vs-wrap">
+      <div class="quiz-vs-card">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;">
+          <span>🧑‍🎓 本次实测正确率</span><span style="color:${vColor};font-size:18px;">${userPct}%</span>
+        </div>
+        <div class="mc-rate-bar" style="height:12px;"><div class="mc-rate-fill" style="width:${userPct}%;background:${vColor};"></div></div>
+      </div>
+      <div class="quiz-vs-card">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569;margin-bottom:6px;">
+          <span>🇭🇰 HKEAA 全港考生平均答对率</span><span style="color:#D97706;font-size:18px;">${hkAvgPct}%</span>
+        </div>
+        <div class="mc-rate-bar" style="height:12px;"><div class="mc-rate-fill" style="width:${hkAvgPct}%;background:#D97706;"></div></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${details.map((d, i) => `
+        <div style="border:1.5px solid ${d.isRight ? '#86EFAC' : '#FCA5A5'};border-radius:11px;padding:12px 14px;background:${d.isRight ? '#F0FDF4' : '#FFFBFB'};">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <div>
+              <span class="badge ${d.isRight ? 'b-vgood' : 'b-poor'}">${d.isRight ? '✅ 答对' : '❌ 答错'}</span>
+              <strong style="font-size:14px;color:var(--navy);margin-left:6px;">#${i+1} · ${d.m.year} Paper 2 Q${d.m.q}（${d.m.topic_cn}）</strong>
+            </div>
+            <div style="font-size:13px;font-weight:700;">
+              你的选择：<span style="color:${d.isRight ? '#15803D' : '#DC2626'};">${d.userAns}</span>
+              &nbsp;|&nbsp; 官方答案：<span style="color:#0F766E;">${d.key}</span>
+              &nbsp;|&nbsp; <span style="color:#64748B;font-weight:500;">全港答对率 ${d.m.correct_rate}</span>
+            </div>
+          </div>
+          ${d.hitTrap ? `<div class="trap-hit-alert">🎯 考评局精准预判！你刚好踩中了全港最多人选错的最毒陷阱项：${d.m.top_distractor}！</div>` : ''}
+          <div style="font-size:12.5px;color:#334155;margin-top:6px;line-height:1.6;">
+            <strong>官方 CP 陷阱解析：</strong>${d.m.concept_and_trap}（最强干扰项：<strong>${d.m.top_distractor}</strong>）
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function syncQuizToDiagnosis() {
+  const stu = getActiveStudent();
+  MC_QUIZ.items.forEach(m => {
+    const userAns = MC_QUIZ.answers[m.id] || '';
+    const key = MC_KEYS[m.id];
+    const trapLetter = extractDistractorLetter(m.top_distractor);
+    if (userAns === key) stu.marks[m.id] = 'mastered';
+    else if (trapLetter && userAns === trapLetter) stu.marks[m.id] = 'pitfall';
+    else stu.marks[m.id] = 'stuck';
+  });
+  saveStudentsStore();
+  renderMCs();
+  renderDiagnosis();
+  toast(`已将本次 ${MC_QUIZ.items.length} 道杀手 MC 结果同步写入「${stu.name}」诊断雷达图！`);
+}
+
+function addQuizWrongToCart() {
+  let added = 0;
+  MC_QUIZ.items.forEach(m => {
+    const userAns = MC_QUIZ.answers[m.id] || '';
+    if (userAns !== MC_KEYS[m.id]) {
+      if (!STATE.cart.has(m.id)) {
+        STATE.cart.add(m.id);
+        if (!STATE.cartOrder.includes(m.id)) STATE.cartOrder.push(m.id);
+        added++;
+      }
+    }
+  });
+  saveCart();
+  renderMCs();
+  renderPlan();
+  toast(added ? `已将本次 ${added} 道错题加入备课讲义篮！` : '本次没有新增错题（全对或已在篮中）！');
 }
 
 // Boot

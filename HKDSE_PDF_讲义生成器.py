@@ -117,19 +117,21 @@ def add_running_chrome(doc, title, skip_first=False):
     for idx, page in enumerate(doc):
         if skip_first and idx == 0:
             continue
+        pw, ph = page.rect.width, page.rect.height
+        mx = 28.0 if pw > ph else MARGIN_X
         fname = ensure_page_font(page)
         # Top subtle rule & header
-        page.draw_line((MARGIN_X, 32), (A4_W - MARGIN_X, 32), color=BORDER_COL, width=0.6)
-        page.insert_text((MARGIN_X, 25), title, fontname=fname, fontsize=8.5, color=SLATE)
+        page.draw_line((mx, 30), (pw - mx, 30), color=BORDER_COL, width=0.6)
+        page.insert_text((mx, 23), title, fontname=fname, fontsize=8.5, color=SLATE)
         page.insert_textbox(
-            pymupdf.Rect(A4_W - MARGIN_X - 180, 16, A4_W - MARGIN_X, 30),
+            pymupdf.Rect(pw - mx - 210, 14, pw - mx, 28),
             "HKDSE Mathematics (Compulsory Part)",
             fontname=fname, fontsize=8, color=SLATE, align=2,
         )
         # Bottom footer
-        page.draw_line((MARGIN_X, A4_H - 30), (A4_W - MARGIN_X, A4_H - 30), color=BORDER_COL, width=0.6)
+        page.draw_line((mx, ph - 28), (pw - mx, ph - 28), color=BORDER_COL, width=0.6)
         page.insert_textbox(
-            pymupdf.Rect(MARGIN_X, A4_H - 25, A4_W - MARGIN_X, A4_H - 10),
+            pymupdf.Rect(mx, ph - 23, pw - mx, ph - 8),
             f"第 {idx + 1} 页 / 共 {total} 页",
             fontname=fname, fontsize=8.5, color=SLATE, align=1,
         )
@@ -345,6 +347,122 @@ def place_clip_on_doc(
     return cur_page, cur_y
 
 
+def draw_dot_grid_notes_area(page, rect, header_text="手写解题与笔记区 · Working & Notes (iPad GoodNotes)"):
+    """Draw a clean GoodNotes-style subtle 5mm dot-grid workspace inside rect."""
+    fname = ensure_page_font(page)
+    page.draw_rect(rect, color=BORDER_COL, fill=(252/255, 253/255, 255/255), width=0.7)
+    hdr_h = 20.0
+    page.draw_rect(pymupdf.Rect(rect.x0, rect.y0, rect.x1, rect.y0 + hdr_h), color=BORDER_COL, fill=LIGHT_BG, width=0.5)
+    page.insert_text((rect.x0 + 10, rect.y0 + 13.5), header_text, fontname=fname, fontsize=8.2, color=SLATE)
+    step = 16.0
+    dot_col = (203/255, 213/255, 225/255)
+    shape = page.new_shape()
+    y = rect.y0 + hdr_h + 14.0
+    while y < rect.y1 - 8.0:
+        x = rect.x0 + 14.0
+        while x < rect.x1 - 8.0:
+            shape.draw_circle(pymupdf.Point(x, y), 0.75)
+            x += step
+        y += step
+    shape.finish(color=None, fill=dot_col)
+    shape.commit()
+
+
+def place_crop_in_box(page, src_doc, src_page_idx, clip_frac, box_rect, dpi=240):
+    """Render a crisp upright 240 DPI grayscale crop and fit proportionally at top of box_rect. Returns bottom y."""
+    src_pg = src_doc[src_page_idx]
+    sw, sh = src_pg.rect.width, src_pg.rect.height
+    clip_rect = pymupdf.Rect(
+        sw * clip_frac["x0"], sh * clip_frac["y0"],
+        sw * clip_frac["x1"], sh * clip_frac["y1"],
+    )
+    cw = max(1.0, clip_rect.width)
+    ch = max(1.0, clip_rect.height)
+    scale = min(box_rect.width / cw, box_rect.height / ch, 1.08)
+    dw = cw * scale
+    dh = ch * scale
+    pix = src_pg.get_pixmap(dpi=dpi, clip=clip_rect, alpha=False, colorspace=pymupdf.csGRAY)
+    img_bytes = pix.tobytes("jpg", jpg_quality=90)
+    dx = box_rect.x0 + (box_rect.width - dw) / 2.0
+    target = pymupdf.Rect(dx, box_rect.y0, dx + dw, box_rect.y0 + dh)
+    page.insert_image(target, stream=img_bytes)
+    return target.y1
+
+
+def draw_box_banner(page, rect, label, sublabel, accent_color=NAVY):
+    fname = ensure_page_font(page)
+    page.draw_rect(rect, color=accent_color, fill=LIGHT_BG, width=0.6)
+    page.draw_rect(pymupdf.Rect(rect.x0, rect.y0, rect.x0 + 4.5, rect.y1), color=accent_color, fill=accent_color)
+    page.insert_text((rect.x0 + 10, rect.y0 + 14.5), label, fontname=fname, fontsize=9.0, color=accent_color)
+    if sublabel:
+        page.insert_textbox(
+            pymupdf.Rect(rect.x0 + rect.width * 0.56, rect.y0 + 4.5, rect.x1 - 7, rect.y1 - 2),
+            sublabel, fontname=fname, fontsize=7.8, color=SLATE, align=2,
+        )
+
+
+def draw_box_cp_tip(page, rect, text):
+    fname = ensure_page_font(page)
+    page.draw_rect(rect, color=(252/255, 211/255, 77/255), fill=AMBER_BG, width=0.6)
+    page.draw_rect(pymupdf.Rect(rect.x0, rect.y0, rect.x0 + 3.5, rect.y1), color=AMBER, fill=AMBER)
+    page.insert_textbox(
+        pymupdf.Rect(rect.x0 + 9, rect.y0 + 5, rect.x1 - 7, rect.y1 - 4),
+        text, fontname=fname, fontsize=8.0, color=(120/255, 53/255, 15/255), align=0,
+    )
+
+
+def draw_ipad_cover_page(out_doc, title, subtitle, p1_items, mc_items, edition_label="", student_name=""):
+    LW, LH = A4_H, A4_W  # 842 x 595 landscape
+    page = out_doc.new_page(width=LW, height=LH)
+    fname = ensure_page_font(page)
+    accent_col = AMBER if "教师" in edition_label else TEAL
+    page.draw_rect(pymupdf.Rect(0, 0, LW, 148), color=NAVY, fill=NAVY)
+    page.draw_rect(pymupdf.Rect(0, 148, LW, 154), color=accent_col, fill=accent_col)
+
+    page.insert_text((36, 44), "HKDSE MATHEMATICS · iPad LANDSCAPE HANDOUT (GOODNOTES EDITION)", fontname=fname, fontsize=9.5, color=(153/255, 246/255, 228/255))
+    if edition_label:
+        pr = pymupdf.Rect(LW - 36 - 196, 30, LW - 36, 52)
+        page.draw_rect(pr, color=accent_col, fill=accent_col)
+        page.insert_textbox(pymupdf.Rect(pr.x0 + 4, pr.y0 + 4.5, pr.x1 - 4, pr.y1 - 2), edition_label, fontname=fname, fontsize=8.8, color=WHITE, align=1)
+    page.insert_textbox(pymupdf.Rect(36, 56, LW - 36, 108), title, fontname=fname, fontsize=22, color=WHITE, align=0)
+    sub_display = f"专属学员：{student_name}   |   {subtitle}" if student_name else subtitle
+    page.insert_textbox(pymupdf.Rect(36, 112, LW - 36, 140), sub_display, fontname=fname, fontsize=10.5, color=(226/255, 232/255, 240/255), align=0)
+
+    p1_marks = sum(int(x["marks"]) for x in p1_items)
+    stats = [
+        ("Paper 1 长问答", f"{len(p1_items)} 题（共 {p1_marks} 分）", NAVY),
+        ("Paper 2 杀手 MC", f"{len(mc_items)} 题", TEAL),
+        ("排版模式", "iPad 横屏 · 左题右点阵笔记", accent_col),
+        ("生成日期", datetime.date.today().strftime("%Y-%m-%d"), SLATE),
+    ]
+    bw = (LW - 72 - 30) / 4.0
+    for i, (lbl, val, col) in enumerate(stats):
+        bx = 36 + i * (bw + 10)
+        page.draw_rect(pymupdf.Rect(bx, 174, bx + bw, 224), color=BORDER_COL, fill=LIGHT_BG, width=0.6)
+        page.draw_rect(pymupdf.Rect(bx, 174, bx + 4, 224), color=col, fill=col)
+        page.insert_text((bx + 11, 192), lbl, fontname=fname, fontsize=8.2, color=SLATE)
+        page.insert_text((bx + 11, 212), val, fontname=fname, fontsize=11.5, color=col)
+
+    # Two-column TOC
+    page.insert_text((36, 250), "本次 iPad 手写讲义目录 (Contents · 每页一题，左侧原题 / 右侧点阵手写区)", fontname=fname, fontsize=11.5, color=NAVY)
+    page.draw_line((36, 258), (LW - 36, 258), color=NAVY, width=0.9)
+    all_rows = []
+    for i, q in enumerate(p1_items, 1):
+        all_rows.append((f"#{i:02d}", f"{q['year']} P1 Q{q['q']} ({q['section']}, {q['marks']}分) · {q['topic_cn']}", NAVY))
+    for i, m in enumerate(mc_items, 1):
+        all_rows.append((f"M{i:02d}", f"{m['year']} P2 Q{m['q']} · {m['topic_cn']} (答对率 {m['correct_rate']})", TEAL))
+
+    col_w = (LW - 72 - 24) / 2.0
+    for idx, (tag, txt, col) in enumerate(all_rows[:28]):
+        c_i = idx // 14
+        r_i = idx % 14
+        rx = 36 + c_i * (col_w + 24)
+        ry = 278 + r_i * 20
+        page.insert_text((rx, ry), tag, fontname=fname, fontsize=8.8, color=col)
+        page.insert_text((rx + 30, ry), truncate_label(txt, 38), fontname=fname, fontsize=8.8, color=DARK_TEXT)
+        page.draw_line((rx, ry + 5), (rx + col_w, ry + 5), color=(235/255, 240/255, 245/255), width=0.4)
+
+
 def generate_handout_pdf(item_ids, options=None):
     options = options or {}
     title = (options.get("title") or "HKDSE Mathematics 圣诞冲刺精选讲义").strip()
@@ -357,7 +475,8 @@ def generate_handout_pdf(item_ids, options=None):
     include_cover = bool(options.get("include_cover", True))
     include_ms = bool(options.get("include_ms", True))
     include_cp_tips = bool(options.get("include_cp_tips", True))
-    layout_mode = options.get("layout_mode", "compact")  # "compact" or "full_lines"
+    layout_mode = options.get("layout_mode", "compact")  # "compact", "full_lines", or "ipad_landscape"
+    is_ipad = (layout_mode == "ipad_landscape")
     workspace_pt = float(options.get("workspace_pt", 90.0))
 
     if export_mode == "student":
@@ -369,7 +488,8 @@ def generate_handout_pdf(item_ids, options=None):
     elif export_mode == "teacher_inline":
         include_ms = True
         include_cp_tips = True
-        layout_mode = "compact"
+        if not is_ipad:
+            layout_mode = "compact"
         workspace_pt = 12.0
         edition_label = "教师讲课版 · TEACHER"
         file_suffix = "_教师讲课版"
@@ -378,6 +498,10 @@ def generate_handout_pdf(item_ids, options=None):
         edition_label = "合订讲义版 · COMBINED"
         file_suffix = ""
         header_title = title
+
+    if is_ipad:
+        file_suffix += "_iPad横屏"
+        header_title += " · iPad横屏"
 
     meta = load_metadata_from_html()
     idx_data = load_index()
@@ -442,6 +566,137 @@ def generate_handout_pdf(item_ids, options=None):
         return cur_page, cur_y
 
     try:
+        # =====================================================================
+        # SPECIAL MODE: iPad LANDSCAPE (842 x 595, Left Question + Right Notes/MS)
+        # =====================================================================
+        if is_ipad:
+            LW, LH = A4_H, A4_W
+            if include_cover:
+                draw_ipad_cover_page(out_doc, title, subtitle, p1_items, mc_items, edition_label=edition_label, student_name=student_name)
+
+            left_x0, left_x1 = 28.0, 398.0
+            right_x0, right_x1 = 414.0, LW - 28.0
+            top_y, bot_y = 40.0, LH - 38.0
+
+            for i, q in enumerate(p1_items, 1):
+                yr, q_str = str(q["year"]), str(q["q"])
+                q_box = idx_data.get(yr, {}).get("P1", {}).get(q_str)
+                if not q_box:
+                    continue
+                src = get_src(yr, "P1")
+                pg = out_doc.new_page(width=LW, height=LH)
+                draw_box_banner(
+                    pg, pymupdf.Rect(left_x0, top_y, left_x1, top_y + 22),
+                    f"#{i:02d} | {yr} P1 Q{q['q']} ({q['section']}, {q['marks']}分)",
+                    truncate_label(q["topic_cn"], 14),
+                    CRIMSON if q["section"] == "B" else NAVY,
+                )
+                has_tip = (export_mode == "teacher_inline" and include_cp_tips and q.get("cp_mistakes") and q["cp_mistakes"] != "无明显失误")
+                q_max_y = (bot_y - 72.0) if has_tip else bot_y
+                clip_frac = {"x0": q_box["x0"], "x1": q_box["x1"], "y0": q_box["y0"], "y1": q_box["y1_stem"]}
+                place_crop_in_box(pg, src, q_box["page"], clip_frac, pymupdf.Rect(left_x0, top_y + 28, left_x1, q_max_y))
+                if has_tip:
+                    draw_box_cp_tip(pg, pymupdf.Rect(left_x0, bot_y - 64.0, left_x1, bot_y), f"【HKEAA CP 避坑 · {yr} Q{q['q']}】{q['cp_mistakes']}")
+
+                pg.draw_line((406.0, top_y), (406.0, bot_y), color=BORDER_COL, width=0.6)
+
+                if export_mode == "teacher_inline":
+                    ms_entry = idx_data.get(yr, {}).get("MS", {}).get(q_str)
+                    if ms_entry and ms_entry.get("segments"):
+                        src_ms = get_src(yr, "MS")
+                        segs = ms_entry["segments"]
+                        draw_box_banner(
+                            pg, pymupdf.Rect(right_x0, top_y, right_x1, top_y + 22),
+                            f"MS #{i:02d} | {yr} Q{q['q']} 官方评分参考 ({q['marks']}分)",
+                            truncate_label(q["cp_rating"], 16), TEAL,
+                        )
+                        s0 = segs[0]
+                        place_crop_in_box(
+                            pg, src_ms, s0["page"],
+                            {"x0": ms_entry.get("x0", 0.03), "x1": ms_entry.get("x1", 0.96), "y0": s0["y0"], "y1": s0["y1"]},
+                            pymupdf.Rect(right_x0, top_y + 28, right_x1, bot_y),
+                        )
+                        for extra_i, seg in enumerate(segs[1:], 2):
+                            epg = out_doc.new_page(width=LW, height=LH)
+                            draw_box_banner(
+                                epg, pymupdf.Rect(left_x0, top_y, left_x1, top_y + 22),
+                                f"MS #{i:02d}（续 {extra_i}）| {yr} P1 Q{q['q']} 官方评分参考",
+                                "", TEAL,
+                            )
+                            place_crop_in_box(
+                                epg, src_ms, seg["page"],
+                                {"x0": ms_entry.get("x0", 0.03), "x1": ms_entry.get("x1", 0.96), "y0": seg["y0"], "y1": seg["y1"]},
+                                pymupdf.Rect(left_x0, top_y + 28, left_x1, bot_y),
+                            )
+                            draw_dot_grid_notes_area(epg, pymupdf.Rect(right_x0, top_y, right_x1, bot_y), "教师补充板书与拓展笔记 · Teaching Notes")
+                    else:
+                        draw_dot_grid_notes_area(pg, pymupdf.Rect(right_x0, top_y, right_x1, bot_y), "教师板书与解题步骤区 · Teaching Board")
+                else:
+                    draw_dot_grid_notes_area(pg, pymupdf.Rect(right_x0, top_y, right_x1, bot_y))
+
+            for i, m in enumerate(mc_items, 1):
+                yr, q_str = str(m["year"]), str(m["q"])
+                m_box = idx_data.get(yr, {}).get("P2", {}).get(q_str)
+                if not m_box:
+                    continue
+                src = get_src(yr, "P2")
+                pg = out_doc.new_page(width=LW, height=LH)
+                sub_r = f"答对率 {m['correct_rate']}" if export_mode != "student" else truncate_label(m["topic_cn"], 12)
+                draw_box_banner(
+                    pg, pymupdf.Rect(left_x0, top_y, left_x1, top_y + 22),
+                    f"MC #{i:02d} | {yr} P2 Q{m['q']} ({truncate_label(m['topic_cn'], 10)})",
+                    sub_r, TEAL,
+                )
+                has_tip = (export_mode == "teacher_inline")
+                q_max_y = (bot_y - 88.0) if has_tip else bot_y
+                place_crop_in_box(pg, src, m_box["page"], m_box, pymupdf.Rect(left_x0, top_y + 28, left_x1, q_max_y))
+                if has_tip:
+                    tip = f"【教师速查 · {yr} P2 Q{m['q']}】全港答对率 {m['correct_rate']} | 陷阱项 {m['top_distractor']}：{m['concept_and_trap']}"
+                    draw_box_cp_tip(pg, pymupdf.Rect(left_x0, bot_y - 80.0, left_x1, bot_y), tip)
+                pg.draw_line((406.0, top_y), (406.0, bot_y), color=BORDER_COL, width=0.6)
+                notes_hdr = "教师秒杀技巧与板书区 · Fast-Track Notes" if export_mode == "teacher_inline" else "MC 草稿验算与排雷笔记区 · Scratchpad"
+                draw_dot_grid_notes_area(pg, pymupdf.Rect(right_x0, top_y, right_x1, bot_y), notes_hdr)
+
+            # Combined mode optional MS appendix on landscape pages (2-up or portrait)
+            if include_ms and export_mode == "combined":
+                for i, q in enumerate(p1_items, 1):
+                    yr, q_str = str(q["year"]), str(q["q"])
+                    ms_entry = idx_data.get(yr, {}).get("MS", {}).get(q_str)
+                    if not ms_entry or not ms_entry.get("segments"):
+                        continue
+                    src_ms = get_src(yr, "MS")
+                    for seg_i, seg in enumerate(ms_entry["segments"]):
+                        pg = out_doc.new_page(width=LW, height=LH)
+                        draw_box_banner(
+                            pg, pymupdf.Rect(left_x0, top_y, left_x1, top_y + 22),
+                            f"APPENDIX MS #{i:02d} | {yr} P1 Q{q['q']} ({q['marks']}分)",
+                            truncate_label(q["cp_rating"], 15), NAVY,
+                        )
+                        place_crop_in_box(
+                            pg, src_ms, seg["page"],
+                            {"x0": ms_entry.get("x0", 0.03), "x1": ms_entry.get("x1", 0.96), "y0": seg["y0"], "y1": seg["y1"]},
+                            pymupdf.Rect(left_x0, top_y + 28, left_x1, bot_y),
+                        )
+                        if seg_i == 0 and include_cp_tips and q.get("cp_mistakes") and q["cp_mistakes"] != "无明显失误":
+                            draw_box_cp_tip(pg, pymupdf.Rect(right_x0, top_y, right_x1, top_y + 84), f"【HKEAA CP 避坑 · {yr} Q{q['q']}】{q['cp_mistakes']}")
+                            draw_dot_grid_notes_area(pg, pymupdf.Rect(right_x0, top_y + 94, right_x1, bot_y), "订正反思区 · Error Reflection")
+                        else:
+                            draw_dot_grid_notes_area(pg, pymupdf.Rect(right_x0, top_y, right_x1, bot_y), "订正反思区 · Error Reflection")
+
+            add_running_chrome(out_doc, header_title, skip_first=include_cover)
+            try:
+                out_doc.subset_fonts()
+            except Exception:
+                pass
+            os.makedirs(OUTPUT_DIR, exist_ok=True)
+            stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            fname_out = f"{safe_filename(title)}{file_suffix}_{stamp}.pdf"
+            out_path = os.path.join(OUTPUT_DIR, fname_out)
+            out_doc.save(out_path, deflate=True, garbage=4)
+            with open(out_path, "rb") as f:
+                pdf_bytes = f.read()
+            return out_path, fname_out, pdf_bytes, len(out_doc)
+
         if include_cover:
             draw_cover_page(out_doc, title, subtitle, p1_items, mc_items, edition_label=edition_label, student_name=student_name)
 
@@ -609,6 +864,44 @@ class HandoutHandler(BaseHTTPRequestHandler):
             })
             return
 
+        if parsed.path == "/api/crop-image":
+            qs = urllib.parse.parse_qs(parsed.query)
+            qid = (qs.get("id") or [""])[0].strip()
+            m = re.match(r"^(P1|P2)-(\d{4})-Q(\d+)$", qid)
+            if not m:
+                self._send_json({"ok": False, "error": "Invalid question id"}, 400)
+                return
+            kind, yr, qnum = m.group(1), m.group(2), m.group(3)
+            idx = load_index()
+            box = idx.get(yr, {}).get(kind, {}).get(qnum)
+            if not box:
+                self._send_json({"ok": False, "error": "Not indexed"}, 404)
+                return
+            p1 = os.path.join(BASE_DIR, yr, f"{yr} {kind}.pdf")
+            p2 = os.path.join(BASE_DIR, yr, f"{kind}.pdf")
+            pdf_path = p1 if os.path.exists(p1) else p2
+            if not os.path.exists(pdf_path):
+                self._send_json({"ok": False, "error": "Source PDF missing"}, 404)
+                return
+            doc = pymupdf.open(pdf_path)
+            try:
+                pg = doc[box["page"]]
+                sw, sh = pg.rect.width, pg.rect.height
+                y1_key = "y1_stem" if kind == "P1" else "y1"
+                clip = pymupdf.Rect(sw * box["x0"], sh * box["y0"], sw * box["x1"], sh * box[y1_key])
+                pix = pg.get_pixmap(dpi=200, clip=clip, alpha=False, colorspace=pymupdf.csGRAY)
+                png_bytes = pix.tobytes("png")
+            finally:
+                doc.close()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", "max-age=3600")
+            self.send_header("Content-Length", str(len(png_bytes)))
+            self.end_headers()
+            self.wfile.write(png_bytes)
+            return
+
         self.send_error(404, "Not Found")
 
     def do_POST(self):
@@ -647,6 +940,44 @@ class HandoutHandler(BaseHTTPRequestHandler):
             if sys.platform == "win32":
                 os.startfile(OUTPUT_DIR)
             self._send_json({"ok": True, "path": OUTPUT_DIR})
+            return
+
+        if parsed.path == "/api/crop-image":
+            qs = urllib.parse.parse_qs(parsed.query)
+            qid = (qs.get("id") or [""])[0].strip()
+            m = re.match(r"^(P1|P2)-(\d{4})-Q(\d+)$", qid)
+            if not m:
+                self._send_json({"ok": False, "error": "Invalid question id"}, 400)
+                return
+            kind, yr, qnum = m.group(1), m.group(2), m.group(3)
+            idx = load_index()
+            box = idx.get(yr, {}).get(kind, {}).get(qnum)
+            if not box:
+                self._send_json({"ok": False, "error": "Not indexed"}, 404)
+                return
+            p1 = os.path.join(BASE_DIR, yr, f"{yr} {kind}.pdf")
+            p2 = os.path.join(BASE_DIR, yr, f"{kind}.pdf")
+            pdf_path = p1 if os.path.exists(p1) else p2
+            if not os.path.exists(pdf_path):
+                self._send_json({"ok": False, "error": "Source PDF missing"}, 404)
+                return
+            doc = pymupdf.open(pdf_path)
+            try:
+                pg = doc[box["page"]]
+                sw, sh = pg.rect.width, pg.rect.height
+                y1_key = "y1_stem" if kind == "P1" else "y1"
+                clip = pymupdf.Rect(sw * box["x0"], sh * box["y0"], sw * box["x1"], sh * box[y1_key])
+                pix = pg.get_pixmap(dpi=200, clip=clip, alpha=False, colorspace=pymupdf.csGRAY)
+                png_bytes = pix.tobytes("png")
+            finally:
+                doc.close()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", "max-age=3600")
+            self.send_header("Content-Length", str(len(png_bytes)))
+            self.end_headers()
+            self.wfile.write(png_bytes)
             return
 
         self.send_error(404, "Not Found")
