@@ -175,31 +175,47 @@ def draw_cp_tip_box(page, y, text):
     return y + h + 8.0
 
 
-def draw_cover_page(out_doc, title, subtitle, p1_items, mc_items):
+def draw_cover_page(out_doc, title, subtitle, p1_items, mc_items, edition_label="", student_name=""):
     page = out_doc.new_page(width=A4_W, height=A4_H)
     fname = ensure_page_font(page)
 
     # Top Navy Banner
     page.draw_rect(pymupdf.Rect(0, 0, A4_W, 175), color=NAVY, fill=NAVY)
-    page.draw_rect(pymupdf.Rect(0, 175, A4_W, 181), color=TEAL, fill=TEAL)
+    accent_col = AMBER if "教师" in edition_label else TEAL
+    page.draw_rect(pymupdf.Rect(0, 175, A4_W, 181), color=accent_col, fill=accent_col)
 
     page.insert_text((MARGIN_X, 55), "HKDSE MATHEMATICS · COMPULSORY PART", fontname=fname, fontsize=10, color=(153/255, 246/255, 228/255))
+    if edition_label:
+        pill_w = 172.0
+        pill_rect = pymupdf.Rect(A4_W - MARGIN_X - pill_w, 39, A4_W - MARGIN_X, 61)
+        page.draw_rect(pill_rect, color=accent_col, fill=accent_col, width=0.5)
+        page.insert_textbox(
+            pymupdf.Rect(pill_rect.x0 + 4, pill_rect.y0 + 4.5, pill_rect.x1 - 4, pill_rect.y1 - 2),
+            edition_label, fontname=fname, fontsize=8.8, color=WHITE, align=1,
+        )
     page.insert_textbox(
         pymupdf.Rect(MARGIN_X, 70, A4_W - MARGIN_X, 130),
         title, fontname=fname, fontsize=22, color=WHITE, align=0,
     )
+    sub_display = subtitle
+    if student_name:
+        sub_display = f"专属学员：{student_name}   |   {subtitle}"
     page.insert_textbox(
         pymupdf.Rect(MARGIN_X, 132, A4_W - MARGIN_X, 165),
-        subtitle, fontname=fname, fontsize=10.5, color=(226/255, 232/255, 240/255), align=0,
+        sub_display, fontname=fname, fontsize=10.5, color=(226/255, 232/255, 240/255), align=0,
     )
 
     # Summary Stat Boxes
     y = 205.0
     p1_marks = sum(int(x["marks"]) for x in p1_items)
+    third_lbl = "讲义版本" if edition_label else "生成日期"
+    third_val = edition_label.split("·")[0].strip() if edition_label else datetime.date.today().strftime("%Y-%m-%d")
+    if edition_label:
+        third_val = f"{third_val} ({datetime.date.today().strftime('%m/%d')})"
     stats = [
         ("Paper 1 长问答", f"{len(p1_items)} 题（共 {p1_marks} 分）", NAVY),
         ("Paper 2 杀手 MC", f"{len(mc_items)} 题", TEAL),
-        ("生成日期", datetime.date.today().strftime("%Y-%m-%d"), SLATE),
+        (third_lbl, third_val, AMBER if "教师" in edition_label else SLATE),
     ]
     box_w = (CONTENT_W - 20) / 3.0
     for i, (lbl, val, col) in enumerate(stats):
@@ -333,11 +349,35 @@ def generate_handout_pdf(item_ids, options=None):
     options = options or {}
     title = (options.get("title") or "HKDSE Mathematics 圣诞冲刺精选讲义").strip()
     subtitle = (options.get("subtitle") or "聚焦 2020–2025 近年高频新考法 · 原版高清裁切汇编").strip()
+    student_name = (options.get("student_name") or "").strip()
+    export_mode = (options.get("export_mode") or "combined").strip().lower()
+    if export_mode not in ("combined", "student", "teacher_inline"):
+        export_mode = "combined"
+
     include_cover = bool(options.get("include_cover", True))
     include_ms = bool(options.get("include_ms", True))
     include_cp_tips = bool(options.get("include_cp_tips", True))
     layout_mode = options.get("layout_mode", "compact")  # "compact" or "full_lines"
     workspace_pt = float(options.get("workspace_pt", 90.0))
+
+    if export_mode == "student":
+        include_ms = False
+        include_cp_tips = False
+        edition_label = "学生打印版 · STUDENT"
+        file_suffix = "_学生版"
+        header_title = f"{title}（学生版）"
+    elif export_mode == "teacher_inline":
+        include_ms = True
+        include_cp_tips = True
+        layout_mode = "compact"
+        workspace_pt = 12.0
+        edition_label = "教师讲课版 · TEACHER"
+        file_suffix = "_教师讲课版"
+        header_title = f"{title}（教师同页带解版）"
+    else:
+        edition_label = "合订讲义版 · COMBINED"
+        file_suffix = ""
+        header_title = title
 
     meta = load_metadata_from_html()
     idx_data = load_index()
@@ -365,9 +405,45 @@ def generate_handout_pdf(item_ids, options=None):
             open_docs[key] = pymupdf.open(p)
         return open_docs[key]
 
+    def place_p1_ms_and_cp(cur_page, cur_y, i, q, keep_first_on_page=False):
+        yr = str(q["year"])
+        q_str = str(q["q"])
+        ms_entry = idx_data.get(yr, {}).get("MS", {}).get(q_str)
+        if ms_entry and ms_entry.get("segments"):
+            src_ms = get_src(yr, "MS")
+            for seg_i, seg in enumerate(ms_entry["segments"]):
+                clip_frac = {
+                    "x0": ms_entry.get("x0", 0.03),
+                    "x1": ms_entry.get("x1", 0.96),
+                    "y0": seg["y0"],
+                    "y1": seg["y1"],
+                }
+                b = None
+                if seg_i == 0:
+                    b = (
+                        f"MS #{i:02d}  |  {yr} Paper 1 · Q{q['q']} 官方评分参考 ({q['marks']}分)",
+                        f"CP评级：{truncate_label(q['cp_rating'], 22)}",
+                        TEAL if export_mode == "teacher_inline" else NAVY,
+                    )
+                cur_page, cur_y = place_clip_on_doc(
+                    out_doc, cur_page, cur_y, src_ms, seg["page"], clip_frac,
+                    max_scale=1.0, banner=b, workspace_pt=0.0,
+                    keep_on_current_if_fits=(keep_first_on_page and seg_i == 0),
+                )
+        if include_cp_tips and q.get("cp_mistakes") and q["cp_mistakes"] != "无明显失误":
+            tip_txt = f"【HKEAA CP 避坑提示 · {yr} Q{q['q']}】{q['cp_mistakes']}"
+            ny = draw_cp_tip_box(cur_page, cur_y, tip_txt)
+            if ny is None:
+                cur_page = out_doc.new_page(width=A4_W, height=A4_H)
+                cur_y = MARGIN_TOP
+                cur_y = draw_cp_tip_box(cur_page, cur_y, tip_txt) or cur_y
+            else:
+                cur_y = ny
+        return cur_page, cur_y
+
     try:
         if include_cover:
-            draw_cover_page(out_doc, title, subtitle, p1_items, mc_items)
+            draw_cover_page(out_doc, title, subtitle, p1_items, mc_items, edition_label=edition_label, student_name=student_name)
 
         cur_page = None
         cur_y = MARGIN_TOP
@@ -387,8 +463,8 @@ def generate_handout_pdf(item_ids, options=None):
                 "y0": q_box["y0"],
                 "y1": q_box[y1_key],
             }
-            if layout_mode == "full_lines":
-                cur_page = None  # Force fresh page for full exam-line mode
+            if layout_mode == "full_lines" or export_mode == "teacher_inline":
+                cur_page = None  # Clean page break per question+MS unit in teacher inline / full lines mode
             banner = (
                 f"#{i:02d}  |  {yr} HKDSE Paper 1 · Q{q['q']} ({q['section']}, {q['marks']} marks)",
                 truncate_label(f"{q['topic_cn']} · {q['subtopics']}", 28),
@@ -399,10 +475,11 @@ def generate_handout_pdf(item_ids, options=None):
                 out_doc, cur_page, cur_y, src, q_box["page"], clip_frac,
                 max_scale=1.08, banner=banner, workspace_pt=ws_pt,
             )
+            if export_mode == "teacher_inline":
+                cur_page, cur_y = place_p1_ms_and_cp(cur_page, cur_y, i, q, keep_first_on_page=True)
 
         # 2. Paper 2 Killer MCs
         if mc_items:
-            # Start MCs on a fresh page for cleanliness
             cur_page = None
             for i, m in enumerate(mc_items, 1):
                 yr = str(m["year"])
@@ -411,18 +488,32 @@ def generate_handout_pdf(item_ids, options=None):
                 if not m_box:
                     continue
                 src = get_src(yr, "P2")
+                sub_right = (
+                    f"全港答对率：{m['correct_rate']}（高危陷阱题）"
+                    if export_mode != "student"
+                    else f"专题：{m['topic_cn']}"
+                )
                 banner = (
                     f"MC #{i:02d}  |  {yr} HKDSE Paper 2 · Q{m['q']}  ({m['topic_cn']})",
-                    f"全港答对率：{m['correct_rate']}（高危陷阱题）",
+                    sub_right,
                     TEAL,
                 )
                 cur_page, cur_y = place_clip_on_doc(
                     out_doc, cur_page, cur_y, src, m_box["page"], m_box,
-                    max_scale=1.02, banner=banner, workspace_pt=14.0,
+                    max_scale=1.02, banner=banner, workspace_pt=(6.0 if export_mode == "teacher_inline" else 14.0),
                 )
+                if export_mode == "teacher_inline":
+                    tip = f"【教师速查 · {yr} P2 Q{m['q']}】全港答对率 {m['correct_rate']} | 最毒陷阱项 {m['top_distractor']}：{m['concept_and_trap']}"
+                    ny = draw_cp_tip_box(cur_page, cur_y, tip)
+                    if ny is None:
+                        cur_page = out_doc.new_page(width=A4_W, height=A4_H)
+                        cur_y = MARGIN_TOP
+                        cur_y = draw_cp_tip_box(cur_page, cur_y, tip) or cur_y
+                    else:
+                        cur_y = ny
 
-        # 3. Optional Marking Scheme & CP Tips Appendix
-        if include_ms:
+        # 3. Optional Marking Scheme & CP Tips Appendix (for combined mode)
+        if include_ms and export_mode == "combined":
             div_page = out_doc.new_page(width=A4_W, height=A4_H)
             fname = ensure_page_font(div_page)
             div_page.draw_rect(pymupdf.Rect(MARGIN_X, 56, A4_W - MARGIN_X, 118), color=TEAL, fill=TEAL)
@@ -433,41 +524,8 @@ def generate_handout_pdf(item_ids, options=None):
 
             first_ms_placed = False
             for i, q in enumerate(p1_items, 1):
-                yr = str(q["year"])
-                q_str = str(q["q"])
-                ms_entry = idx_data.get(yr, {}).get("MS", {}).get(q_str)
-                if not ms_entry or not ms_entry.get("segments"):
-                    continue
-                src_ms = get_src(yr, "MS")
-                for seg_i, seg in enumerate(ms_entry["segments"]):
-                    clip_frac = {
-                        "x0": ms_entry.get("x0", 0.03),
-                        "x1": ms_entry.get("x1", 0.96),
-                        "y0": seg["y0"],
-                        "y1": seg["y1"],
-                    }
-                    b = None
-                    if seg_i == 0:
-                        b = (
-                            f"MS #{i:02d}  |  {yr} Paper 1 · Q{q['q']} 官方评分参考 ({q['marks']}分)",
-                            f"CP评级：{truncate_label(q['cp_rating'], 22)}",
-                            NAVY,
-                        )
-                    cur_page, cur_y = place_clip_on_doc(
-                        out_doc, cur_page, cur_y, src_ms, seg["page"], clip_frac,
-                        max_scale=1.0, banner=b, workspace_pt=0.0,
-                        keep_on_current_if_fits=(not first_ms_placed),
-                    )
-                    first_ms_placed = True
-                if include_cp_tips and q.get("cp_mistakes") and q["cp_mistakes"] != "无明显失误":
-                    tip_txt = f"【HKEAA CP 避坑提示 · {yr} Q{q['q']}】{q['cp_mistakes']}"
-                    ny = draw_cp_tip_box(cur_page, cur_y, tip_txt)
-                    if ny is None:
-                        cur_page = out_doc.new_page(width=A4_W, height=A4_H)
-                        cur_y = MARGIN_TOP
-                        cur_y = draw_cp_tip_box(cur_page, cur_y, tip_txt) or cur_y
-                    else:
-                        cur_y = ny
+                cur_page, cur_y = place_p1_ms_and_cp(cur_page, cur_y, i, q, keep_first_on_page=(not first_ms_placed))
+                first_ms_placed = True
 
             if mc_items:
                 if cur_y > A4_H - 120:
@@ -484,7 +542,7 @@ def generate_handout_pdf(item_ids, options=None):
                     else:
                         cur_y = ny
 
-        add_running_chrome(out_doc, title, skip_first=include_cover)
+        add_running_chrome(out_doc, header_title, skip_first=include_cover)
         try:
             out_doc.subset_fonts()
         except Exception:
@@ -492,7 +550,7 @@ def generate_handout_pdf(item_ids, options=None):
 
         os.makedirs(OUTPUT_DIR, exist_ok=True)
         stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        fname_out = f"{safe_filename(title)}_{stamp}.pdf"
+        fname_out = f"{safe_filename(title)}{file_suffix}_{stamp}.pdf"
         out_path = os.path.join(OUTPUT_DIR, fname_out)
         out_doc.save(out_path, deflate=True, garbage=4)
         with open(out_path, "rb") as f:

@@ -515,6 +515,52 @@
   }
   .toast.show { opacity: 1; transform: translateY(0); }
 
+  /* Mastery pills & Diagnosis / Share UI */
+  .mastery-btn {
+    padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; border: 1px solid #CBD5E1; background: #F8FAFC; color: #64748B;
+    white-space: nowrap; transition: all .15s;
+  }
+  .mastery-btn:hover { transform: translateY(-1px); border-color: var(--navy); }
+  .mastery-btn.m-mastered { background: #DCFCE7; color: #15803D; border-color: #86EFAC; }
+  .mastery-btn.m-pitfall  { background: #FEF3C7; color: #B45309; border-color: #FCD34D; }
+  .mastery-btn.m-stuck    { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
+
+  .share-banner {
+    background: linear-gradient(135deg, #162E4D 0%, #0F766E 100%);
+    color: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22);
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .share-banner h3 { font-size: 16.5px; margin-bottom: 4px; }
+  .share-banner p { font-size: 12.5px; color: #CCFBF1; line-height: 1.5; }
+
+  .diag-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .radar-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; }
+  .radar-wrap canvas { max-width: 100%; height: auto; }
+  .diag-kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin-top: 12px; }
+  .diag-kpi { background: #F8FAFC; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; text-align: center; }
+  .diag-kpi .dk-v { font-size: 18px; font-weight: 800; color: var(--navy); }
+  .diag-kpi .dk-l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .topic-prog-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+  .topic-prog-row { display: grid; grid-template-columns: 145px 1fr 68px; gap: 10px; align-items: center; font-size: 12.5px; }
+  .tp-bar-bg { height: 10px; background: #F1F5F9; border-radius: 999px; overflow: hidden; }
+  .tp-bar-fill { height: 100%; border-radius: 999px; transition: width .3s; }
+  .report-box {
+    background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px;
+    padding: 12px 14px; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap;
+    color: #1E293B; max-height: 290px; overflow-y: auto; font-family: inherit;
+  }
+  .quick-tag-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .quick-tag-item {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #fff;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+
+  @media (max-width: 900px) {
+    .diag-grid { grid-template-columns: 1fr; }
+    .diag-kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
   @media (max-width: 780px) {
     .chart-row { grid-template-columns: 1fr; gap: 6px; }
     .c-nums { text-align: left; }
@@ -549,11 +595,13 @@
     <button class="tab-btn" data-tab="bank">🔍 P1 全量题库 (267题)</button>
     <button class="tab-btn" data-tab="matrix">🗂️ 课题 × 年份矩阵</button>
     <button class="tab-btn" data-tab="mc">🎯 P2 杀手 MC 精选 (78题)</button>
-    <button class="tab-btn" data-tab="plan">🎄 备课清单 & 高频避坑</button>
+    <button class="tab-btn" data-tab="plan">🎄 备课清单 & 双版PDF</button>
+    <button class="tab-btn" data-tab="diag">📈 学生诊断 & 家长报告</button>
   </nav>
 </header>
 
 <main>
+  <div id="sharedPackBanner" class="share-banner no-print" style="display:none;"></div>
   <!-- TAB 1: OVERVIEW -->
   <section id="tab-overview" class="tab-panel active">
     <div class="kpi-grid">
@@ -736,39 +784,53 @@
   <section id="tab-plan" class="tab-panel">
     <div class="card">
       <div class="card-title">
-        <span>🎄 我的自定义圣诞备课清单（已选 <span id="planCountText">0</span> 题）</span>
+        <span>🎄 我的自定义备课清单（已选 <span id="planCountText">0</span> 题）</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
           <button class="btn btn-teal" onclick="loadRecommendedPack()">✨ 一键载入「圣诞2节课冲星推荐题单」</button>
-          <button class="btn btn-primary" onclick="copyPlanText()">📋 复制文本（发家长/微信）</button>
+          <button class="btn btn-primary" onclick="openShareLinkModal()">🔗 生成专属分享链接</button>
+          <button class="btn btn-outline" onclick="copyPlanText()">📋 复制纯文本题单</button>
           <button class="btn btn-outline" onclick="window.print()">🖨️ 打印清单</button>
           <button class="btn btn-danger" onclick="clearPlan()">清空</button>
         </div>
       </div>
-      <div class="card-sub">你在题库、矩阵或杀手 MC 页面勾选的题目都会自动汇总在这里（支持 ▲/▼ 调整讲义先后顺序，本地浏览器自动保存）。</div>
+      <div class="card-sub">你在题库、矩阵或杀手 MC 页面勾选的题目都会自动汇总在这里（支持 ▲/▼ 调整讲义先后顺序、标记学生掌握状态，并一键生成双版本 PDF 或专属作业分享链接）。</div>
 
       <!-- PDF GENERATOR CONTROL BOX -->
       <div class="no-print" id="pdfExportPanel" style="background:linear-gradient(135deg,#F0FDFA 0%,#EFF6FF 100%);border:1.5px solid #99F6E4;border-radius:12px;padding:16px 18px;margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
-            <div style="font-size:15px;font-weight:700;color:#162E4D;">📄 原版 PDF 自动裁切拼接讲义生成器</div>
+            <div style="font-size:15px;font-weight:700;color:#162E4D;">📄 原版 PDF 自动裁切拼接讲义生成器（支持双版本一键出卷）</div>
             <div id="pdfEngineHint" style="font-size:12px;color:#475569;margin-top:2px;">正在检测本地 PDF 裁切引擎状态...</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-teal" id="exportPdfBtn" onclick="exportHandoutPdf()" style="padding:10px 18px;font-size:13.5px;box-shadow:0 4px 12px rgba(15,118,110,0.22);">📄 一键生成可打印 PDF 讲义</button>
+            <button class="btn btn-teal" id="exportPdfBtn" onclick="exportHandoutPdf()" style="padding:10px 18px;font-size:13.5px;box-shadow:0 4px 12px rgba(15,118,110,0.22);">📦 一键生成双版本 PDF（学生版 + 教师版）</button>
             <button class="btn btn-outline" id="openFolderBtn" onclick="openOutputFolder()" style="display:none;">📂 打开讲义文件夹</button>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;">
           <div>
             <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">讲义主标题</label>
             <input type="text" id="pdfTitle" value="HKDSE Mathematics 圣诞冲刺精选讲义" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
           </div>
           <div>
-            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">副标题 / 学生姓名备注</label>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">副标题 / 专题摘要</label>
             <input type="text" id="pdfSubtitle" value="聚焦 2020–2025 近年高频新考法 · 原版高清裁切汇编" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
           </div>
           <div>
-            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">Paper 1 裁切排版模式</label>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">专属学员姓名（选填，印在封面）</label>
+            <input type="text" id="pdfStudentName" placeholder="如：Chloe（留空则不显示）" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">导出版本模式</label>
+            <select id="pdfExportMode" onchange="syncExportBtnLabel()" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;background:#fff;font-weight:600;color:#0F766E;">
+              <option value="dual">📦 双版本同时生成（学生打印版 + 教师同页带解版 · 推荐）</option>
+              <option value="student">👨‍🎓 仅学生打印版（纯题干 + 留白框，无剧透）</option>
+              <option value="teacher_inline">👩‍🏫 仅教师讲课版（每题下方紧跟官方MS与CP避坑）</option>
+              <option value="combined">📄 经典合订版（题干在前 + MS 附录在后）</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">Paper 1 学生版排版留白</label>
             <select id="pdfLayoutMode" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;background:#fff;">
               <option value="compact_ws">紧凑讲义版（去原卷横线 + 留简洁解答框 · 推荐）</option>
               <option value="compact_tight">密集纯题干版（最省纸 · 仅留少量空隙）</option>
@@ -778,8 +840,8 @@
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:#1E293B;align-items:center;">
           <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="optCover" checked> 生成封面与题目目录</label>
-          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="optMs" checked> 附官方 Marking Scheme 答案附录</label>
-          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="optCpTips" checked> 答案附 HKEAA CP 避坑提示框</label>
+          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="optMs" checked> 合订版附官方 Marking Scheme 附录</label>
+          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" id="optCpTips" checked> 教师版/合订版附 HKEAA CP 避坑提示框</label>
         </div>
         <div id="pdfExportStatus" style="margin-top:10px;font-size:12.5px;display:none;"></div>
       </div>
@@ -811,6 +873,96 @@
       <div class="card-title"><span>⚠️ HKEAA 14 年 CP 报告高频踩坑总表（12 大必避地雷）</span></div>
       <div class="card-sub">每条均来自考评局官方年报高频点评，讲课随手点出，学生听完极易有“一针见血”的获得感。</div>
       <div class="pitfall-grid" id="pitfallGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: STUDENT DIAGNOSIS & PARENT REPORT -->
+  <section id="tab-diag" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>📈 学生能力诊断档案（本地自动保存）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="studentSelect" onchange="switchStudent(this.value)" style="padding:7px 11px;border:1px solid #CBD5E1;border-radius:8px;font-size:13px;font-weight:700;color:var(--navy);background:#F8FAFC;"></select>
+          <button class="btn btn-primary" onclick="addNewStudent()">+ 新建学生</button>
+          <button class="btn btn-outline" onclick="renameActiveStudent()">✏️ 重命名</button>
+          <button class="btn btn-teal" onclick="loadDemoDiagnosis()">✨ 载入示例诊断数据</button>
+          <button class="btn btn-outline" onclick="exportStudentsBackup()">💾 备份档案</button>
+          <button class="btn btn-outline" onclick="document.getElementById('importStudentFile').click()">📂 导入备份</button>
+          <input type="file" id="importStudentFile" accept=".json" style="display:none;" onchange="importStudentsBackup(event)">
+          <button class="btn btn-danger" onclick="deleteActiveStudent()">删除档案</button>
+        </div>
+      </div>
+      <div class="card-sub">在「P1 题库」「杀手 MC」「备课清单」或下方快速打分区，点击每道题的掌握状态按钮（⬜未标记 → ✅已掌握 → ⚠️易踩坑 → ❌薄弱），系统自动实时生成 8 维冲星雷达图与家长课后复盘报告。</div>
+
+      <div class="diag-grid">
+        <div style="border:1px solid var(--border);border-radius:12px;padding:16px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:14.5px;color:var(--navy);">🎯 8 维核心能力雷达图（对比 5** 基准线）</strong>
+            <span id="readinessBadge" class="badge b-recent">5** 冲星准备度：--</span>
+          </div>
+          <div class="radar-wrap">
+            <canvas id="radarCanvas" width="440" height="330"></canvas>
+          </div>
+          <div class="diag-kpi-row" id="diagKpis"></div>
+        </div>
+
+        <div style="border:1px solid var(--border);border-radius:12px;padding:16px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:14.5px;color:var(--navy);">🔥 高回报薄弱点与 15 专题细项</strong>
+              <button class="btn btn-teal" style="padding:5px 11px;font-size:12px;" onclick="addTargetedWeakPack()">✨ 按薄弱项一键加 6 道近年高分题</button>
+            </div>
+            <div id="weakRecommendationBox" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;padding:10px 12px;font-size:12.5px;color:#92400E;margin-bottom:12px;line-height:1.55;"></div>
+            <div class="topic-prog-list" id="topicProgList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ 本节备课清单题目 · 15 秒课后快速打分</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline" style="font-size:12px;padding:5px 10px;" onclick="batchTagCart('mastered')">本单全标 ✅已掌握</button>
+          <button class="btn btn-outline" style="font-size:12px;padding:5px 10px;" onclick="clearActiveMarks()">清空当前学生全部标记</button>
+        </div>
+      </div>
+      <div class="card-sub">上完课顺手点一遍今天讲过的题，下方家长课后反馈报告和复盘长图会自动填入真实题号与 HKEAA CP 数据！</div>
+      <div id="quickTagGrid" class="quick-tag-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>💌 一键生成「家长课后反馈报告」（微信长文 + 高颜值复盘长图 PNG）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="copyParentReportText()">📱 复制微信家长反馈长文</button>
+          <button class="btn btn-teal" onclick="downloadDiagnosisCardPng()">🖼️ 一键导出高颜值复盘长图 (PNG)</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0;">
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">本节课程主题</label>
+          <input type="text" id="repLessonTitle" value="HKDSE 数学圣诞冲刺第 1 节" oninput="renderParentReportPreview()" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">目标等级</label>
+          <select id="repTargetGrade" onchange="renderParentReportPreview()" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;background:#fff;">
+            <option value="5**">5**（冲顶尖港三大神科）</option>
+            <option value="5*">5*（稳夺星冲高分）</option>
+            <option value="5">5（稳坐甲部攻乙部）</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">下次课建议聚焦（留空自动生成）</label>
+          <input type="text" id="repNextFocus" placeholder="如：3D 折纸二面角 + 近年杀手 MC 限时战" oninput="renderParentReportPreview()" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">教师个性化课堂亮点与寄语（可选，会同时印在微信长文与复盘长图上）</label>
+        <textarea id="repTutorNote" rows="2" placeholder="例如：今天思路非常清晰，配方法求顶点和切线外接圆直径模型一点就通！主要注意读题时圈出限制条件（如 0<x<y）防止无谓失分。" oninput="renderParentReportPreview()" style="width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;font-family:inherit;resize:vertical;"></textarea>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;">📝 微信家长反馈预览（可直接复制发送）：</div>
+      <div id="parentReportPreview" class="report-box"></div>
     </div>
   </section>
 </main>
@@ -875,6 +1027,43 @@ async function checkPdfEngine() {
   return false;
 }
 
+function syncExportBtnLabel() {
+  const sel = document.getElementById('pdfExportMode');
+  const btn = document.getElementById('exportPdfBtn');
+  if (!sel || !btn) return;
+  const labels = {
+    dual: '📦 一键生成双版本 PDF（学生版 + 教师版）',
+    student: '👨‍🎓 生成学生打印版 PDF',
+    teacher_inline: '👩‍🏫 生成教师同页带解版 PDF',
+    combined: '📄 生成经典合订版 PDF',
+  };
+  btn.textContent = labels[sel.value] || labels.dual;
+}
+
+async function requestAndDownloadPdf(payload) {
+  const resp = await fetch(API_BASE + '/api/export-pdf', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({ error: resp.statusText }));
+    throw new Error(err.error || '生成失败');
+  }
+  const blob = await resp.blob();
+  const savedName = decodeURIComponent(resp.headers.get('X-Saved-Filename') || 'HKDSE_Maths_讲义.pdf');
+  const pageCount = resp.headers.get('X-Page-Count') || '?';
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = savedName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 12000);
+  return { savedName, pageCount };
+}
+
 async function exportHandoutPdf() {
   if (!STATE.cartOrder.length) {
     toast('请先勾选至少 1 道题目（或点击上方一键载入推荐题单）');
@@ -903,55 +1092,56 @@ async function exportHandoutPdf() {
   const btn = document.getElementById('exportPdfBtn');
   const statusEl = document.getElementById('pdfExportStatus');
   const modeVal = document.getElementById('pdfLayoutMode').value;
+  const exportMode = document.getElementById('pdfExportMode').value || 'dual';
   const layout_mode = modeVal === 'full_lines' ? 'full_lines' : 'compact';
   const workspace_pt = modeVal === 'compact_ws' ? 95 : (modeVal === 'compact_tight' ? 14 : 0);
 
+  const basePayload = {
+    ids: STATE.cartOrder,
+    title: document.getElementById('pdfTitle').value,
+    subtitle: document.getElementById('pdfSubtitle').value,
+    student_name: (document.getElementById('pdfStudentName')?.value || '').trim(),
+    include_cover: document.getElementById('optCover').checked,
+    include_ms: document.getElementById('optMs').checked,
+    include_cp_tips: document.getElementById('optCpTips').checked,
+    layout_mode,
+    workspace_pt,
+  };
+
   btn.disabled = true;
-  btn.textContent = '⏳ 正在裁切拼接原版 PDF...';
   statusEl.style.display = 'block';
   statusEl.style.color = '#0F766E';
-  statusEl.textContent = '正在从原版 P1 / P2 / MS 高清裁切并排版，请稍候（约 2–5 秒）...';
 
   try {
-    const resp = await fetch(API_BASE + '/api/export-pdf', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ids: STATE.cartOrder,
-        title: document.getElementById('pdfTitle').value,
-        subtitle: document.getElementById('pdfSubtitle').value,
-        include_cover: document.getElementById('optCover').checked,
-        include_ms: document.getElementById('optMs').checked,
-        include_cp_tips: document.getElementById('optCpTips').checked,
-        layout_mode,
-        workspace_pt,
-      })
-    });
-    if (!resp.ok) {
-      const err = await resp.json().catch(() => ({ error: resp.statusText }));
-      throw new Error(err.error || '生成失败');
-    }
-    const blob = await resp.blob();
-    const savedName = decodeURIComponent(resp.headers.get('X-Saved-Filename') || 'HKDSE_Maths_讲义.pdf');
-    const pageCount = resp.headers.get('X-Page-Count') || '?';
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = savedName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (exportMode === 'dual') {
+      btn.textContent = '⏳ 1/2 正在生成学生打印版...';
+      statusEl.textContent = '1/2 正在裁切拼接「学生打印版 PDF」（纯净无剧透）...';
+      const r1 = await requestAndDownloadPdf({ ...basePayload, export_mode: 'student' });
 
-    statusEl.style.color = '#15803D';
-    statusEl.innerHTML = `✅ <strong>生成成功！</strong>共 <strong>${pageCount}</strong> 页高清可打印 PDF（已自动下载，并同步保存在 <code>Mathematics/生成讲义/${savedName}</code>）。`;
-    toast(`PDF 讲义已生成（共 ${pageCount} 页）！`);
+      btn.textContent = '⏳ 2/2 正在生成教师同页带解版...';
+      statusEl.textContent = `已完成学生版（${r1.pageCount}页），2/2 正在生成「教师同页带解版 PDF」（每题紧跟官方MS与CP避坑）...`;
+      await new Promise(res => setTimeout(res, 350));
+      const r2 = await requestAndDownloadPdf({ ...basePayload, export_mode: 'teacher_inline' });
+
+      statusEl.style.color = '#15803D';
+      statusEl.innerHTML = `✅ <strong>双版本生成成功！</strong>已自动下载并同步保存至 <code>生成讲义/</code>：<br>
+        • 👨‍🎓 学生打印版（${r1.pageCount} 页）：<code>${r1.savedName}</code><br>
+        • 👩‍🏫 教师同页带解版（${r2.pageCount} 页）：<code>${r2.savedName}</code>`;
+      toast(`双版本 PDF 已生成（学生版 ${r1.pageCount} 页 + 教师版 ${r2.pageCount} 页）！`);
+    } else {
+      btn.textContent = '⏳ 正在裁切拼接原版 PDF...';
+      statusEl.textContent = '正在从原版 P1 / P2 / MS 高清裁切并排版，请稍候（约 2–5 秒）...';
+      const r = await requestAndDownloadPdf({ ...basePayload, export_mode: exportMode });
+      statusEl.style.color = '#15803D';
+      statusEl.innerHTML = `✅ <strong>生成成功！</strong>共 <strong>${r.pageCount}</strong> 页高清可打印 PDF（已自动下载，并同步保存在 <code>生成讲义/${r.savedName}</code>）。`;
+      toast(`PDF 讲义已生成（共 ${r.pageCount} 页）！`);
+    }
   } catch (err) {
     statusEl.style.color = '#B91C1C';
     statusEl.textContent = '❌ 生成出错：' + err.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = '📄 一键生成可打印 PDF 讲义';
+    syncExportBtnLabel();
   }
 }
 
@@ -986,6 +1176,7 @@ function switchTab(name) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
   if (name === 'plan') renderPlan();
+  if (name === 'diag') renderDiagnosis();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1160,9 +1351,12 @@ function renderBank() {
         <td><span class="badge ${lvCls}" style="white-space:normal;line-height:1.35;">${q.cp_rating}</span></td>
         <td style="font-size:12px;color:#475569;">${q.cp_mistakes}</td>
         <td>
-          <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleCart('${q.id}')">
-            ${inCart ? '✓ 已选' : '+ 备课'}
-          </button>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:stretch;">
+            <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleCart('${q.id}')">
+              ${inCart ? '✓ 已选' : '+ 备课'}
+            </button>
+            ${renderMasteryBtn(q.id)}
+          </div>
         </td>
       </tr>
     `;
@@ -1275,7 +1469,10 @@ function renderMCs() {
             <strong style="font-size:15px;color:var(--navy);margin-left:4px;">Paper 2 · Q${m.q}</strong>
             <span class="badge" style="background:#F1F5F9;color:#334155;margin-left:4px;">${m.topic_cn}</span>
           </div>
-          <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleCart('${m.id}')">${inCart ? '✓ 已选' : '+ 备课'}</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${renderMasteryBtn(m.id)}
+            <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleCart('${m.id}')">${inCart ? '✓ 已选' : '+ 备课'}</button>
+          </div>
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;font-size:12px;">
@@ -1345,7 +1542,7 @@ function renderPlan() {
   let html = `<div style="margin-bottom:12px;font-size:13px;color:var(--teal);font-weight:600;">已选 Paper 1 共 ${p1Items.length} 题（合计 ${totMarks} 分） · Paper 2 杀手 MC 共 ${mcItems.length} 题</div>`;
   if (p1Items.length) {
     html += `<div class="table-wrap" style="box-shadow:none;margin-bottom:14px;"><table>
-      <thead><tr><th class="no-print" style="width:72px;">顺序</th><th>年份</th><th>题号</th><th>卷别/分值</th><th>课题与考点</th><th>简述 & CP 错因提示</th><th class="no-print">移除</th></tr></thead><tbody>`
+      <thead><tr><th class="no-print" style="width:72px;">顺序</th><th>年份</th><th>题号</th><th>卷别/分值</th><th>课题与考点</th><th>简述 & CP 错因提示</th><th class="no-print">掌握状态</th><th class="no-print">移除</th></tr></thead><tbody>`
       + p1Items.map(q => `<tr>
         <td class="no-print" style="white-space:nowrap;">
           <button class="add-btn" style="padding:2px 6px;" onclick="moveCartItem('${q.id}', -1)">▲</button>
@@ -1356,12 +1553,13 @@ function renderPlan() {
         <td>${q.section} (${q.marks}分)</td>
         <td><strong>${q.topic_cn}</strong><br><span style="font-size:12px;color:#64748B;">${q.subtopics}</span></td>
         <td style="font-size:12.5px;">${q.brief}<br><span style="color:#B45309;font-size:12px;">⚠️ CP提醒：${q.cp_mistakes}</span></td>
+        <td class="no-print">${renderMasteryBtn(q.id)}</td>
         <td class="no-print"><button class="add-btn" onclick="toggleCart('${q.id}')">移除</button></td>
       </tr>`).join('') + `</tbody></table></div>`;
   }
   if (mcItems.length) {
     html += `<div class="table-wrap" style="box-shadow:none;"><table>
-      <thead><tr><th class="no-print" style="width:72px;">顺序</th><th>年份</th><th>MC 题号</th><th>课题</th><th>全港答对率</th><th>考点与陷阱</th><th class="no-print">移除</th></tr></thead><tbody>`
+      <thead><tr><th class="no-print" style="width:72px;">顺序</th><th>年份</th><th>MC 题号</th><th>课题</th><th>全港答对率</th><th>考点与陷阱</th><th class="no-print">掌握状态</th><th class="no-print">移除</th></tr></thead><tbody>`
       + mcItems.map(m => `<tr>
         <td class="no-print" style="white-space:nowrap;">
           <button class="add-btn" style="padding:2px 6px;" onclick="moveCartItem('${m.id}', -1)">▲</button>
@@ -1372,6 +1570,7 @@ function renderPlan() {
         <td><strong>${m.topic_cn}</strong></td>
         <td><strong style="color:#B91C1C;">${m.correct_rate}</strong> (坑:${m.top_distractor})</td>
         <td style="font-size:12.5px;">${m.concept_and_trap}</td>
+        <td class="no-print">${renderMasteryBtn(m.id)}</td>
         <td class="no-print"><button class="add-btn" onclick="toggleCart('${m.id}')">移除</button></td>
       </tr>`).join('') + `</tbody></table></div>`;
   }
@@ -1395,6 +1594,935 @@ function copyPlanText() {
   navigator.clipboard.writeText(lines.join('\n')).then(() => toast('已复制到剪贴板，可直接粘贴发给学生/家长！'));
 }
 
+// =========================================================================
+// FEATURE 2: STUDENT DIAGNOSIS, 8-AXIS RADAR CHART & PARENT FEEDBACK REPORT
+// =========================================================================
+const RADAR_PILLARS = [
+  { label: '圆与四心', topics: ['Equations of Circles & Four Centres'] },
+  { label: '二次函数', topics: ['Quadratic Functions & Equations'] },
+  { label: '2D/3D三角', topics: ['Trigonometry (2D & 3D)'] },
+  { label: '数列与对数', topics: ['Sequences (AS / GS)', 'Exponential & Logarithmic Functions'] },
+  { label: '概率与统计', topics: ['Probability & Combinatorics (P&C)', 'Statistics'] },
+  { label: '多项式变分', topics: ['Polynomials', 'Variation'] },
+  { label: '几何与求积', topics: ['Geometry & Triangles', 'Mensuration'] },
+  { label: '代数与坐标', topics: ['Indices & Algebra', 'Inequalities & Linear Programming', 'Coordinate Geometry & Transformation', 'Percentages, Ratios & Estimation'] },
+];
+
+const MASTERY_CYCLE = ['unseen', 'mastered', 'pitfall', 'stuck'];
+const MASTERY_META = {
+  unseen:   { label: '⬜ 未标记', cls: '' },
+  mastered: { label: '✅ 已掌握', cls: 'm-mastered' },
+  pitfall:  { label: '⚠️ 易踩坑', cls: 'm-pitfall' },
+  stuck:    { label: '❌ 薄弱',   cls: 'm-stuck' },
+};
+
+const STUDENTS_KEY = 'hkdse_students_v1';
+let STUDENTS_STORE = loadStudentsStore();
+
+function loadStudentsStore() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STUDENTS_KEY) || 'null');
+    if (raw && raw.profiles && Object.keys(raw.profiles).length) return raw;
+  } catch (e) {}
+  return {
+    activeId: 'stu_default',
+    profiles: {
+      stu_default: { id: 'stu_default', name: '冲5**学员', target: '5**', marks: {} }
+    }
+  };
+}
+
+function saveStudentsStore() {
+  localStorage.setItem(STUDENTS_KEY, JSON.stringify(STUDENTS_STORE));
+}
+
+function getActiveStudent() {
+  if (!STUDENTS_STORE.profiles[STUDENTS_STORE.activeId]) {
+    STUDENTS_STORE.activeId = Object.keys(STUDENTS_STORE.profiles)[0];
+  }
+  return STUDENTS_STORE.profiles[STUDENTS_STORE.activeId];
+}
+
+function getQuestionMastery(id) {
+  return getActiveStudent().marks[id] || 'unseen';
+}
+
+function renderMasteryBtn(id) {
+  const st = getQuestionMastery(id);
+  const meta = MASTERY_META[st] || MASTERY_META.unseen;
+  return `<button class="mastery-btn ${meta.cls}" title="点击切换该学员掌握状态（未标记/已掌握/易踩坑/薄弱）" onclick="event.stopPropagation();cycleMastery('${id}')">${meta.label}</button>`;
+}
+
+function cycleMastery(id) {
+  const stu = getActiveStudent();
+  const cur = stu.marks[id] || 'unseen';
+  const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+  if (next === 'unseen') delete stu.marks[id];
+  else stu.marks[id] = next;
+  saveStudentsStore();
+  renderBank();
+  renderMCs();
+  renderPlan();
+  if (document.getElementById('tab-diag')?.classList.contains('active')) renderDiagnosis();
+}
+
+function setMasteryDirect(id, status) {
+  const stu = getActiveStudent();
+  if (status === 'unseen') delete stu.marks[id];
+  else stu.marks[id] = status;
+  saveStudentsStore();
+  renderDiagnosis();
+  renderBank();
+  renderMCs();
+  renderPlan();
+}
+
+function syncStudentDropdown() {
+  const sel = document.getElementById('studentSelect');
+  if (!sel) return;
+  const active = getActiveStudent();
+  sel.innerHTML = Object.values(STUDENTS_STORE.profiles).map(p =>
+    `<option value="${p.id}" ${p.id === active.id ? 'selected' : ''}>👤 ${p.name}（目标 ${p.target || '5**'}）</option>`
+  ).join('');
+  const pdfStu = document.getElementById('pdfStudentName');
+  if (pdfStu && !pdfStu.dataset.userEdited && active.name !== '冲5**学员') {
+    pdfStu.value = active.name;
+  }
+}
+
+function switchStudent(id) {
+  if (!STUDENTS_STORE.profiles[id]) return;
+  STUDENTS_STORE.activeId = id;
+  saveStudentsStore();
+  const stu = getActiveStudent();
+  const pdfStu = document.getElementById('pdfStudentName');
+  if (pdfStu) pdfStu.value = stu.name === '冲5**学员' ? '' : stu.name;
+  renderDiagnosis();
+  renderBank();
+  renderMCs();
+  renderPlan();
+  toast(`已切换至学员：${stu.name}`);
+}
+
+function addNewStudent() {
+  const name = prompt('请输入新学员姓名或昵称（如：Chloe、中六理科生A）：');
+  if (!name || !name.trim()) return;
+  const id = 'stu_' + Date.now();
+  STUDENTS_STORE.profiles[id] = { id, name: name.trim(), target: '5**', marks: {} };
+  STUDENTS_STORE.activeId = id;
+  saveStudentsStore();
+  const pdfStu = document.getElementById('pdfStudentName');
+  if (pdfStu) pdfStu.value = name.trim();
+  renderDiagnosis();
+  renderBank();
+  renderMCs();
+  renderPlan();
+  toast(`已新建学员档案：${name.trim()}`);
+}
+
+function renameActiveStudent() {
+  const stu = getActiveStudent();
+  const name = prompt('请输入新的学员名称：', stu.name);
+  if (!name || !name.trim()) return;
+  stu.name = name.trim();
+  saveStudentsStore();
+  const pdfStu = document.getElementById('pdfStudentName');
+  if (pdfStu) pdfStu.value = stu.name;
+  renderDiagnosis();
+  toast(`已重命名为：${stu.name}`);
+}
+
+function deleteActiveStudent() {
+  const keys = Object.keys(STUDENTS_STORE.profiles);
+  if (keys.length <= 1) { toast('至少需要保留 1 个学员档案（可点击清空标记）'); return; }
+  const stu = getActiveStudent();
+  if (!confirm(`确定删除学员「${stu.name}」的诊断档案吗？`)) return;
+  delete STUDENTS_STORE.profiles[stu.id];
+  STUDENTS_STORE.activeId = Object.keys(STUDENTS_STORE.profiles)[0];
+  saveStudentsStore();
+  renderDiagnosis();
+  toast('已删除该学员档案');
+}
+
+function clearActiveMarks() {
+  const stu = getActiveStudent();
+  if (!confirm(`确定清空「${stu.name}」的全部题目掌握标记吗？`)) return;
+  stu.marks = {};
+  saveStudentsStore();
+  renderDiagnosis();
+  renderBank();
+  renderMCs();
+  renderPlan();
+  toast('已清空当前学员标记');
+}
+
+function batchTagCart(status) {
+  if (!STATE.cartOrder.length) { toast('当前备课清单为空，请先选课或一键载入推荐题单'); return; }
+  const stu = getActiveStudent();
+  STATE.cartOrder.forEach(id => { stu.marks[id] = status; });
+  saveStudentsStore();
+  renderDiagnosis();
+  renderBank();
+  renderMCs();
+  renderPlan();
+  toast(`已将备课清单 ${STATE.cartOrder.length} 题标记为「${MASTERY_META[status].label}」`);
+}
+
+function loadDemoDiagnosis() {
+  const stu = getActiveStudent();
+  const demo = {
+    'P1-2025-Q18': 'mastered', 'P1-2025-Q19': 'pitfall',  'P1-2024-Q17': 'mastered',
+    'P1-2024-Q18': 'stuck',    'P1-2024-Q19': 'pitfall',  'P1-2025-Q16': 'mastered',
+    'P1-2025-Q17': 'pitfall',  'P1-2023-Q18': 'stuck',    'P1-2025-Q10': 'mastered',
+    'P1-2025-Q11': 'mastered', 'P1-2025-Q14': 'mastered', 'P1-2025-Q12': 'mastered',
+    'P1-2025-Q15': 'mastered', 'P1-2025-Q13': 'pitfall',  'P1-2025-Q8':  'mastered',
+    'P2-2025-Q34': 'pitfall',  'P2-2025-Q36': 'mastered', 'P2-2024-Q41': 'stuck',
+    'P2-2023-Q39': 'mastered', 'P2-2023-Q35': 'pitfall',
+  };
+  Object.assign(stu.marks, demo);
+  saveStudentsStore();
+  renderDiagnosis();
+  renderBank();
+  renderMCs();
+  renderPlan();
+  toast('已载入 20 道示例诊断数据，雷达图与家长报告已实时生成！');
+}
+
+function exportStudentsBackup() {
+  const blob = new Blob([JSON.stringify(STUDENTS_STORE, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `HKDSE_学员诊断备份_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('已导出全部学员诊断备份 JSON');
+}
+
+function importStudentsBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      if (!obj || !obj.profiles) throw new Error('格式不正确');
+      STUDENTS_STORE = obj;
+      saveStudentsStore();
+      renderDiagnosis();
+      renderBank();
+      renderMCs();
+      renderPlan();
+      toast('已成功导入学员诊断备份！');
+    } catch (e) { toast('导入失败：' + e.message); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+function computeDiagnosisStats() {
+  const stu = getActiveStudent();
+  const marks = stu.marks || {};
+  const p1Map = Object.fromEntries(DATA.p1.map(q => [q.id, q]));
+  const mcMap = Object.fromEntries(DATA.mc.map(m => [m.id, m]));
+  const scoreVal = { mastered: 100, pitfall: 55, stuck: 20 };
+
+  const topicAgg = {};
+  DATA.topics.forEach(t => { topicAgg[t.en] = { cn: t.cn, en: t.en, scores: [], mastered: 0, pitfall: 0, stuck: 0 }; });
+
+  const taggedItems = [];
+  let cntM = 0, cntP = 0, cntS = 0;
+  Object.entries(marks).forEach(([id, st]) => {
+    const item = p1Map[id] || mcMap[id];
+    if (!item || !scoreVal[st]) return;
+    if (st === 'mastered') cntM++;
+    else if (st === 'pitfall') cntP++;
+    else if (st === 'stuck') cntS++;
+    taggedItems.push({ id, st, item, isP1: !!p1Map[id] });
+    if (topicAgg[item.topic_en]) {
+      topicAgg[item.topic_en].scores.push(scoreVal[st]);
+      topicAgg[item.topic_en][st]++;
+    }
+  });
+
+  const pillarStats = RADAR_PILLARS.map(p => {
+    const allScores = p.topics.flatMap(t => topicAgg[t]?.scores || []);
+    const avg = allScores.length ? Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length) : null;
+    return { label: p.label, topics: p.topics, avg, count: allScores.length };
+  });
+
+  const topicStatMap = Object.fromEntries(DATA.topic_stats.map(t => [t.en, t]));
+  const topicRows = DATA.topics.map(t => {
+    const agg = topicAgg[t.en];
+    const ts = topicStatMap[t.en] || { recent_avg: 5, recent_b: 0 };
+    const avg = agg.scores.length ? Math.round(agg.scores.reduce((a, b) => a + b, 0) / agg.scores.length) : null;
+    // ROI priority: high recent marks + Section B weight + low mastery
+    const gap = avg === null ? 35 : (100 - avg);
+    const roi = gap * (1 + ts.recent_avg / 10 + ts.recent_b * 0.35);
+    return { ...agg, avg, recent_avg: ts.recent_avg, recent_b: ts.recent_b, roi };
+  });
+
+  const evaluated = cntM + cntP + cntS;
+  const overall = evaluated
+    ? Math.round((cntM * 100 + cntP * 55 + cntS * 20) / evaluated)
+    : null;
+
+  const weakTop3 = [...topicRows]
+    .filter(r => r.scores.length > 0 && r.avg < 85)
+    .sort((a, b) => b.roi - a.roi)
+    .slice(0, 3);
+
+  return { stu, taggedItems, cntM, cntP, cntS, evaluated, overall, pillarStats, topicRows, weakTop3 };
+}
+
+function drawRadarOnCanvas(ctx, cx, cy, R, pillarStats) {
+  const N = pillarStats.length;
+  const angleOf = i => -Math.PI / 2 + (i * 2 * Math.PI) / N;
+
+  // Concentric grid webs
+  [0.2, 0.4, 0.6, 0.8, 1.0].forEach((lvl, idx) => {
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const a = angleOf(i);
+      const x = cx + Math.cos(a) * R * lvl;
+      const y = cy + Math.sin(a) * R * lvl;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = idx === 4 ? '#CBD5E1' : '#E2E8F0';
+    ctx.lineWidth = idx === 4 ? 1.2 : 0.8;
+    ctx.stroke();
+  });
+
+  // Spokes & Axis labels
+  ctx.font = '600 12px "Microsoft YaHei", "PingFang SC", sans-serif';
+  for (let i = 0; i < N; i++) {
+    const a = angleOf(i);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    const lx = cx + Math.cos(a) * (R + 24);
+    const ly = cy + Math.sin(a) * (R + 20);
+    ctx.fillStyle = '#1E293B';
+    ctx.textAlign = Math.abs(Math.cos(a)) < 0.2 ? 'center' : (Math.cos(a) > 0 ? 'left' : 'right');
+    ctx.textBaseline = 'middle';
+    const sc = pillarStats[i].avg;
+    ctx.fillText(sc !== null ? `${pillarStats[i].label} (${sc})` : pillarStats[i].label, lx, ly);
+  }
+
+  // 5** Target Reference Polygon (85%)
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const a = angleOf(i);
+    const x = cx + Math.cos(a) * R * 0.85;
+    const y = cy + Math.sin(a) * R * 0.85;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = '#D97706';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Student Actual Polygon
+  const hasAny = pillarStats.some(p => p.avg !== null);
+  if (hasAny) {
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const a = angleOf(i);
+      const val = pillarStats[i].avg !== null ? pillarStats[i].avg / 100 : 0.15;
+      const x = cx + Math.cos(a) * R * val;
+      const y = cy + Math.sin(a) * R * val;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(15, 118, 110, 0.24)';
+    ctx.fill();
+    ctx.strokeStyle = '#0F766E';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Points
+    for (let i = 0; i < N; i++) {
+      const a = angleOf(i);
+      const val = pillarStats[i].avg !== null ? pillarStats[i].avg / 100 : 0.15;
+      const x = cx + Math.cos(a) * R * val;
+      const y = cy + Math.sin(a) * R * val;
+      ctx.beginPath();
+      ctx.arc(x, y, pillarStats[i].avg !== null ? 4.2 : 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = pillarStats[i].avg === null ? '#94A3B8' : (pillarStats[i].avg >= 80 ? '#15803D' : (pillarStats[i].avg >= 50 ? '#D97706' : '#DC2626'));
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+  }
+}
+
+function renderDiagnosis() {
+  syncStudentDropdown();
+  const d = computeDiagnosisStats();
+
+  // Badge & KPIs
+  const badge = document.getElementById('readinessBadge');
+  if (badge) {
+    badge.textContent = d.overall !== null ? `5** 冲星准备度：${d.overall}%` : '5** 冲星准备度：待标记题目';
+  }
+  const kpiEl = document.getElementById('diagKpis');
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="diag-kpi"><div class="dk-v">${d.evaluated}</div><div class="dk-l">已评估题数</div></div>
+      <div class="diag-kpi"><div class="dk-v" style="color:#15803D;">${d.cntM}</div><div class="dk-l">✅ 已掌握</div></div>
+      <div class="diag-kpi"><div class="dk-v" style="color:#D97706;">${d.cntP}</div><div class="dk-l">⚠️ 易踩坑</div></div>
+      <div class="diag-kpi"><div class="dk-v" style="color:#DC2626;">${d.cntS}</div><div class="dk-l">❌ 薄弱待破</div></div>
+    `;
+  }
+
+  // Draw Retina Radar Canvas
+  const canvas = document.getElementById('radarCanvas');
+  if (canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = 440, H = 320;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, W, H);
+    drawRadarOnCanvas(ctx, W / 2, H / 2 + 4, 108, d.pillarStats);
+    // Legend at bottom
+    ctx.font = '600 11px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0F766E'; ctx.fillRect(108, H - 18, 14, 8);
+    ctx.fillStyle = '#334155'; ctx.fillText('学员当前掌握度', 127, H - 14);
+    ctx.strokeStyle = '#D97706'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(230, H - 14); ctx.lineTo(248, H - 14); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#92400E'; ctx.fillText('5** 冲星基准线 (85)', 254, H - 14);
+  }
+
+  // Weak Recommendation Box
+  const recBox = document.getElementById('weakRecommendationBox');
+  if (recBox) {
+    if (!d.evaluated) {
+      recBox.innerHTML = '💡 尚未标记任何题目。你可以点击上方 <strong>「✨ 载入示例诊断数据」</strong> 立刻预览效果，或在下方快速打分区勾选本次课的题目掌握状态。';
+    } else if (!d.weakTop3.length) {
+      recBox.innerHTML = '🌟 <strong>当前已评专题全部达到 85+ 冲星水准！</strong>建议继续加练 2022–2025 Section B 压轴题及答对率 &lt;30% 的杀手 MC 稳固 5**。';
+    } else {
+      recBox.innerHTML = '🎯 <strong>高回报优先突破 Top ' + d.weakTop3.length + '（按 2020–2025 近年分值权重排序）：</strong><br>'
+        + d.weakTop3.map((w, i) => `${i+1}. <strong>${w.cn}</strong>（当前 ${w.avg} 分｜近年均占 ${w.recent_avg} 分，乙部高频 ${w.recent_b} 次）`).join('<br>');
+    }
+  }
+
+  // 15-Topic Progress List
+  const listEl = document.getElementById('topicProgList');
+  if (listEl) {
+    listEl.innerHTML = [...d.topicRows]
+      .sort((a, b) => (a.avg === null ? 999 : a.avg) - (b.avg === null ? 999 : b.avg))
+      .map(r => {
+        const pct = r.avg === null ? 0 : r.avg;
+        const col = r.avg === null ? '#CBD5E1' : (r.avg >= 80 ? '#16A34A' : (r.avg >= 55 ? '#F59E0B' : '#EF4444'));
+        const txt = r.avg === null ? '未评' : `${r.avg}分 (${r.scores.length}题)`;
+        return `<div class="topic-prog-row">
+          <div style="font-weight:600;color:#1E293B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.cn}">${r.cn}</div>
+          <div class="tp-bar-bg"><div class="tp-bar-fill" style="width:${pct}%;background:${col};"></div></div>
+          <div style="text-align:right;font-weight:700;color:${r.avg===null?'#94A3B8':col};font-size:11.5px;">${txt}</div>
+        </div>`;
+      }).join('');
+  }
+
+  // Quick Tag Grid (from Cart)
+  const qtEl = document.getElementById('quickTagGrid');
+  if (qtEl) {
+    const p1Map = Object.fromEntries(DATA.p1.map(q => [q.id, q]));
+    const mcMap = Object.fromEntries(DATA.mc.map(m => [m.id, m]));
+    if (!STATE.cartOrder.length) {
+      qtEl.innerHTML = `<div style="grid-column:1/-1;color:#64748B;font-size:13px;padding:14px;background:#F8FAFC;border-radius:8px;border:1px dashed #CBD5E1;">
+        当前备课清单为空，请先去「备课清单」一键载入推荐题单或勾选题目，即可在此 15 秒完成课后打分。
+      </div>`;
+    } else {
+      qtEl.innerHTML = STATE.cartOrder.map(id => {
+        const item = p1Map[id] || mcMap[id];
+        if (!item) return '';
+        const isP1 = !!p1Map[id];
+        const st = getQuestionMastery(id);
+        return `<div class="quick-tag-item">
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:13px;color:var(--navy);">${item.year} ${isP1 ? 'P1 Q'+item.q : 'P2 Q'+item.q} · ${item.topic_cn}</div>
+            <div style="font-size:11.5px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isP1 ? item.subtopics : ('全港答对率 ' + item.correct_rate)}</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button class="mastery-btn ${st==='mastered'?'m-mastered':''}" onclick="setMasteryDirect('${id}','${st==='mastered'?'unseen':'mastered'}')">✅</button>
+            <button class="mastery-btn ${st==='pitfall'?'m-pitfall':''}" onclick="setMasteryDirect('${id}','${st==='pitfall'?'unseen':'pitfall'}')">⚠️</button>
+            <button class="mastery-btn ${st==='stuck'?'m-stuck':''}" onclick="setMasteryDirect('${id}','${st==='stuck'?'unseen':'stuck'}')">❌</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  renderParentReportPreview();
+}
+
+function addTargetedWeakPack() {
+  const d = computeDiagnosisStats();
+  const targetTopics = d.weakTop3.length
+    ? d.weakTop3.map(w => w.en)
+    : ['Equations of Circles & Four Centres', 'Trigonometry (2D & 3D)', 'Quadratic Functions & Equations'];
+  const marks = d.stu.marks || {};
+  const picked = [];
+  targetTopics.forEach(tEn => {
+    const cands = DATA.p1
+      .filter(q => q.topic_en === tEn && q.year >= 2021 && marks[q.id] !== 'mastered' && !STATE.cart.has(q.id))
+      .sort((a, b) => b.marks - a.marks || b.year - a.year)
+      .slice(0, 2);
+    cands.forEach(q => picked.push(q.id));
+  });
+  if (!picked.length) { toast('薄弱专题对应的近年高分题均已在清单或已掌握！'); return; }
+  picked.forEach(id => { STATE.cart.add(id); if (!STATE.cartOrder.includes(id)) STATE.cartOrder.push(id); });
+  saveCart();
+  renderPlan();
+  renderDiagnosis();
+  toast(`已按薄弱专题自动追加 ${picked.length} 道近年高分题到备课清单！`);
+}
+
+function buildParentReportText() {
+  const d = computeDiagnosisStats();
+  const lessonTitle = (document.getElementById('repLessonTitle')?.value || 'HKDSE 数学冲刺课').trim();
+  const target = document.getElementById('repTargetGrade')?.value || '5**';
+  const nextFocusCustom = (document.getElementById('repNextFocus')?.value || '').trim();
+  const tutorNote = (document.getElementById('repTutorNote')?.value || '').trim();
+  const today = new Date().toISOString().slice(0, 10);
+
+  const masteredList = d.taggedItems.filter(x => x.st === 'mastered');
+  const pitfallList  = d.taggedItems.filter(x => x.st === 'pitfall');
+  const stuckList    = d.taggedItems.filter(x => x.st === 'stuck');
+
+  const lines = [
+    `【${lessonTitle} · 课后学习反馈】`,
+    `👤 学员：${d.stu.name} ｜ 🎯 目标等级：${target} ｜ 📅 日期：${today}`,
+    '',
+    `📊 本阶段诊断概览：已精练评估 ${d.evaluated} 道 HKDSE 近年核心真题（✅已掌握 ${d.cntM} 题 / ⚠️细节易踩坑 ${d.cntP} 题 / ❌重点待突破 ${d.cntS} 题）` + (d.overall !== null ? `，当前 ${target} 综合准备度约 ${d.overall}%。` : '。'),
+    '',
+  ];
+
+  if (masteredList.length) {
+    lines.push('✅ 本次已稳拿的核心题型：');
+    masteredList.slice(0, 6).forEach(x => {
+      const q = x.item;
+      lines.push(`  • ${q.year} ${x.isP1 ? 'P1 Q'+q.q+' ('+q.section+', '+q.marks+'分)' : 'P2 Q'+q.q+' (全港答对率 '+q.correct_rate+')'}｜${q.topic_cn}`);
+    });
+    lines.push('');
+  }
+
+  const traps = [...pitfallList, ...stuckList].slice(0, 5);
+  if (traps.length) {
+    lines.push('⚠️ 重点排雷与 HKEAA 官方高频陷阱：');
+    traps.forEach(x => {
+      const q = x.item;
+      const tip = x.isP1 ? (q.cp_mistakes || q.subtopics) : `答对率仅 ${q.correct_rate}，最毒陷阱项 ${q.top_distractor}`;
+      lines.push(`  • ${q.year} ${x.isP1 ? 'P1 Q'+q.q : 'P2 Q'+q.q}（${q.topic_cn}）：${tip}`);
+    });
+    lines.push('');
+  }
+
+  const autoNext = d.weakTop3.length
+    ? d.weakTop3.map(w => `${w.cn}（近年均占 ${w.recent_avg} 分）`).join(' + ')
+    : '2022–2025 压轴 Section B 综合变式 + 低答对率杀手 MC 限时训练';
+  lines.push(`🚀 下次课高回报提分路线：重点攻克 ${nextFocusCustom || autoNext}，避开无效刷老题，直击近年高分新考法！`);
+
+  if (tutorNote) {
+    lines.push('', `💡 老师课堂点评：${tutorNote}`);
+  }
+  lines.push('', '（已同步配发专属巩固讲义，建议考前重点复盘标红陷阱题 💪）');
+  return lines.join('\n');
+}
+
+function renderParentReportPreview() {
+  const el = document.getElementById('parentReportPreview');
+  if (el) el.textContent = buildParentReportText();
+}
+
+function copyParentReportText() {
+  navigator.clipboard.writeText(buildParentReportText())
+    .then(() => toast('已复制微信家长课后反馈长文，可直接粘贴发送！'));
+}
+
+function wrapCanvasLines(ctx, text, maxWidth) {
+  const res = [];
+  let line = '';
+  for (const ch of text) {
+    if (ch === '\n') { res.push(line); line = ''; continue; }
+    if (ctx.measureText(line + ch).width > maxWidth && line) {
+      res.push(line); line = ch;
+    } else line += ch;
+  }
+  if (line) res.push(line);
+  return res;
+}
+
+function downloadDiagnosisCardPng() {
+  const d = computeDiagnosisStats();
+  const lessonTitle = (document.getElementById('repLessonTitle')?.value || 'HKDSE 数学冲刺阶段诊断').trim();
+  const target = document.getElementById('repTargetGrade')?.value || '5**';
+  const nextFocusCustom = (document.getElementById('repNextFocus')?.value || '').trim();
+  const tutorNote = (document.getElementById('repTutorNote')?.value || '').trim();
+  const today = new Date().toISOString().slice(0, 10);
+
+  const W = 900;
+  const H = 1220;
+  const dpr = 2;
+  const c = document.createElement('canvas');
+  c.width = W * dpr;
+  c.height = H * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // Background
+  ctx.fillStyle = '#F4F6F9';
+  ctx.fillRect(0, 0, W, H);
+
+  // Header Navy Gradient
+  const grad = ctx.createLinearGradient(0, 0, W, 190);
+  grad.addColorStop(0, '#162E4D');
+  grad.addColorStop(1, '#0F766E');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, 185);
+  ctx.fillStyle = '#F59E0B';
+  ctx.fillRect(0, 185, W, 6);
+
+  ctx.fillStyle = '#99F6E4';
+  ctx.font = '700 15px "Microsoft YaHei", sans-serif';
+  ctx.fillText('HKDSE MATHEMATICS · COMPULSORY PART · 阶段诊断与课后复盘报告', 44, 48);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 32px "Microsoft YaHei", sans-serif';
+  ctx.fillText(lessonTitle.slice(0, 26), 44, 96);
+
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '500 17px "Microsoft YaHei", sans-serif';
+  ctx.fillText(`学员：${d.stu.name}   |   目标等级：${target}   |   报告日期：${today}`, 44, 138);
+
+  // Target Pill
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fillRect(W - 210, 56, 166, 74);
+  ctx.strokeStyle = '#FDE68A'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(W - 210, 56, 166, 74);
+  ctx.fillStyle = '#FDE68A';
+  ctx.font = '700 13px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${target} 冲星准备度`, W - 127, 82);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 30px "Microsoft YaHei", sans-serif';
+  ctx.fillText(d.overall !== null ? `${d.overall}%` : '--', W - 127, 118);
+  ctx.textAlign = 'left';
+
+  // KPI Strip
+  const kpis = [
+    { lbl: '已精练评估', val: `${d.evaluated} 题`, col: '#162E4D' },
+    { lbl: '✅ 已稳拿掌握', val: `${d.cntM} 题`, col: '#15803D' },
+    { lbl: '⚠️ 细节易踩坑', val: `${d.cntP} 题`, col: '#D97706' },
+    { lbl: '❌ 重点待突破', val: `${d.cntS} 题`, col: '#DC2626' },
+  ];
+  kpis.forEach((k, i) => {
+    const bx = 44 + i * 206;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(bx, 214, 192, 78);
+    ctx.fillStyle = k.col;
+    ctx.fillRect(bx, 214, 5, 78);
+    ctx.fillStyle = '#64748B';
+    ctx.font = '600 13px "Microsoft YaHei", sans-serif';
+    ctx.fillText(k.lbl, bx + 18, 242);
+    ctx.fillStyle = k.col;
+    ctx.font = '800 26px "Microsoft YaHei", sans-serif';
+    ctx.fillText(k.val, bx + 18, 276);
+  });
+
+  // Radar Card
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(44, 314, 446, 390);
+  ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1;
+  ctx.strokeRect(44, 314, 446, 390);
+  ctx.fillStyle = '#162E4D';
+  ctx.font = '700 17px "Microsoft YaHei", sans-serif';
+  ctx.fillText('8 维核心能力雷达图（虚线为 5** 基准）', 62, 346);
+  drawRadarOnCanvas(ctx, 267, 524, 118, d.pillarStats);
+
+  // Right Card: Top Weak Spots & Conquered Questions
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(508, 314, 348, 390);
+  ctx.strokeStyle = '#E2E8F0';
+  ctx.strokeRect(508, 314, 348, 390);
+  ctx.fillStyle = '#162E4D';
+  ctx.font = '700 17px "Microsoft YaHei", sans-serif';
+  ctx.fillText('高回报优先提分专题 (Top 3)', 528, 346);
+
+  let ry = 376;
+  const focusList = d.weakTop3.length ? d.weakTop3 : d.topicRows.slice(0, 3);
+  focusList.forEach((w, idx) => {
+    ctx.fillStyle = '#FFFBEB';
+    ctx.fillRect(526, ry, 312, 62);
+    ctx.fillStyle = '#D97706';
+    ctx.fillRect(526, ry, 4, 62);
+    ctx.fillStyle = '#1E293B';
+    ctx.font = '700 14.5px "Microsoft YaHei", sans-serif';
+    ctx.fillText(`${idx + 1}. ${w.cn}`, 540, ry + 24);
+    ctx.fillStyle = '#92400E';
+    ctx.font = '500 12.5px "Microsoft YaHei", sans-serif';
+    const scTxt = w.avg !== null ? `当前 ${w.avg} 分` : '待重点摸底';
+    ctx.fillText(`${scTxt} ｜ 近年均占 ${w.recent_avg} 分（乙部高频）`, 540, ry + 48);
+    ry += 72;
+  });
+
+  ctx.fillStyle = '#0F766E';
+  ctx.font = '700 14px "Microsoft YaHei", sans-serif';
+  ctx.fillText('下次课聚焦路线：', 528, ry + 18);
+  ctx.fillStyle = '#334155';
+  ctx.font = '500 13.5px "Microsoft YaHei", sans-serif';
+  const nextTxt = nextFocusCustom || (d.weakTop3.length ? d.weakTop3.map(w => w.cn).join(' + ') : '2022–2025 压轴题型 + 杀手 MC 排雷');
+  wrapCanvasLines(ctx, nextTxt, 308).slice(0, 3).forEach((ln, i) => {
+    ctx.fillText(ln, 528, ry + 42 + i * 21);
+  });
+
+  // Bottom Card: Conquered Traps & Tutor Comment
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(44, 724, 812, 438);
+  ctx.strokeStyle = '#E2E8F0';
+  ctx.strokeRect(44, 724, 812, 438);
+  ctx.fillStyle = '#162E4D';
+  ctx.font = '700 17px "Microsoft YaHei", sans-serif';
+  ctx.fillText('本阶段重点排雷清单 & HKEAA 官方高频陷阱复盘', 64, 758);
+
+  let by = 786;
+  const highlights = [
+    ...d.taggedItems.filter(x => x.st === 'stuck'),
+    ...d.taggedItems.filter(x => x.st === 'pitfall'),
+    ...d.taggedItems.filter(x => x.st === 'mastered'),
+  ].slice(0, 6);
+
+  if (!highlights.length) {
+    ctx.fillStyle = '#64748B';
+    ctx.font = '500 14px "Microsoft YaHei", sans-serif';
+    ctx.fillText('提示：先在「学生诊断」页标记几道题目状态（或点击载入示例数据），即可自动填充每题排雷明细。', 64, by + 18);
+    by += 54;
+  } else {
+    highlights.forEach(x => {
+      const q = x.item;
+      const badgeCol = x.st === 'mastered' ? '#15803D' : (x.st === 'pitfall' ? '#D97706' : '#DC2626');
+      const badgeTxt = x.st === 'mastered' ? '已掌握' : (x.st === 'pitfall' ? '易踩坑' : '重点破');
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(62, by, 776, 36);
+      ctx.fillStyle = badgeCol;
+      ctx.fillRect(62, by, 60, 36);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 12px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeTxt, 92, by + 22);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1E293B';
+      ctx.font = '700 13.5px "Microsoft YaHei", sans-serif';
+      const head = `${q.year} ${x.isP1 ? 'P1 Q'+q.q : 'P2 Q'+q.q} (${q.topic_cn})：`;
+      ctx.fillText(head, 134, by + 23);
+      const hw = ctx.measureText(head).width;
+      ctx.fillStyle = '#475569';
+      ctx.font = '500 12.5px "Microsoft YaHei", sans-serif';
+      const detail = x.isP1 ? (q.cp_mistakes && q.cp_mistakes !== '无明显失误' ? q.cp_mistakes : q.subtopics) : `答对率 ${q.correct_rate}｜陷阱项 ${q.top_distractor}：${q.concept_and_trap}`;
+      const maxChars = Math.max(12, Math.floor((685 - hw) / 12.5));
+      ctx.fillText(detail.length > maxChars ? detail.slice(0, maxChars - 1) + '…' : detail, 134 + hw, by + 23);
+      by += 42;
+    });
+  }
+
+  // Tutor Note Box
+  const noteY = Math.max(by + 10, 1052);
+  ctx.fillStyle = '#F0FDFA';
+  ctx.fillRect(62, noteY, 776, 92);
+  ctx.fillStyle = '#0F766E';
+  ctx.fillRect(62, noteY, 5, 92);
+  ctx.fillStyle = '#0F766E';
+  ctx.font = '700 14px "Microsoft YaHei", sans-serif';
+  ctx.fillText('💡 老师课后点评与建议', 78, noteY + 24);
+  ctx.fillStyle = '#1E293B';
+  ctx.font = '500 13.5px "Microsoft YaHei", sans-serif';
+  const noteStr = tutorNote || '本阶段聚焦 2020–2025 HKDSE 近年高频压轴新考法，避开低效刷老题。建议考前重点复盘上述标记题型与 HKEAA 官方陷阱提示，稳步冲刺 5**！';
+  wrapCanvasLines(ctx, noteStr, 745).slice(0, 3).forEach((ln, i) => {
+    ctx.fillText(ln, 78, noteY + 48 + i * 20);
+  });
+
+  // Footer
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '500 12px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('基于 HKEAA 2012–2025 官方真题与 Candidates\' Performance 报告数据分析生成', W / 2, H - 22);
+
+  const a = document.createElement('a');
+  a.download = `${d.stu.name}_HKDSE数学诊断复盘_${today}.png`;
+  a.href = c.toDataURL('image/png');
+  a.click();
+  toast('已导出高颜值复盘长图 PNG，可直接发微信给家长！');
+}
+
+// =========================================================================
+// FEATURE 3: SHAREABLE ASSIGNMENT LINK (?pack=...) FOR VERCEL / ONLINE USE
+// =========================================================================
+const SHARE_BASE_KEY = 'hkdse_share_base_url_v1';
+
+function getDefaultShareBaseUrl() {
+  if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+    return location.origin + location.pathname;
+  }
+  return localStorage.getItem(SHARE_BASE_KEY) || 'https://ppmath.vercel.app/';
+}
+
+function buildShareUrl() {
+  const baseInput = (document.getElementById('shareBaseUrl')?.value || getDefaultShareBaseUrl()).trim();
+  if (baseInput.startsWith('http')) localStorage.setItem(SHARE_BASE_KEY, baseInput);
+  const title = (document.getElementById('sharePackTitle')?.value || document.getElementById('pdfTitle')?.value || '').trim();
+  const student = (document.getElementById('shareStudentName')?.value || '').trim();
+  const note = (document.getElementById('shareTutorNote')?.value || '').trim();
+  const params = new URLSearchParams();
+  params.set('pack', STATE.cartOrder.join(','));
+  if (title) params.set('title', title);
+  if (student) params.set('student', student);
+  if (note) params.set('note', note);
+  const sep = baseInput.includes('?') ? '&' : '?';
+  const full = baseInput + sep + params.toString();
+  const out = document.getElementById('shareUrlOutput');
+  if (out) out.value = full;
+  return full;
+}
+
+function openShareLinkModal() {
+  if (!STATE.cartOrder.length) {
+    toast('请先勾选至少 1 道题目（或一键载入推荐题单）再生成分享链接');
+    return;
+  }
+  const activeStu = getActiveStudent();
+  const stuVal = document.getElementById('pdfStudentName')?.value || (activeStu.name !== '冲5**学员' ? activeStu.name : '');
+  const titleVal = document.getElementById('pdfTitle')?.value || 'HKDSE 数学冲星精选题单';
+  const baseVal = getDefaultShareBaseUrl();
+
+  document.getElementById('modalBody').innerHTML = `
+    <h3 style="font-size:17.5px;color:var(--navy);margin-bottom:6px;">🔗 生成专属作业 / 备课分享链接</h3>
+    <p style="font-size:12.5px;color:#475569;margin-bottom:14px;">无需后端数据库！系统会将当前勾选的 <strong>${STATE.cartOrder.length} 道题（含顺序）</strong> 编码进网址。学生或家长在手机/iPad 点开即可查看专属题单与考点提示。</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+      <div>
+        <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">线上网站地址（你的 Vercel 或 GitHub Pages 链接）</label>
+        <input id="shareBaseUrl" type="text" value="${baseVal.replace(/"/g,'&quot;')}" oninput="buildShareUrl()" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:12.5px;">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">题单标题</label>
+          <input id="sharePackTitle" type="text" value="${titleVal.replace(/"/g,'&quot;')}" oninput="buildShareUrl()" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:12.5px;">
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">学员称呼（选填）</label>
+          <input id="shareStudentName" type="text" value="${stuVal.replace(/"/g,'&quot;')}" placeholder="如：Chloe" oninput="buildShareUrl()" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:12.5px;">
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">给学生的预习/做题嘱咐（选填）</label>
+        <input id="shareTutorNote" type="text" value="聚焦近年高频新考法，先独立限时完成，再核对考评局官方陷阱提示！" oninput="buildShareUrl()" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:12.5px;">
+      </div>
+      <div>
+        <label style="display:block;font-size:11.5px;font-weight:700;color:#0F766E;margin-bottom:4px;">生成的专属分享网址</label>
+        <textarea id="shareUrlOutput" rows="3" readonly style="width:100%;padding:8px 10px;border:1.5px solid #99F6E4;border-radius:8px;font-size:12px;background:#F0FDFA;color:#0F172A;font-family:monospace;"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-teal" onclick="copyShareUrlOnly()">📋 复制分享链接</button>
+      <button class="btn btn-primary" onclick="copyShareWeChatMessage()">💬 复制微信发送话术（含链接）</button>
+      <button class="btn btn-outline" onclick="closeModal()">关闭</button>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+  buildShareUrl();
+}
+
+function copyShareUrlOnly() {
+  const url = buildShareUrl();
+  navigator.clipboard.writeText(url).then(() => toast('已复制专属分享链接！'));
+}
+
+function copyShareWeChatMessage() {
+  const url = buildShareUrl();
+  const title = (document.getElementById('sharePackTitle')?.value || 'HKDSE 数学冲星精选题单').trim();
+  const stu = (document.getElementById('shareStudentName')?.value || '').trim();
+  const note = (document.getElementById('shareTutorNote')?.value || '').trim();
+  const greet = stu ? `${stu} 同学你好～` : '你好呀～';
+  const msg = `${greet}这是为你专属整理的【${title}】（共 ${STATE.cartOrder.length} 道近年高频精选真题）👇\n\n🔗 在线题单与考点速查：\n${url}\n\n${note ? '💡 温馨提示：' + note : ''}`;
+  navigator.clipboard.writeText(msg).then(() => toast('已复制微信发送话术（含链接），直接粘贴即可！'));
+}
+
+let SHARED_PACK_BACKUP = null;
+
+function initSharedPackFromUrl() {
+  const params = new URLSearchParams(location.search);
+  const packStr = params.get('pack');
+  if (!packStr) return;
+  const p1Set = new Set(DATA.p1.map(q => q.id));
+  const mcSet = new Set(DATA.mc.map(m => m.id));
+  const ids = packStr.split(',').map(s => s.trim()).filter(id => p1Set.has(id) || mcSet.has(id));
+  if (!ids.length) return;
+
+  const title = params.get('title') || '专属 HKDSE 数学冲星精选题单';
+  const student = params.get('student') || '';
+  const note = params.get('note') || '点击下方每道题可查看考点简述与 HKEAA 官方陷阱提示。';
+
+  SHARED_PACK_BACKUP = [...STATE.cartOrder];
+  STATE.cartOrder = ids;
+  STATE.cart = new Set(ids);
+  document.getElementById('cartBadge').textContent = ids.length;
+  document.getElementById('planCountText').textContent = ids.length;
+  if (document.getElementById('pdfTitle')) document.getElementById('pdfTitle').value = title;
+  if (student && document.getElementById('pdfStudentName')) document.getElementById('pdfStudentName').value = student;
+
+  const p1Cnt = ids.filter(id => p1Set.has(id)).length;
+  const mcCnt = ids.filter(id => mcSet.has(id)).length;
+  const banner = document.getElementById('sharedPackBanner');
+  banner.style.display = 'flex';
+  banner.innerHTML = `
+    <div>
+      <h3>🎁 ${student ? student + ' 的专属题单：' : ''}${title}</h3>
+      <p>共精选 <strong>${p1Cnt} 道 Paper 1 长问答</strong> + <strong>${mcCnt} 道杀手 MC</strong> ｜ 💡 ${note}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" style="background:#fff;color:#162E4D;" onclick="adoptSharedPack()">📥 保存到我的备课篮</button>
+      <button class="btn" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="exitSharedPack()">✕ 退出分享视图</button>
+    </div>
+  `;
+  switchTab('plan');
+  renderBank();
+  renderMCs();
+}
+
+function adoptSharedPack() {
+  saveCart();
+  SHARED_PACK_BACKUP = null;
+  document.getElementById('sharedPackBanner').style.display = 'none';
+  history.replaceState(null, '', location.pathname);
+  toast('已将该专属题单保存到你的本地备课篮！');
+}
+
+function exitSharedPack() {
+  if (SHARED_PACK_BACKUP) {
+    STATE.cartOrder = SHARED_PACK_BACKUP;
+    STATE.cart = new Set(SHARED_PACK_BACKUP);
+    SHARED_PACK_BACKUP = null;
+  }
+  document.getElementById('sharedPackBanner').style.display = 'none';
+  history.replaceState(null, '', location.pathname);
+  saveCart();
+  renderPlan();
+  renderBank();
+  renderMCs();
+  toast('已恢复你原本的备课清单');
+}
+
 // Boot
 initFilters();
 renderOverview();
@@ -1403,7 +2531,10 @@ renderMatrix();
 renderMCs();
 renderPitfalls();
 saveCart();
+syncExportBtnLabel();
+syncStudentDropdown();
 checkPdfEngine();
+initSharedPackFromUrl();
 </script>
 </body>
 </html>
