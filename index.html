@@ -621,6 +621,49 @@
     .quiz-vs-wrap { grid-template-columns: 1fr; }
   }
 
+  /* Subject Switcher, 7-Day Redo Alert & Science Studio */
+  .subject-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .subj-btn {
+    padding: 5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.10);
+    color: #E2E8F0; cursor: pointer; transition: all .15s;
+  }
+  .subj-btn:hover { background: rgba(255,255,255,0.20); color: #fff; }
+  .subj-btn.active { background: #fff; color: var(--navy); border-color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.18); }
+  .subj-btn.chem.active { color: #0F766E; }
+  .subj-btn.bio.active { color: #15803D; }
+
+  .redo-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: #FEE2E2; color: #B91C1C; border: 1.5px solid #FCA5A5;
+    cursor: pointer; animation: redoPulse 2s infinite;
+  }
+  @keyframes redoPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+    50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+  }
+  .due-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    background: #DC2626; color: #fff; margin-top: 3px; white-space: nowrap;
+  }
+  .taught-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    background: #E0F2FE; color: #0369A1; margin-top: 3px; white-space: nowrap;
+  }
+  .sci-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .sci-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+  }
+  .sci-kw {
+    background: #FFFBEB; border-left: 3px solid #D97706; padding: 7px 10px;
+    border-radius: 0 7px 7px 0; font-size: 12px; color: #78350F; line-height: 1.5;
+  }
+
   @media (max-width: 900px) {
     .diag-grid { grid-template-columns: 1fr; }
     .diag-kpi-row { grid-template-columns: repeat(2, 1fr); }
@@ -642,15 +685,24 @@
 <body>
 
 <header>
+  <div class="subject-bar no-print">
+    <span style="font-size:11.5px;color:#99F6E4;font-weight:700;letter-spacing:0.4px;">HKDSE 理科多学科工作台：</span>
+    <button class="subj-btn math active" data-subj="math" onclick="switchSubject('math')">📐 Mathematics 数学必修</button>
+    <button class="subj-btn chem" data-subj="chem" onclick="switchSubject('chem')">🧪 Chemistry 化学</button>
+    <button class="subj-btn bio" data-subj="bio" onclick="switchSubject('bio')">🧬 Biology 生物</button>
+    <span style="flex:1;"></span>
+    <button id="dueRedoPill" class="redo-pill" style="display:none;" onclick="jumpToDueRedo()">⏰ 7天到期错题：<span id="dueRedoCount">0</span></button>
+    <button class="subj-btn" onclick="openImportPaperModal()" style="border-color:#5EEAD4;color:#CCFBF1;">📥 导入 2026 / Mock 卷</button>
+  </div>
   <div class="header-top">
     <div class="brand">
-      <h1>HKDSE 数学必修 (Compulsory Part) 题型演变与备课看板 <span class="pill">2012–2025 官方全量</span></h1>
-      <p>基于 HKEAA 14 年官方 Paper 1 + Candidates' Performance (CP) 报告整理 · 专为「告别老题、直击近年新考法」设计</p>
+      <h1 id="brandTitle">HKDSE 数学必修 (Compulsory Part) 题型演变与备课看板 <span class="pill" id="brandBadge">2012–2025 官方全量</span></h1>
+      <p id="brandDesc">基于 HKEAA 14 年官方 Paper 1 + Candidates' Performance (CP) 报告整理 · 专为「告别老题、直击近年新考法」设计</p>
     </div>
-    <div class="header-actions">
+    <div class="header-actions" id="mathHeaderActions">
       <span id="engineStatusPill" class="pill" style="font-size:12px;padding:5px 11px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);border-radius:999px;color:#E2E8F0;">⚪ 检测 PDF 引擎...</span>
       <button class="cart-btn" onclick="switchTab('plan')">
-        🎄 我的圣诞备课清单 <span class="cart-count" id="cartBadge">0</span>
+        🎄 我的备课清单 <span class="cart-count" id="cartBadge">0</span>
       </button>
     </div>
   </div>
@@ -777,7 +829,11 @@
         <button class="chip" data-sec="A(2)">Section A(2)</button>
         <button class="chip" data-sec="A(1)">Section A(1)</button>
       </div>
+      <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#334155;cursor:pointer;padding:4px 8px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:7px;">
+        <input type="checkbox" id="hideTaughtToggle" onchange="renderBank()"> 🙈 隐藏当前学生已讲过
+      </label>
       <button class="btn btn-outline" onclick="resetBankFilters()">重置</button>
+      <button class="btn btn-teal" style="padding:7px 11px;font-size:12.5px;" onclick="openImportPaperModal()">📥 导入2026/Mock</button>
     </div>
 
     <div class="result-bar">
@@ -854,6 +910,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
           <button class="btn btn-teal" onclick="loadRecommendedPack()">✨ 一键载入「圣诞2节课冲星推荐题单」</button>
           <button class="btn btn-primary" onclick="openShareLinkModal()">🔗 生成专属分享链接</button>
+          <button class="btn btn-outline" style="border-color:#0284C7;color:#0369A1;" onclick="logCurrentCartAsTaught()">📝 记为今日已讲（防讲重）</button>
           <button class="btn btn-outline" onclick="copyPlanText()">📋 复制纯文本题单</button>
           <button class="btn btn-outline" onclick="window.print()">🖨️ 打印清单</button>
           <button class="btn btn-danger" onclick="clearPlan()">清空</button>
@@ -945,6 +1002,28 @@
 
   <!-- TAB 6: STUDENT DIAGNOSIS & PARENT REPORT -->
   <section id="tab-diag" class="tab-panel">
+    <!-- MULTI-STUDENT OVERVIEW & 7-DAY REDO REMINDER CENTER -->
+    <div class="card" id="dueRedoSection">
+      <div class="card-title">
+        <span>👥 多学生进度总览 & ⏰ 错题隔 7 天自动标红重做提醒</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label style="font-size:12px;color:#475569;display:inline-flex;align-items:center;gap:5px;">
+            提醒间隔：
+            <select id="redoDaysSelect" onchange="changeRedoDays(this.value)" style="padding:4px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;background:#fff;">
+              <option value="3">隔 3 天提醒</option>
+              <option value="7" selected>隔 7 天提醒（艾宾浩斯推荐）</option>
+              <option value="14">隔 14 天提醒</option>
+            </select>
+          </label>
+          <button class="btn btn-danger" id="packDueBtn" onclick="packDueRedoToCart()" style="font-size:12.5px;padding:6px 12px;">📦 一键打包到期错题进入今日复习讲义</button>
+        </div>
+      </div>
+      <div class="card-sub">同时带 3–5 位学生时，一眼对比每位同学的已讲进度、冲星准备度与到期错题，彻底告别「搞混谁讲过哪道题」；标记为 ⚠️/❌ 的错题满 7 天自动标红提醒重做！</div>
+      <div id="multiStudentTableWrap" class="table-wrap" style="box-shadow:none;margin-bottom:14px;"></div>
+      <div id="dueRedoListBox"></div>
+      <div id="taughtHistoryBox" style="margin-top:12px;"></div>
+    </div>
+
     <div class="card">
       <div class="card-title">
         <span>📈 学生能力诊断档案（本地自动保存）</span>
@@ -1032,6 +1111,9 @@
       <div id="parentReportPreview" class="report-box"></div>
     </div>
   </section>
+
+  <!-- SCIENCE MULTI-SUBJECT WORKSPACE (CHEMISTRY / BIOLOGY) -->
+  <section id="scienceWorkspace" style="display:none;"></section>
 </main>
 
 <!-- DETAIL MODAL -->
@@ -1173,6 +1255,7 @@ async function exportHandoutPdf() {
     include_cp_tips: document.getElementById('optCpTips').checked,
     layout_mode,
     workspace_pt,
+    custom_meta: getCustomMetaForExport(),
   };
 
   btn.disabled = true;
@@ -1375,7 +1458,11 @@ function renderBank() {
   const tp = document.getElementById('qTopic').value;
   const lv = document.getElementById('qLevel').value;
 
+  const hideTaught = !!document.getElementById('hideTaughtToggle')?.checked;
+  const taughtSet = getActiveTaughtSet();
+
   const list = DATA.p1.filter(q => {
+    if (hideTaught && taughtSet.has(q.id)) return false;
     if (STATE.era !== 'all' && q.era !== STATE.era) return false;
     if (STATE.sec !== 'all' && q.section !== STATE.sec) return false;
     if (yr && String(q.year) !== yr) return false;
@@ -1403,11 +1490,15 @@ function renderBank() {
     const secCls = q.section === 'B' ? 'b-sec-B' : (q.section === 'A(2)' ? 'b-sec-A2' : 'b-sec-A1');
     const lvCls = 'b-' + q.level;
     const inCart = STATE.cart.has(q.id);
+    const dueDays = getQuestionDueDays(q.id);
+    const isTaught = taughtSet.has(q.id);
     return `
       <tr>
         <td>
           <strong>${q.year}</strong><br>
-          <span class="badge ${q.era === 'recent' ? 'b-recent' : 'b-early'}" style="margin-top:3px;">${q.era === 'recent' ? '近年' : '早期'}</span>
+          <span class="badge ${q.custom ? 'b-sec-B' : (q.era === 'recent' ? 'b-recent' : 'b-early')}" style="margin-top:3px;">${q.custom ? '新卷/Mock' : (q.era === 'recent' ? '近年' : '早期')}</span>
+          ${isTaught ? '<br><span class="taught-badge">📝 已讲</span>' : ''}
+          ${dueDays !== null ? `<br><span class="due-badge">⏰ 隔${dueDays}天重做</span>` : ''}
         </td>
         <td><strong>Q${q.q}</strong></td>
         <td><span class="badge ${secCls}">${q.section}</span></td>
@@ -1739,25 +1830,134 @@ let STUDENTS_STORE = loadStudentsStore();
 function loadStudentsStore() {
   try {
     const raw = JSON.parse(localStorage.getItem(STUDENTS_KEY) || 'null');
-    if (raw && raw.profiles && Object.keys(raw.profiles).length) return raw;
+    if (raw && raw.profiles && Object.keys(raw.profiles).length) {
+      if (!raw.redoDays) raw.redoDays = 7;
+      Object.values(raw.profiles).forEach(p => {
+        if (!p.marks) p.marks = {};
+        if (!p.markTimes) p.markTimes = {};
+        if (!p.taughtLog) p.taughtLog = [];
+        if (!p.sciMarks) p.sciMarks = {};
+        if (!p.sciMarkTimes) p.sciMarkTimes = {};
+      });
+      return raw;
+    }
   } catch (e) {}
   return {
     activeId: 'stu_default',
+    redoDays: 7,
     profiles: {
-      stu_default: { id: 'stu_default', name: '冲5**学员', target: '5**', marks: {} }
+      stu_default: { id: 'stu_default', name: '冲5**学员', target: '5**', marks: {}, markTimes: {}, taughtLog: [], sciMarks: {}, sciMarkTimes: {} }
     }
   };
 }
 
 function saveStudentsStore() {
   localStorage.setItem(STUDENTS_KEY, JSON.stringify(STUDENTS_STORE));
+  updateDueRedoHeaderPill();
 }
 
 function getActiveStudent() {
   if (!STUDENTS_STORE.profiles[STUDENTS_STORE.activeId]) {
     STUDENTS_STORE.activeId = Object.keys(STUDENTS_STORE.profiles)[0];
   }
-  return STUDENTS_STORE.profiles[STUDENTS_STORE.activeId];
+  const p = STUDENTS_STORE.profiles[STUDENTS_STORE.activeId];
+  if (!p.markTimes) p.markTimes = {};
+  if (!p.taughtLog) p.taughtLog = [];
+  if (!p.sciMarks) p.sciMarks = {};
+  if (!p.sciMarkTimes) p.sciMarkTimes = {};
+  return p;
+}
+
+function getActiveTaughtSet(stu = getActiveStudent()) {
+  const s = new Set();
+  (stu.taughtLog || []).forEach(entry => (entry.ids || []).forEach(id => s.add(id)));
+  return s;
+}
+
+function getQuestionDueDays(id, stu = getActiveStudent()) {
+  const st = stu.marks?.[id];
+  if (st !== 'pitfall' && st !== 'stuck') return null;
+  const ts = stu.markTimes?.[id];
+  if (!ts) return null;
+  const days = Math.floor((Date.now() - ts) / 86400000);
+  const threshold = Number(STUDENTS_STORE.redoDays || 7);
+  return days >= threshold ? days : null;
+}
+
+function getDueReviewItems(stu = getActiveStudent()) {
+  const p1Map = Object.fromEntries(DATA.p1.map(q => [q.id, q]));
+  const mcMap = Object.fromEntries(DATA.mc.map(m => [m.id, m]));
+  const due = [];
+  Object.entries(stu.marks || {}).forEach(([id, st]) => {
+    const days = getQuestionDueDays(id, stu);
+    if (days !== null && (p1Map[id] || mcMap[id])) {
+      due.push({ id, st, days, item: p1Map[id] || mcMap[id], isP1: !!p1Map[id] });
+    }
+  });
+  return due.sort((a, b) => b.days - a.days);
+}
+
+function updateDueRedoHeaderPill() {
+  const pill = document.getElementById('dueRedoPill');
+  const cntEl = document.getElementById('dueRedoCount');
+  if (!pill || !cntEl) return;
+  let totalDue = 0;
+  Object.values(STUDENTS_STORE.profiles).forEach(p => {
+    totalDue += getDueReviewItems(p).length;
+  });
+  if (totalDue > 0) {
+    cntEl.textContent = totalDue;
+    pill.style.display = 'inline-flex';
+  } else {
+    pill.style.display = 'none';
+  }
+}
+
+function jumpToDueRedo() {
+  switchSubject('math');
+  switchTab('diag');
+  const sec = document.getElementById('dueRedoSection');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function changeRedoDays(v) {
+  STUDENTS_STORE.redoDays = parseInt(v, 10) || 7;
+  saveStudentsStore();
+  renderDiagnosis();
+  renderBank();
+  renderMCs();
+  toast(`已将错题自动标红提醒间隔调整为：隔 ${STUDENTS_STORE.redoDays} 天`);
+}
+
+function logCurrentCartAsTaught() {
+  if (!STATE.cartOrder.length) { toast('备课清单为空，请先选好今天讲的题'); return; }
+  const stu = getActiveStudent();
+  const title = (document.getElementById('pdfTitle')?.value || 'HKDSE 数学冲刺课').trim();
+  const today = new Date().toISOString().slice(0, 10);
+  stu.taughtLog.unshift({ date: today, title, ids: [...STATE.cartOrder] });
+  if (stu.taughtLog.length > 40) stu.taughtLog = stu.taughtLog.slice(0, 40);
+  saveStudentsStore();
+  renderBank();
+  if (document.getElementById('tab-diag')?.classList.contains('active')) renderDiagnosis();
+  toast(`已记录「${stu.name}」于 ${today} 讲过这 ${STATE.cartOrder.length} 题（题库已自动打「📝 已讲」标记）！`);
+}
+
+function packDueRedoToCart() {
+  const stu = getActiveStudent();
+  const due = getDueReviewItems(stu);
+  if (!due.length) { toast(`「${stu.name}」目前没有满 ${STUDENTS_STORE.redoDays || 7} 天到期的错题！`); return; }
+  let added = 0;
+  due.forEach(d => {
+    if (!STATE.cart.has(d.id)) {
+      STATE.cart.add(d.id);
+      if (!STATE.cartOrder.includes(d.id)) STATE.cartOrder.push(d.id);
+      added++;
+    }
+  });
+  saveCart();
+  if (document.getElementById('pdfTitle')) document.getElementById('pdfTitle').value = `${stu.name} 错题 7 天重做巩固专练`;
+  switchTab('plan');
+  toast(`已将 ${due.length} 道到期错题打包进讲义篮（新增 ${added} 题），可直接一键出 PDF 重练！`);
 }
 
 function getQuestionMastery(id) {
@@ -1774,8 +1974,13 @@ function cycleMastery(id) {
   const stu = getActiveStudent();
   const cur = stu.marks[id] || 'unseen';
   const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
-  if (next === 'unseen') delete stu.marks[id];
-  else stu.marks[id] = next;
+  if (next === 'unseen') {
+    delete stu.marks[id];
+    delete stu.markTimes[id];
+  } else {
+    stu.marks[id] = next;
+    stu.markTimes[id] = Date.now();
+  }
   saveStudentsStore();
   renderBank();
   renderMCs();
@@ -1785,8 +1990,13 @@ function cycleMastery(id) {
 
 function setMasteryDirect(id, status) {
   const stu = getActiveStudent();
-  if (status === 'unseen') delete stu.marks[id];
-  else stu.marks[id] = status;
+  if (status === 'unseen') {
+    delete stu.marks[id];
+    delete stu.markTimes[id];
+  } else {
+    stu.marks[id] = status;
+    stu.markTimes[id] = Date.now();
+  }
   saveStudentsStore();
   renderDiagnosis();
   renderBank();
@@ -1825,7 +2035,7 @@ function addNewStudent() {
   const name = prompt('请输入新学员姓名或昵称（如：Chloe、中六理科生A）：');
   if (!name || !name.trim()) return;
   const id = 'stu_' + Date.now();
-  STUDENTS_STORE.profiles[id] = { id, name: name.trim(), target: '5**', marks: {} };
+  STUDENTS_STORE.profiles[id] = { id, name: name.trim(), target: '5**', marks: {}, markTimes: {}, taughtLog: [], sciMarks: {}, sciMarkTimes: {} };
   STUDENTS_STORE.activeId = id;
   saveStudentsStore();
   const pdfStu = document.getElementById('pdfStudentName');
@@ -1876,7 +2086,8 @@ function clearActiveMarks() {
 function batchTagCart(status) {
   if (!STATE.cartOrder.length) { toast('当前备课清单为空，请先选课或一键载入推荐题单'); return; }
   const stu = getActiveStudent();
-  STATE.cartOrder.forEach(id => { stu.marks[id] = status; });
+  const now = Date.now();
+  STATE.cartOrder.forEach(id => { stu.marks[id] = status; stu.markTimes[id] = now; });
   saveStudentsStore();
   renderDiagnosis();
   renderBank();
@@ -1887,6 +2098,8 @@ function batchTagCart(status) {
 
 function loadDemoDiagnosis() {
   const stu = getActiveStudent();
+  const now = Date.now();
+  const dayMs = 86400000;
   const demo = {
     'P1-2025-Q18': 'mastered', 'P1-2025-Q19': 'pitfall',  'P1-2024-Q17': 'mastered',
     'P1-2024-Q18': 'stuck',    'P1-2024-Q19': 'pitfall',  'P1-2025-Q16': 'mastered',
@@ -1896,13 +2109,28 @@ function loadDemoDiagnosis() {
     'P2-2025-Q34': 'pitfall',  'P2-2025-Q36': 'mastered', 'P2-2024-Q41': 'stuck',
     'P2-2023-Q39': 'mastered', 'P2-2023-Q35': 'pitfall',
   };
-  Object.assign(stu.marks, demo);
+  Object.entries(demo).forEach(([id, st]) => {
+    stu.marks[id] = st;
+    // Backdate 4 mistake items by 8-11 days so 7-day spaced-repetition red alert lights up immediately!
+    if (['P1-2024-Q18', 'P1-2023-Q18', 'P2-2024-Q41', 'P1-2025-Q19'].includes(id)) {
+      stu.markTimes[id] = now - (id === 'P1-2023-Q18' ? 11 : 8) * dayMs;
+    } else {
+      stu.markTimes[id] = now - 2 * dayMs;
+    }
+  });
+  if (!stu.taughtLog.length) {
+    stu.taughtLog.push({
+      date: new Date(now - 8 * dayMs).toISOString().slice(0, 10),
+      title: '圣诞冲刺第 1 节（圆与四心 + 3D 三角）',
+      ids: ['P1-2025-Q18', 'P1-2025-Q19', 'P1-2024-Q18', 'P2-2024-Q41']
+    });
+  }
   saveStudentsStore();
   renderDiagnosis();
   renderBank();
   renderMCs();
   renderPlan();
-  toast('已载入 20 道示例诊断数据，雷达图与家长报告已实时生成！');
+  toast('已载入 20 道示例诊断数据（含 4 道满 7 天到期错题红标提醒）！');
 }
 
 function exportStudentsBackup() {
@@ -2080,8 +2308,80 @@ function drawRadarOnCanvas(ctx, cx, cy, R, pillarStats) {
   }
 }
 
+function renderMultiStudentAndDueRedo() {
+  const selDays = document.getElementById('redoDaysSelect');
+  if (selDays) selDays.value = String(STUDENTS_STORE.redoDays || 7);
+
+  const active = getActiveStudent();
+  const tblWrap = document.getElementById('multiStudentTableWrap');
+  if (tblWrap) {
+    const profiles = Object.values(STUDENTS_STORE.profiles);
+    tblWrap.innerHTML = `<table>
+      <thead><tr>
+        <th>学员姓名</th><th>目标</th><th>已讲课节 / 题数</th><th>✅ 已掌握</th><th>⚠️ 易踩坑</th><th>❌ 薄弱</th><th>⏰ 满${STUDENTS_STORE.redoDays||7}天到期错题</th><th>理科(化/生)标记</th><th>操作</th>
+      </tr></thead><tbody>` + profiles.map(p => {
+        const vals = Object.values(p.marks || {});
+        const cM = vals.filter(v => v === 'mastered').length;
+        const cP = vals.filter(v => v === 'pitfall').length;
+        const cS = vals.filter(v => v === 'stuck').length;
+        const dueCnt = getDueReviewItems(p).length;
+        const tSet = getActiveTaughtSet(p);
+        const sciCnt = Object.keys(p.sciMarks || {}).length;
+        const isAct = p.id === active.id;
+        return `<tr style="${isAct ? 'background:#F0FDFA;' : ''}">
+          <td><strong>${p.name}</strong> ${isAct ? '<span class="badge b-recent">当前</span>' : ''}</td>
+          <td><strong>${p.target || '5**'}</strong></td>
+          <td>${(p.taughtLog||[]).length} 节 / <strong>${tSet.size}</strong> 题</td>
+          <td style="color:#15803D;font-weight:700;">${cM}</td>
+          <td style="color:#D97706;font-weight:700;">${cP}</td>
+          <td style="color:#DC2626;font-weight:700;">${cS}</td>
+          <td>${dueCnt ? `<span class="due-badge">⏰ ${dueCnt} 题到期</span>` : '<span style="color:#94A3B8;font-size:12px;">暂无到期</span>'}</td>
+          <td style="font-size:12px;color:#475569;">${sciCnt} 项</td>
+          <td>${isAct ? '<span style="font-size:12px;color:#0F766E;font-weight:700;">已选中</span>' : `<button class="add-btn" onclick="switchStudent('${p.id}')">切换查看</button>`}</td>
+        </tr>`;
+      }).join('') + `</tbody></table>`;
+  }
+
+  const due = getDueReviewItems(active);
+  const dueBox = document.getElementById('dueRedoListBox');
+  if (dueBox) {
+    if (!due.length) {
+      dueBox.innerHTML = `<div style="padding:10px 14px;border-radius:9px;background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;font-size:12.5px;">
+        ✅ <strong>${active.name}</strong> 目前没有满 ${STUDENTS_STORE.redoDays || 7} 天未重做的错题！所有 ⚠️/❌ 标记会在满 ${STUDENTS_STORE.redoDays || 7} 天后自动标红出现在这里。
+      </div>`;
+    } else {
+      dueBox.innerHTML = `<div style="padding:12px 14px;border-radius:10px;background:#FEF2F2;border:1.5px solid #FCA5A5;">
+        <div style="font-size:13.5px;font-weight:800;color:#991B1B;margin-bottom:8px;">⏰ ${active.name} 有 ${due.length} 道错题已满 ${STUDENTS_STORE.redoDays || 7} 天，建议本节课优先重做排雷：</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:8px;">
+          ${due.map(d => `<div style="background:#fff;border:1px solid #FECACA;border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-weight:700;font-size:12.5px;color:#1E293B;">${d.item.year} ${d.isP1 ? 'P1 Q'+d.item.q : 'P2 Q'+d.item.q} · ${d.item.topic_cn}</div>
+              <div style="font-size:11px;color:#B91C1C;margin-top:2px;">${MASTERY_META[d.st].label} · 已隔 <strong>${d.days} 天</strong></div>
+            </div>
+            <button class="mastery-btn m-mastered" onclick="setMasteryDirect('${d.id}','mastered')" title="重做通过后标记为已掌握">✓ 已攻克</button>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }
+  }
+
+  const histBox = document.getElementById('taughtHistoryBox');
+  if (histBox) {
+    const logs = active.taughtLog || [];
+    if (!logs.length) {
+      histBox.innerHTML = `<div style="font-size:12px;color:#64748B;">📝 提示：上完课在「备课清单」点一下 <strong>「记为今日已讲（防讲重）」</strong>，系统就会为 <strong>${active.name}</strong> 记录授课档案，后续选题可一键隐藏已讲题目。</div>`;
+    } else {
+      histBox.innerHTML = `<div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px;">📝 ${active.name} 的近期授课防重记录（最近 ${Math.min(logs.length, 5)} 节）：</div>`
+        + logs.slice(0, 5).map(l => `<div style="font-size:12px;color:#475569;padding:5px 10px;background:#F8FAFC;border-left:3px solid #0284C7;border-radius:0 6px 6px 0;margin-bottom:5px;">
+          <strong>${l.date}</strong> · ${l.title}（共 ${l.ids.length} 题：${l.ids.slice(0,6).join(', ')}${l.ids.length>6?'…':''}）
+        </div>`).join('');
+    }
+  }
+}
+
 function renderDiagnosis() {
   syncStudentDropdown();
+  renderMultiStudentAndDueRedo();
   const d = computeDiagnosisStats();
 
   // Badge & KPIs
@@ -3034,6 +3334,7 @@ function renderQuizResult() {
 
 function syncQuizToDiagnosis() {
   const stu = getActiveStudent();
+  const now = Date.now();
   MC_QUIZ.items.forEach(m => {
     const userAns = MC_QUIZ.answers[m.id] || '';
     const key = MC_KEYS[m.id];
@@ -3041,6 +3342,7 @@ function syncQuizToDiagnosis() {
     if (userAns === key) stu.marks[m.id] = 'mastered';
     else if (trapLetter && userAns === trapLetter) stu.marks[m.id] = 'pitfall';
     else stu.marks[m.id] = 'stuck';
+    stu.markTimes[m.id] = now;
   });
   saveStudentsStore();
   renderMCs();
@@ -3066,8 +3368,458 @@ function addQuizWrongToCart() {
   toast(added ? `已将本次 ${added} 道错题加入备课讲义篮！` : '本次没有新增错题（全对或已在篮中）！');
 }
 
+// =========================================================================
+// FEATURE 6: 2026 / SCHOOL MOCK PAPER ONE-CLICK IMPORTER
+// =========================================================================
+const CUSTOM_PAPERS_KEY = 'hkdse_custom_papers_v1';
+let CUSTOM_PAPERS = loadCustomPapers();
+
+function loadCustomPapers() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(CUSTOM_PAPERS_KEY) || '[]');
+    if (Array.isArray(arr)) return arr;
+  } catch (e) {}
+  return [];
+}
+
+function saveCustomPapers() {
+  localStorage.setItem(CUSTOM_PAPERS_KEY, JSON.stringify(CUSTOM_PAPERS));
+}
+
+function mergeCustomPapersIntoData() {
+  const existing = new Set(DATA.p1.map(q => q.id));
+  CUSTOM_PAPERS.forEach(item => {
+    if (!existing.has(item.id)) {
+      DATA.p1.unshift(item);
+      existing.add(item.id);
+    }
+  });
+  refreshYearDropdown();
+}
+
+function refreshYearDropdown() {
+  const ySel = document.getElementById('qYear');
+  if (!ySel) return;
+  const curVal = ySel.value;
+  const customYears = [...new Set(CUSTOM_PAPERS.map(x => String(x.year)))];
+  let html = `<option value="">全部年份 (12-25${customYears.length ? ' + 新卷/Mock' : ''})</option>`;
+  customYears.forEach(y => { html += `<option value="${y}">${y}（自定义/新卷）</option>`; });
+  for (let y = 2025; y >= 2012; y--) html += `<option value="${y}">${y} 年</option>`;
+  ySel.innerHTML = html;
+  ySel.value = curVal;
+}
+
+function getCustomMetaForExport() {
+  const p1 = {};
+  CUSTOM_PAPERS.forEach(item => { p1[item.id] = item; });
+  return { p1, mc: {} };
+}
+
+async function openImportPaperModal() {
+  const topicOpts = DATA.topics.map(t => `<option value="${t.en}">${t.cn}</option>`).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <h3 style="font-size:17.5px;color:var(--navy);margin-bottom:6px;">📥 一键导入「2026 新卷 / 校内 Mock 卷」</h3>
+    <p style="font-size:12.5px;color:#475569;margin-bottom:14px;">支持两种方式：① 本地自动扫描新卷 PDF 文件夹（自动建裁切坐标索引）；② 线上/离线手动录入单题或批量 JSON（自动并入题库、讲义篮与学生诊断系统）。</p>
+
+    <div style="background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <strong style="font-size:13.5px;color:#0F766E;">① 本地 PDF 新卷文件夹自动扫描建索引（需启动本地 .bat 引擎）</strong>
+        <button class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="scanLocalFoldersInModal()">🔄 刷新扫描本地文件夹</button>
+      </div>
+      <div id="localFoldersBox" style="font-size:12px;color:#475569;">正在检测本地文件夹...</div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input id="importFolderInput" type="text" placeholder="输入文件夹名（如：2026 或 Mock2026）" style="flex:1;padding:6px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:12.5px;">
+        <button class="btn btn-teal" style="padding:6px 14px;font-size:12.5px;" onclick="triggerLocalFolderImport()">⚡ 自动识别并导入</button>
+      </div>
+    </div>
+
+    <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:12px 14px;margin-bottom:12px;">
+      <strong style="font-size:13.5px;color:var(--navy);display:block;margin-bottom:8px;">② 手动录入 2026 / 校内 Mock 单题（Vercel 线上 & 离线均可用）</strong>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px;">
+        <input id="cpYear" type="text" value="2026" placeholder="试卷/年份 如 2026 或 Mock1" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+        <input id="cpQ" type="number" value="19" min="1" max="30" placeholder="题号" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+        <select id="cpSec" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;background:#fff;">
+          <option value="B">Section B</option><option value="A(2)">Section A(2)</option><option value="A(1)">Section A(1)</option>
+        </select>
+        <input id="cpMarks" type="number" value="12" min="1" max="20" placeholder="分值" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <select id="cpTopic" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;background:#fff;">${topicOpts}</select>
+        <input id="cpSub" type="text" placeholder="细分考点（如：切线+外接圆半径）" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+      </div>
+      <input id="cpBrief" type="text" placeholder="题干简述（如：已知圆过两点且与L相切，求四心与面积比）" style="width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;margin-bottom:8px;">
+      <input id="cpTrap" type="text" placeholder="易错点 / 讲评提醒（选填）" style="width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:#64748B;">当前已保存自定义新卷/Mock 题：<strong>${CUSTOM_PAPERS.length}</strong> 题</span>
+        <div style="display:flex;gap:6px;">
+          ${CUSTOM_PAPERS.length ? `<button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="clearCustomPapers()">清空自定义题</button>` : ''}
+          <button class="btn btn-primary" style="padding:6px 14px;font-size:12.5px;" onclick="addManualCustomQuestion()">+ 录入并加入题库</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+  scanLocalFoldersInModal();
+}
+
+async function scanLocalFoldersInModal() {
+  const box = document.getElementById('localFoldersBox');
+  if (!box) return;
+  if (!STATE.engineReady) {
+    box.innerHTML = '💡 当前未连接本地 PDF 引擎。将新卷放入目录（如 <code>2026/2026 P1.pdf</code>）并双击启动 <code>.bat</code> 后即可一键自动扫描裁切！';
+    return;
+  }
+  try {
+    const r = await fetch(API_BASE + '/api/list-folders');
+    const j = await r.json();
+    if (!j.ok) throw new Error('读取失败');
+    const unindexed = j.folders.filter(f => !f.indexed);
+    const indexedExtra = j.folders.filter(f => f.indexed && Number(f.name) > 2025 || (f.indexed && isNaN(Number(f.name))));
+    let html = `已检测到 <strong>${j.folders.length}</strong> 个含 PDF 的试卷文件夹。`;
+    if (unindexed.length) {
+      html += `<div style="margin-top:6px;color:#B45309;font-weight:700;">✨ 发现未导入的新卷文件夹：`
+        + unindexed.map(f => `<button class="add-btn" style="margin-left:5px;border-color:#0F766E;color:#0F766E;" onclick="document.getElementById('importFolderInput').value='${f.name}';triggerLocalFolderImport();">⚡ 导入 ${f.name} (${f.pdf_count} PDF)</button>`).join('')
+        + `</div>`;
+    } else {
+      html += ` 暂无未索引新文件夹（放入 <code>2026/</code> 或 <code>Mock2026/</code> 后点刷新即可）。`;
+    }
+    if (indexedExtra.length) {
+      html += `<div style="margin-top:4px;color:#15803D;">已导入新卷：${indexedExtra.map(f => `${f.name} (P1:${f.p1}, P2:${f.p2}, MS:${f.ms})`).join('、')}</div>`;
+    }
+    box.innerHTML = html;
+  } catch (e) {
+    box.textContent = '无法连接本地扫描接口：' + e.message;
+  }
+}
+
+async function triggerLocalFolderImport() {
+  const folder = (document.getElementById('importFolderInput')?.value || '').trim();
+  if (!folder) { toast('请先输入文件夹名称（如 2026 或 Mock2026）'); return; }
+  if (!STATE.engineReady) { toast('请先双击本地 .bat 启动 PDF 引擎'); return; }
+  const box = document.getElementById('localFoldersBox');
+  if (box) box.textContent = `⏳ 正在自动解析 ${folder}/ 内的 PDF 题目坐标与去横线边界...`;
+  try {
+    const r = await fetch(API_BASE + '/api/import-paper', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folder }),
+    });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || '导入失败');
+    // Automatically add skeleton metadata entries for newly indexed P1 questions so they show up in Bank & PDF export immediately
+    let newAdded = 0;
+    (j.p1_questions || []).forEach(qnum => {
+      const qid = `P1-${folder}-Q${qnum}`;
+      if (!DATA.p1.some(x => x.id === qid)) {
+        const sec = qnum >= 15 ? 'B' : (qnum >= 10 ? 'A(2)' : 'A(1)');
+        const item = {
+          id: qid, year: isNaN(Number(folder)) ? folder : Number(folder), era: 'recent', q: qnum,
+          section: sec, marks: qnum >= 18 ? 10 : (qnum >= 15 ? 6 : 5),
+          topic_en: 'Equations of Circles & Four Centres', topic_cn: '新卷/Mock 待分类专题',
+          subtopics: `${folder} 自动导入原卷第 ${qnum} 题`, brief: `已建立原版 PDF 裁切坐标（可直接勾选生成双版/iPad PDF 讲义）`,
+          cp_rating: 'New / Mock', cp_mistakes: '待课后补充易错点', level: 'fair', custom: true,
+        };
+        CUSTOM_PAPERS.unshift(item);
+        newAdded++;
+      }
+    });
+    saveCustomPapers();
+    mergeCustomPapersIntoData();
+    renderBank();
+    checkPdfEngine();
+    toast(`✅ 成功导入 ${folder}（P1: ${j.p1_count}题 · P2: ${j.p2_count}题 · MS: ${j.ms_count}题）！`);
+    scanLocalFoldersInModal();
+  } catch (e) {
+    if (box) box.innerHTML = `<span style="color:#B91C1C;">❌ 导入出错：${e.message}</span>`;
+  }
+}
+
+function addManualCustomQuestion() {
+  const yrRaw = (document.getElementById('cpYear')?.value || '2026').trim();
+  const qnum = parseInt(document.getElementById('cpQ')?.value || '1', 10);
+  const sec = document.getElementById('cpSec')?.value || 'B';
+  const marks = parseInt(document.getElementById('cpMarks')?.value || '8', 10);
+  const topicEn = document.getElementById('cpTopic')?.value || DATA.topics[0].en;
+  const topicObj = DATA.topics.find(t => t.en === topicEn) || DATA.topics[0];
+  const sub = (document.getElementById('cpSub')?.value || '新卷综合考点').trim();
+  const brief = (document.getElementById('cpBrief')?.value || '').trim();
+  const trap = (document.getElementById('cpTrap')?.value || '注意审题与限制条件').trim();
+  if (!brief) { toast('请填写题干简述'); return; }
+
+  const id = `P1-${yrRaw}-Q${qnum}`;
+  const item = {
+    id, year: isNaN(Number(yrRaw)) ? yrRaw : Number(yrRaw), era: 'recent', q: qnum,
+    section: sec, marks, topic_en: topicObj.en, topic_cn: topicObj.cn,
+    subtopics: sub, brief, cp_rating: 'New / Mock', cp_mistakes: trap, level: 'fair', custom: true,
+  };
+  CUSTOM_PAPERS = CUSTOM_PAPERS.filter(x => x.id !== id);
+  CUSTOM_PAPERS.unshift(item);
+  DATA.p1 = DATA.p1.filter(x => x.id !== id);
+  saveCustomPapers();
+  mergeCustomPapersIntoData();
+  renderBank();
+  toast(`已成功录入 ${yrRaw} P1 Q${qnum} 到题库！`);
+  openImportPaperModal();
+}
+
+function clearCustomPapers() {
+  if (!confirm('确定清空所有自定义录入的 2026 / Mock 题目吗？（不会影响原版 2012–2025 数据）')) return;
+  const ids = new Set(CUSTOM_PAPERS.map(x => x.id));
+  DATA.p1 = DATA.p1.filter(x => !ids.has(x.id));
+  CUSTOM_PAPERS = [];
+  saveCustomPapers();
+  refreshYearDropdown();
+  renderBank();
+  toast('已清空自定义题目');
+  openImportPaperModal();
+}
+
+// =========================================================================
+// FEATURE 7: HKDSE SCIENCE MULTI-SUBJECT SWITCHER (CHEMISTRY & BIOLOGY STUDIO)
+// =========================================================================
+const SCIENCE_DB = {
+  chem: {
+    name: 'HKDSE 化学 (Chemistry) 冲星备课工作台',
+    badge: '12 大必修 + 3 选修 · HKEAA 得分关键词库',
+    desc: '与数学共享同一学员诊断档案 · 聚焦 2020–2025 高频实验设计、方程式与考评局扣分关键词',
+    accent: '#0F766E',
+    topics: [
+      { id: 'C1', code: 'Topic I–III', cn: '地球、微观世界与金属', weight: '中高频 (Paper 1A+1B)', trend: '近年爱考晶体结构导电性对比 + 金属腐蚀防锈（牺牲阳极保护）', kw: '必须写明「delocalised electrons / mobile ions」；离子键不能写成 intermolecular forces！' },
+      { id: 'C2', code: 'Topic IV', cn: '酸和盐基与容量分析 (Acids, Bases & Titration)', weight: '极高频 · 必考大题', trend: '近年压轴常考反滴定 (Back Titration) + 弱酸/强酸 pH 与稀释实验误差分析', kw: '写明「concordant titres (相差 ≤0.1 cm³)」；用标准溶液润洗移液管/滴定管，锥形瓶只能用蒸馏水洗！' },
+      { id: 'C3', code: 'Topic V & XI', cn: '化石燃料、有机合成与官能团转化 (Organic Synthesis)', weight: '极高频 · 5**分水岭', trend: '2021–2025 年年必考多步有机合成路线设计 + 立体异构 (cis-trans / enantiomers)', kw: '标明试剂与条件（如 K₂Cr₂O₇(aq)/H⁺(aq), heat under reflux；NaBH₄/LiAlH₄）；手性碳必须画 3D 楔形镜面对称图！' },
+      { id: 'C4', code: 'Topic VII', cn: '氧化还原、化学电池与电解 (Redox & Electrolysis)', weight: '极高频 · 必考大题', trend: '近年极爱考新型燃料电池 / 二次电池半方程 + 浓稀溶液优先放电对比', kw: '电极必须区分 anode (oxidation) / cathode (reduction)；电解浓 NaCl(aq) 写「concentration effect」优先放电生成 Cl₂！' },
+      { id: 'C5', code: 'Topic VIII', cn: '化学反应与能量 (Enthalpy & Hess\'s Law)', weight: '高频 · 计算易错', trend: '盖斯定律能量循环图 + 量热计热损失误差分析（为什么实测 ΔH 偏小）', kw: '标准生成焓 ΔH_f° 定义必须强调「1 mole of compound」「constituent elements in standard states」；ΔH 必须带正负号与单位 kJ mol⁻¹！' },
+      { id: 'C6', code: 'Topic IX–X', cn: '反应速率与化学平衡 (Rate & Equilibrium Kc)', weight: '极高频 · 压轴常客', trend: '2022–2025 频繁把速率图像、碰撞理论与 Kc / 勒夏特列原理结合考查', kw: '温度升高必须写「larger fraction of molecules with KE ≥ E_a → higher frequency of effective collisions」；Kc 只随温度改变！' },
+      { id: 'C7', code: 'Topic XII', cn: '化学世界中的规律 (Periodicity & Transition Metals)', weight: '中高频', trend: '第三周期氧化物酸碱性（尤其 Al₂O₃ 两性）+ 过渡金属变价与催化特性', kw: '写明「giant covalent (SiO₂) vs simple molecular (P₄O₁₀/SO₂)」解释熔点突变；过渡金属作催化剂提供「alternative pathway with lower E_a」。' },
+      { id: 'C8', code: 'Electives', cn: '选修：工业化学 / 分析化学 (Industrial & Analytical)', weight: 'Paper 2 必选 2 题 (20%)', trend: '哈伯法/氯碱工业绿色化学 + 红外光谱 (IR)、质谱 (MS) 与色层法结构推断', kw: 'IR 必须写具体波数区间（如 O-H 宽峰 3230–3670 cm⁻¹、C=O 尖峰 1680–1800 cm⁻¹）；质谱写明 molecular ion peak M⁺ 与碎片离子！' },
+    ],
+    items: [
+      { id: 'CHEM-2025-T4', year: 2025, q: 'P1B 反滴定', topic: '酸和盐基与容量分析', brief: '碳酸盐样品加过量盐酸煮沸赶 CO₂，再用标准 NaOH 反滴定求纯度', trap: '忘记扣除过量酸中「未反应」与「总加入」的差值；忽略稀释倍数 (25.0 cm³ out of 250.0 cm³)' },
+      { id: 'CHEM-2024-T7', year: 2024, q: 'P1B 电解与电池', topic: '氧化还原、化学电池与电解', brief: '串联电解槽与新型锌-空气电池半方程书写、电子流向及电极质量变化', trap: '混淆原电池(正负)与电解池(阴阳)极性；未平衡 H⁺ / OH⁻ 介质中的氧原子' },
+      { id: 'CHEM-2024-T11', year: 2024, q: 'P1B 有机合成', topic: '有机合成与官能团转化', brief: '不超过 3 步将烯烃/卤代烷转化为目标酯或酰胺，并写明每步试剂与条件', trap: '醇氧化成醛忘写「distillation」直接氧化成羧酸；漏写「heat under reflux」扣分' },
+      { id: 'CHEM-2023-T10', year: 2023, q: 'P1B 化学平衡', topic: '反应速率与化学平衡', brief: '已知初始浓度与平衡浓度求 Kc，并预测加压/降温瞬间 Q 与平衡移动方向', trap: '误以为加压或加反应物会改变 Kc 数值；未写出「Q < Kc → forward reaction favoured」' },
+      { id: 'CHEM-2023-T8', year: 2023, q: 'P1B 盖斯定律', topic: '化学反应与能量', brief: '利用标准燃烧焓数据构建能量循环求目标有机物的标准生成焓', trap: '箭头方向画反导致正负号全错；忘记乘以化学计量系数' },
+      { id: 'CHEM-2022-E3', year: 2022, q: 'P2 分析化学', topic: '选修：工业化学 / 分析化学', brief: '结合元素分析、IR 光谱吸收峰及 MS 碎片峰 m/z 推断未知有机物结构', trap: '碎片离子漏写正电荷（如写成 CH₃CO 而非 CH₃CO⁺）直接零分！' },
+    ]
+  },
+  bio: {
+    name: 'HKDSE 生物 (Biology) 冲星备课工作台',
+    badge: '4 大主题 + 选修 · HKEAA 实验设计与得分字眼库',
+    desc: '与数学共享同一学员诊断档案 · 专攻 HKEAA 生物最严苛的「实验控制变量 + 标准踩分关键词」',
+    accent: '#15803D',
+    topics: [
+      { id: 'B1', code: 'Cells & Molecules', cn: '细胞与生命分子（渗透、酶、细胞膜）', weight: '极高频 · 基础必拿', trend: '2020–2025 极爱考酶抑制剂图像对比 + 水势 (Water Potential) 实验数据分析', kw: '严禁只写「高浓度流向低浓度」！必须写「net movement of water molecules down a water potential gradient across a differentially permeable membrane by osmosis」！' },
+      { id: 'B2', code: 'Genetics & Evolution', cn: '遗传学、分子遗传与进化 (Pedigree & Transcription)', weight: '极高频 · 5**拉分题', trend: '家系图隐性/显性/伴性遗传推理 + 突变如何改变氨基酸序列与蛋白质三维构象', kw: '家系图推理必须写全三步：「父母表型相同但子代出现不同表型 → 父母为杂合子 → 该性状为隐性」；写明「changes the 3D conformation / active site of enzyme」！' },
+      { id: 'B3', code: 'Bioenergetics', cn: '光合作用与呼吸作用 (Photosynthesis & Respiration)', weight: '极高频 · 压轴大题', trend: '光反应/卡尔文循环与有氧/无氧呼吸联动、补偿点与限制因子曲线题', kw: '写明「ATP & NADPH produced in photochemical reaction are used in Calvin cycle to reduce GP to triose phosphate」；区分限制因子 (limiting factor) 在平台期已改变！' },
+      { id: 'B4', code: 'Coordination', cn: '协调、稳态与免疫 (Nervous, Hormonal & Immunity)', weight: '极高频 · 必考长问', trend: '突触传递、胰岛素/胰高血糖素负反馈 + 疫苗二次免疫应答曲线解释', kw: '免疫必写「memory cells recognize antigen → proliferate & differentiate rapidly into plasma cells → produce a larger amount of antibodies in a shorter time」！' },
+      { id: 'B5', code: 'Plant & Transport', cn: '植物蒸腾、营养与人体循环呼吸', weight: '高频', trend: '蒸腾拉力机制、气孔保卫细胞调节 + 心脏心动周期压力曲线', kw: '蒸腾拉力写明「water evaporates from mesophyll cells → lower water potential → draws water from adjacent cells → creates transpiration pull along xylem vessels」。' },
+      { id: 'B6', code: 'Experimental Design', cn: '科学探究与实验设计 (Variables, Control & Essay)', weight: '贯穿全卷 25%+ 分值', trend: '近年压轴实验题越来越重「对照实验目的、假设检验、数据源局限性」', kw: '对照实验 (Control) 目的不能只写「for comparison」，必须写明「to show that [independent variable] is the only factor causing [dependent variable]」！' },
+    ],
+    items: [
+      { id: 'BIO-2025-EXP', year: 2025, q: 'P1B 实验设计', topic: '科学探究与实验设计', brief: '设计对照实验验证温度/抑制剂对某酶催化速率的影响，写出自变量、因变量及控制变量', trap: '只写“keep temperature constant”未写具体方法（如 thermostatically controlled water bath）；未说明对照组作用' },
+      { id: 'BIO-2024-GEN', year: 2024, q: 'P1B 家系图与突变', topic: '遗传学、分子遗传与进化', brief: '由三代家系图推断遗传方式（排除伴 X 显/隐性），并解释单碱基缺失导致的移码突变', trap: '漏写“假设为伴X隐性则女儿患病父亲必患病，与图矛盾”的完整反证链' },
+      { id: 'BIO-2024-IMM', year: 2024, q: 'P1B 免疫与疫苗', topic: '协调、稳态与免疫', brief: '比较接种两剂疫苗后抗体浓度曲线差异，解释为何第二次响应更快、峰值更高且维持更久', trap: '漏写记忆细胞快速分裂分化成浆细胞 (plasma cells) 这一中间步骤被扣 1–2 分' },
+      { id: 'BIO-2023-PHO', year: 2023, q: 'P1B 光合与呼吸', topic: '光合作用与呼吸作用', brief: '分析光照强度与 CO₂ 吸收速率曲线中的补偿点、净光合速率及暗反应产物变化', trap: '把「净 CO₂ 吸收率」误当作「总光合速率」（忘记加上黑暗中的呼吸释放率！）' },
+      { id: 'BIO-2023-OSM', year: 2023, q: 'P1B 渗透与水势', topic: '细胞与生命分子', brief: '不同蔗糖浓度下马铃薯条质量变化百分比曲线，求等渗浓度并解释细胞质壁分离', trap: '用“浓度差”替代“water potential gradient”表述，导致 HKEAA 标准答案不给分' },
+      { id: 'BIO-2022-HOM', year: 2022, q: 'P1B 血糖/体温稳态', topic: '协调、稳态与免疫', brief: '剧烈运动或进食高糖餐后胰腺激素分泌、肝糖原转化及负反馈调节机制', trap: '混淆 glucagon 与 glycogen 拼写（拼错直接零分！）' },
+    ]
+  }
+};
+
+const CUSTOM_SCI_KEY = 'hkdse_custom_sci_v1';
+let CUSTOM_SCI = (() => {
+  try { return JSON.parse(localStorage.getItem(CUSTOM_SCI_KEY) || '{"chem":[],"bio":[]}'); }
+  catch (e) { return { chem: [], bio: [] }; }
+})();
+
+let ACTIVE_SUBJECT = 'math';
+
+function switchSubject(subj) {
+  ACTIVE_SUBJECT = subj;
+  document.querySelectorAll('.subj-btn[data-subj]').forEach(b => b.classList.toggle('active', b.dataset.subj === subj));
+  const tabsEl = document.getElementById('mainTabs');
+  const mathActions = document.getElementById('mathHeaderActions');
+  const sciWs = document.getElementById('scienceWorkspace');
+  const mathPanels = document.querySelectorAll('.tab-panel');
+  const brandTitle = document.getElementById('brandTitle');
+  const brandDesc = document.getElementById('brandDesc');
+
+  if (subj === 'math') {
+    tabsEl.style.display = 'flex';
+    mathActions.style.display = 'flex';
+    sciWs.style.display = 'none';
+    brandTitle.innerHTML = `HKDSE 数学必修 (Compulsory Part) 题型演变与备课看板 <span class="pill" id="brandBadge">2012–2025 官方全量</span>`;
+    brandDesc.textContent = '基于 HKEAA 14 年官方 Paper 1 + Candidates\' Performance (CP) 报告整理 · 专为「告别老题、直击近年新考法」设计';
+    const activeTabBtn = document.querySelector('.tab-btn.active');
+    switchTab(activeTabBtn ? activeTabBtn.dataset.tab : 'overview');
+  } else {
+    const db = SCIENCE_DB[subj];
+    tabsEl.style.display = 'none';
+    mathActions.style.display = 'none';
+    mathPanels.forEach(p => p.classList.remove('active'));
+    sciWs.style.display = 'block';
+    brandTitle.innerHTML = `${db.name} <span class="pill">${db.badge}</span>`;
+    brandDesc.textContent = db.desc;
+    renderScienceStudio(subj);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function cycleSciMastery(id) {
+  const stu = getActiveStudent();
+  const cur = stu.sciMarks[id] || 'unseen';
+  const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+  if (next === 'unseen') { delete stu.sciMarks[id]; delete stu.sciMarkTimes[id]; }
+  else { stu.sciMarks[id] = next; stu.sciMarkTimes[id] = Date.now(); }
+  saveStudentsStore();
+  renderScienceStudio(ACTIVE_SUBJECT);
+}
+
+function renderScienceStudio(subj) {
+  const db = SCIENCE_DB[subj];
+  const stu = getActiveStudent();
+  const allItems = [...(CUSTOM_SCI[subj] || []), ...db.items];
+  const ws = document.getElementById('scienceWorkspace');
+
+  const profileOpts = Object.values(STUDENTS_STORE.profiles).map(p =>
+    `<option value="${p.id}" ${p.id === stu.id ? 'selected' : ''}>👤 ${p.name}（目标 ${p.target || '5**'}）</option>`
+  ).join('');
+
+  const masteredTopics = db.topics.filter(t => stu.sciMarks[t.id] === 'mastered').length;
+  const weakTopics = db.topics.filter(t => stu.sciMarks[t.id] === 'stuck' || stu.sciMarks[t.id] === 'pitfall').length;
+
+  ws.innerHTML = `
+    <div class="card">
+      <div class="card-title">
+        <span>${subj === 'chem' ? '🧪 HKDSE Chemistry 核心考纲 & HKEAA 踩分关键词地图' : '🧬 HKDSE Biology 核心考纲 & HKEAA 踩分关键词地图'}</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select onchange="switchStudent(this.value);renderScienceStudio('${subj}');" style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--navy);background:#F8FAFC;">${profileOpts}</select>
+          <button class="btn btn-teal" onclick="copyCombinedStemParentReport('${subj}')">📱 复制「数 + ${subj==='chem'?'化':'生'}」理科联合家长反馈</button>
+          <button class="btn btn-primary" onclick="openAddSciQuestionModal('${subj}')">+ 录入${subj==='chem'?'化学':'生物'}真题/校内错题</button>
+          <button class="btn btn-outline" onclick="switchSubject('math')">← 返回数学主看板</button>
+        </div>
+      </div>
+      <div class="card-sub">当前学员：<strong>${stu.name}</strong>（已掌握 ${masteredTopics}/${db.topics.length} 个核心模块 · 需重点补强 ${weakTopics} 个）· 点击每个模块或真题卡片右上角即可记录掌握状态，与数学档案统一保存！</div>
+      <div class="sci-grid">
+        ${db.topics.map(t => {
+          const st = stu.sciMarks[t.id] || 'unseen';
+          const m = MASTERY_META[st];
+          return `<div class="sci-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <span class="badge b-recent">${t.code}</span>
+                <span class="badge" style="background:#F1F5F9;color:#334155;margin-left:4px;">${t.weight}</span>
+                <h4 style="font-size:14.5px;color:var(--navy);margin-top:6px;">${t.cn}</h4>
+              </div>
+              <button class="mastery-btn ${m.cls}" onclick="cycleSciMastery('${t.id}')">${m.label}</button>
+            </div>
+            <div style="font-size:12.5px;color:#334155;line-height:1.5;"><strong>近年考情趋势：</strong>${t.trend}</div>
+            <div class="sci-kw"><strong>🔑 HKEAA 必写得分关键词：</strong>${t.kw}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 高频压轴代表题型 & 校内错题库（共 ${allItems.length} 题）</span>
+        <button class="btn btn-outline" style="font-size:12px;padding:6px 11px;" onclick="openAddSciQuestionModal('${subj}')">+ 补充新题 / 学生卡壳题</button>
+      </div>
+      <div class="card-sub">适合在数学课最后 10–15 分钟顺手帮学生排雷化学/生物卡壳点，并自动汇总进「数+化+生联合家长复盘报告」。</div>
+      <div class="sci-grid">
+        ${allItems.map(it => {
+          const st = stu.sciMarks[it.id] || 'unseen';
+          const m = MASTERY_META[st];
+          return `<div class="sci-card" style="border-left:4px solid ${db.accent};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <span class="badge ${it.custom ? 'b-sec-B' : 'b-recent'}">${it.year}</span>
+                <strong style="font-size:13.5px;color:var(--navy);margin-left:4px;">${it.q}</strong>
+              </div>
+              <button class="mastery-btn ${m.cls}" onclick="cycleSciMastery('${it.id}')">${m.label}</button>
+            </div>
+            <div style="font-size:12px;color:${db.accent};font-weight:700;">专题：${it.topic}</div>
+            <div style="font-size:12.5px;color:#334155;">${it.brief}</div>
+            <div class="sci-kw"><strong>⚠️ 高频扣分雷区：</strong>${it.trap}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openAddSciQuestionModal(subj) {
+  const db = SCIENCE_DB[subj];
+  const label = subj === 'chem' ? '化学 Chemistry' : '生物 Biology';
+  document.getElementById('modalBody').innerHTML = `
+    <h3 style="font-size:17px;color:var(--navy);margin-bottom:10px;">+ 录入 HKDSE ${label} 真题 / 校内错题</h3>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="sciYr" type="text" value="2026 Mock" placeholder="年份/卷名" style="padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
+        <input id="sciQ" type="text" placeholder="题号（如 P1B Q7）" style="padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
+      </div>
+      <select id="sciTp" style="padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;background:#fff;">
+        ${db.topics.map(t => `<option value="${t.cn}">${t.cn}</option>`).join('')}
+      </select>
+      <input id="sciBrief" type="text" placeholder="题目核心简述（学生卡壳的点是什么）" style="padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
+      <input id="sciTrap" type="text" placeholder="HKEAA 扣分关键词 / 正确答法要点" style="padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:13px;">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-teal" onclick="saveNewSciQuestion('${subj}')">保存并加入工作台</button>
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function saveNewSciQuestion(subj) {
+  const brief = (document.getElementById('sciBrief')?.value || '').trim();
+  if (!brief) { toast('请填写题目简述'); return; }
+  const item = {
+    id: `${subj.toUpperCase()}-CUSTOM-${Date.now()}`,
+    year: (document.getElementById('sciYr')?.value || 'Mock').trim(),
+    q: (document.getElementById('sciQ')?.value || '校内错题').trim(),
+    topic: document.getElementById('sciTp')?.value || '',
+    brief,
+    trap: (document.getElementById('sciTrap')?.value || '注意 HKEAA 标准关键词表述').trim(),
+    custom: true,
+  };
+  if (!CUSTOM_SCI[subj]) CUSTOM_SCI[subj] = [];
+  CUSTOM_SCI[subj].unshift(item);
+  localStorage.setItem(CUSTOM_SCI_KEY, JSON.stringify(CUSTOM_SCI));
+  closeModal();
+  renderScienceStudio(subj);
+  toast('已成功录入该理科题目！');
+}
+
+function copyCombinedStemParentReport(subj) {
+  const stu = getActiveStudent();
+  const db = SCIENCE_DB[subj];
+  const sName = subj === 'chem' ? '化学 (Chemistry)' : '生物 (Biology)';
+  const dMath = computeDiagnosisStats();
+  const allSci = [...db.topics, ...(CUSTOM_SCI[subj] || []), ...db.items];
+  const mastered = allSci.filter(x => stu.sciMarks[x.id] === 'mastered');
+  const weak = allSci.filter(x => stu.sciMarks[x.id] === 'pitfall' || stu.sciMarks[x.id] === 'stuck');
+
+  const lines = [
+    `【HKDSE 理科（数学 + ${sName}）综合学习反馈】`,
+    `👤 学员：${stu.name} ｜ 🎯 目标：${stu.target || '5**'} ｜ 📅 ${new Date().toISOString().slice(0,10)}`,
+    '',
+    `📐 数学必修进展：已评估 ${dMath.evaluated} 道近年核心真题（✅已掌握 ${dMath.cntM} / ⚠️易踩坑 ${dMath.cntP} / ❌薄弱 ${dMath.cntS}）` + (dMath.overall !== null ? `，综合准备度 ${dMath.overall}%。` : '。'),
+    '',
+    `${subj === 'chem' ? '🧪' : '🧬'} ${sName} 顺带排雷进展：`,
+    mastered.length ? '  ✅ 已巩固模块/题型：' + mastered.slice(0, 4).map(x => x.cn || `${x.year} ${x.q}`).join('、') : '  • 本次已梳理核心考纲得分关键词',
+    weak.length ? '  ⚠️ 下阶段重点补强：' + weak.slice(0, 4).map(x => `${x.cn || x.topic}（重点盯紧 HKEAA 关键词）`).join('；') : '  • 暂未发现明显硬伤，继续保持刷近年高分实验与结构题！',
+    '',
+    '💪 整体聚焦 2020–2025 近年高频压轴考点与考评局得分字眼，高效冲刺 5**！'
+  ];
+  navigator.clipboard.writeText(lines.join('\n')).then(() => toast(`已复制「数学 + ${sName}」理科联合家长反馈！`));
+}
+
 // Boot
+mergeCustomPapersIntoData();
 initFilters();
+refreshYearDropdown();
 renderOverview();
 renderBank();
 renderMatrix();
@@ -3076,6 +3828,7 @@ renderPitfalls();
 saveCart();
 syncExportBtnLabel();
 syncStudentDropdown();
+updateDueRedoHeaderPill();
 checkPdfEngine();
 initSharedPackFromUrl();
 </script>

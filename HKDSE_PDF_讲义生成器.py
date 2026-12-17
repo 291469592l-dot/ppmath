@@ -504,11 +504,19 @@ def generate_handout_pdf(item_ids, options=None):
         header_title += " · iPad横屏"
 
     meta = load_metadata_from_html()
+    # Merge optional custom / 2026 / Mock metadata passed from frontend
+    custom_meta = options.get("custom_meta") or {}
+    p1_meta = dict(meta["p1"])
+    mc_meta = dict(meta["mc"])
+    for k, v in (custom_meta.get("p1") or {}).items():
+        p1_meta[k] = v
+    for k, v in (custom_meta.get("mc") or {}).items():
+        mc_meta[k] = v
     idx_data = load_index()
 
     # Preserve requested order, separated into P1 and MC
-    p1_items = [meta["p1"][i] for i in item_ids if i in meta["p1"]]
-    mc_items = [meta["mc"][i] for i in item_ids if i in meta["mc"]]
+    p1_items = [p1_meta[i] for i in item_ids if i in p1_meta]
+    mc_items = [mc_meta[i] for i in item_ids if i in mc_meta]
     if not p1_items and not mc_items:
         raise ValueError("未勾选任何有效题目")
 
@@ -518,10 +526,18 @@ def generate_handout_pdf(item_ids, options=None):
     def get_src(yr, kind):
         key = (str(yr), kind)
         if key not in open_docs:
-            p1 = os.path.join(BASE_DIR, str(yr), f"{yr} {kind}.pdf")
-            p2 = os.path.join(BASE_DIR, str(yr), f"{kind}.pdf")
-            p = p1 if os.path.exists(p1) else p2
-            if not os.path.exists(p):
+            folder = os.path.join(BASE_DIR, str(yr))
+            cands = [
+                os.path.join(folder, f"{yr} {kind}.pdf"),
+                os.path.join(folder, f"{kind}.pdf"),
+            ]
+            p = next((c for c in cands if os.path.exists(c)), None)
+            if not p and os.path.isdir(folder):
+                for fn in sorted(os.listdir(folder)):
+                    if fn.lower().endswith(".pdf") and kind.lower() in fn.lower():
+                        p = os.path.join(folder, fn)
+                        break
+            if not p or not os.path.exists(p):
                 raise FileNotFoundError(
                     f"未找到原版真题 PDF：{yr}/{yr} {kind}.pdf（或 {yr}/{kind}.pdf）。"
                     f"请将您合法获取的 HKDSE 真题放入项目根目录的 {yr}/ 文件夹，详见 README.md。"
@@ -817,6 +833,135 @@ def generate_handout_pdf(item_ids, options=None):
             d.close()
 
 
+def _find_pdf_in_folder(folder_path, kind):
+    base_name = os.path.basename(folder_path)
+    for cand in (f"{base_name} {kind}.pdf", f"{kind}.pdf"):
+        p = os.path.join(folder_path, cand)
+        if os.path.exists(p):
+            return p
+    for fn in sorted(os.listdir(folder_path)):
+        low = fn.lower()
+        if low.endswith(".pdf") and kind.lower() in low:
+            return os.path.join(folder_path, fn)
+    return None
+
+
+def _auto_index_pdf_questions(pdf_path, kind="P1"):
+    """Auto-index questions in a newly dropped 2026 / Mock PDF (supports text layer + scan fallback)."""
+    doc = pymupdf.open(pdf_path)
+    results = {}
+    max_q = 25 if kind in ("P1", "MS") else 45
+    try:
+        for pi in range(len(doc)):
+            pg = doc[pi]
+            sw, sh = pg.rect.width, pg.rect.height
+            words = pg.get_text("words")
+            hits = []
+            for w in words:
+                x0, y0, x1, y1, txt = w[0], w[1], w[2], w[3], w[4]
+                if x0 < sw * 0.24 and y0 > sh * 0.05 and y0 < sh * 0.90:
+                    m = re.match(r"^(\d{1,2})\.$", txt.strip())
+                    if m:
+                        qn = int(m.group(1))
+                        if 1 <= qn <= max_q:
+                            hits.append((y0 / sh, qn))
+            hits.sort()
+            dedup = []
+            for yf, qn in hits:
+                if not dedup or (qn != dedup[-1][1] and abs(yf - dedup[-1][0]) > 0.03):
+                    dedup.append((yf, qn))
+            for idx_h, (yf, qn) in enumerate(dedup):
+                y_end = dedup[idx_h + 1][0] - 0.012 if idx_h + 1 < len(dedup) else 0.91
+                if kind == "MS":
+                    results.setdefault(str(qn), {"x0": 0.03, "x1": 0.97, "segments": []})
+                    results[str(qn)]["segments"].append({
+                        "page": pi, "y0": round(max(0.04, yf - 0.01), 4), "y1": round(min(0.95, y_end), 4)
+                    })
+                elif kind == "P1":
+                    if str(qn) not in results:
+                        stem_y1 = y_end
+                        q_words = [w for w in words if (w[1] / sh) >= yf - 0.005 and (w[3] / sh) <= y_end and w[0] > sw * 0.08 and w[2] < sw * 0.92]
+                        if q_words:
+                            max_wy = max(w[3] / sh for w in q_words)
+                            stem_y1 = min(y_end, max_wy + 0.025)
+                        results[str(qn)] = {
+                            "page": pi,
+                            "y0": round(max(0.05, yf - 0.01), 4),
+                            "y1_stem": round(min(0.92, max(yf + 0.08, stem_y1)), 4),
+                            "y1_full": round(min(0.92, y_end), 4),
+                            "x0": 0.08,
+                            "x1": 0.92,
+                        }
+                else:
+                    if str(qn) not in results:
+                        results[str(qn)] = {
+                            "page": pi,
+                            "y0": round(max(0.05, yf - 0.01), 4),
+                            "y1": round(min(0.93, y_end), 4),
+                            "x0": 0.05,
+                            "x1": 0.95,
+                        }
+
+        # Fallback for pure image-scan Mock PDFs: index each content page cleanly
+        if not results and len(doc) > 0:
+            start_p = 1 if len(doc) > 2 else 0
+            for idx_p, pi in enumerate(range(start_p, len(doc)), 1):
+                if kind == "MS":
+                    results[str(idx_p)] = {"x0": 0.03, "x1": 0.97, "segments": [{"page": pi, "y0": 0.04, "y1": 0.94}]}
+                elif kind == "P1":
+                    results[str(idx_p)] = {"page": pi, "y0": 0.06, "y1_stem": 0.90, "y1_full": 0.92, "x0": 0.08, "x1": 0.92}
+                else:
+                    results[str(idx_p)] = {"page": pi, "y0": 0.06, "y1": 0.92, "x0": 0.05, "x1": 0.95}
+    finally:
+        doc.close()
+    return results
+
+
+def index_custom_paper_folder(folder_name):
+    """Scan a new year (e.g. 2026) or Mock folder inside BASE_DIR, update crop index JSON, and return summary."""
+    global _INDEX_CACHE
+    safe_name = os.path.basename(folder_name.strip())
+    if not safe_name or not re.match(r"^[A-Za-z0-9_\-\u4e00-\u9fff]+$", safe_name):
+        raise ValueError("文件夹名称无效（仅支持字母、数字、下划线、短横线或中文）")
+    folder_path = os.path.join(BASE_DIR, safe_name)
+    if not os.path.isdir(folder_path):
+        raise FileNotFoundError(f"未在根目录找到文件夹：{safe_name}/（请先将新卷 PDF 放入 {BASE_DIR}\\{safe_name}）")
+
+    p1_pdf = _find_pdf_in_folder(folder_path, "P1")
+    p2_pdf = _find_pdf_in_folder(folder_path, "P2")
+    ms_pdf = _find_pdf_in_folder(folder_path, "MS")
+    if not (p1_pdf or p2_pdf or ms_pdf):
+        pdfs = [f for f in sorted(os.listdir(folder_path)) if f.lower().endswith(".pdf")]
+        if pdfs:
+            p1_pdf = os.path.join(folder_path, pdfs[0])
+        else:
+            raise FileNotFoundError(f"{safe_name}/ 文件夹中未找到任何 PDF 文件")
+
+    entry = {"P1": {}, "P2": {}, "MS": {}}
+    if p1_pdf:
+        entry["P1"] = _auto_index_pdf_questions(p1_pdf, "P1")
+    if p2_pdf:
+        entry["P2"] = _auto_index_pdf_questions(p2_pdf, "P2")
+    if ms_pdf:
+        entry["MS"] = _auto_index_pdf_questions(ms_pdf, "MS")
+
+    idx = load_index()
+    idx[safe_name] = entry
+    with open(INDEX_FILE, "w", encoding="utf-8") as f:
+        json.dump(idx, f, ensure_ascii=False, indent=2)
+    _INDEX_CACHE = idx
+
+    return {
+        "ok": True,
+        "folder": safe_name,
+        "p1_count": len(entry["P1"]),
+        "p2_count": len(entry["P2"]),
+        "ms_count": len(entry["MS"]),
+        "p1_questions": sorted([int(k) for k in entry["P1"].keys() if k.isdigit()]),
+        "p2_questions": sorted([int(k) for k in entry["P2"].keys() if k.isdigit()]),
+    }
+
+
 class HandoutHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         print(f"[HKDSE-PDF] {self.address_string()} - {fmt % args}", flush=True)
@@ -864,10 +1009,30 @@ class HandoutHandler(BaseHTTPRequestHandler):
             })
             return
 
+        if parsed.path == "/api/list-folders":
+            idx = load_index()
+            folders = []
+            for name in sorted(os.listdir(BASE_DIR)):
+                fp = os.path.join(BASE_DIR, name)
+                if not os.path.isdir(fp) or name.startswith(".") or name in ("__pycache__", "生成讲义"):
+                    continue
+                pdfs = [f for f in os.listdir(fp) if f.lower().endswith(".pdf")]
+                if pdfs:
+                    folders.append({
+                        "name": name,
+                        "pdf_count": len(pdfs),
+                        "indexed": name in idx,
+                        "p1": len(idx.get(name, {}).get("P1", {})),
+                        "p2": len(idx.get(name, {}).get("P2", {})),
+                        "ms": len(idx.get(name, {}).get("MS", {})),
+                    })
+            self._send_json({"ok": True, "folders": folders})
+            return
+
         if parsed.path == "/api/crop-image":
             qs = urllib.parse.parse_qs(parsed.query)
             qid = (qs.get("id") or [""])[0].strip()
-            m = re.match(r"^(P1|P2)-(\d{4})-Q(\d+)$", qid)
+            m = re.match(r"^(P1|P2)-([A-Za-z0-9_\-\u4e00-\u9fff]+)-Q(\d+)$", qid)
             if not m:
                 self._send_json({"ok": False, "error": "Invalid question id"}, 400)
                 return
@@ -877,10 +1042,8 @@ class HandoutHandler(BaseHTTPRequestHandler):
             if not box:
                 self._send_json({"ok": False, "error": "Not indexed"}, 404)
                 return
-            p1 = os.path.join(BASE_DIR, yr, f"{yr} {kind}.pdf")
-            p2 = os.path.join(BASE_DIR, yr, f"{kind}.pdf")
-            pdf_path = p1 if os.path.exists(p1) else p2
-            if not os.path.exists(pdf_path):
+            pdf_path = _find_pdf_in_folder(os.path.join(BASE_DIR, yr), kind) if os.path.isdir(os.path.join(BASE_DIR, yr)) else None
+            if not pdf_path or not os.path.exists(pdf_path):
                 self._send_json({"ok": False, "error": "Source PDF missing"}, 404)
                 return
             doc = pymupdf.open(pdf_path)
@@ -942,42 +1105,14 @@ class HandoutHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "path": OUTPUT_DIR})
             return
 
-        if parsed.path == "/api/crop-image":
-            qs = urllib.parse.parse_qs(parsed.query)
-            qid = (qs.get("id") or [""])[0].strip()
-            m = re.match(r"^(P1|P2)-(\d{4})-Q(\d+)$", qid)
-            if not m:
-                self._send_json({"ok": False, "error": "Invalid question id"}, 400)
-                return
-            kind, yr, qnum = m.group(1), m.group(2), m.group(3)
-            idx = load_index()
-            box = idx.get(yr, {}).get(kind, {}).get(qnum)
-            if not box:
-                self._send_json({"ok": False, "error": "Not indexed"}, 404)
-                return
-            p1 = os.path.join(BASE_DIR, yr, f"{yr} {kind}.pdf")
-            p2 = os.path.join(BASE_DIR, yr, f"{kind}.pdf")
-            pdf_path = p1 if os.path.exists(p1) else p2
-            if not os.path.exists(pdf_path):
-                self._send_json({"ok": False, "error": "Source PDF missing"}, 404)
-                return
-            doc = pymupdf.open(pdf_path)
+        if parsed.path == "/api/import-paper":
             try:
-                pg = doc[box["page"]]
-                sw, sh = pg.rect.width, pg.rect.height
-                y1_key = "y1_stem" if kind == "P1" else "y1"
-                clip = pymupdf.Rect(sw * box["x0"], sh * box["y0"], sw * box["x1"], sh * box[y1_key])
-                pix = pg.get_pixmap(dpi=200, clip=clip, alpha=False, colorspace=pymupdf.csGRAY)
-                png_bytes = pix.tobytes("png")
-            finally:
-                doc.close()
-            self.send_response(200)
-            self.send_header("Content-Type", "image/png")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Cache-Control", "max-age=3600")
-            self.send_header("Content-Length", str(len(png_bytes)))
-            self.end_headers()
-            self.wfile.write(png_bytes)
+                folder_name = body.get("folder", "")
+                res = index_custom_paper_folder(folder_name)
+                print(f"[IMPORT] Indexed folder {folder_name}: P1={res['p1_count']} P2={res['p2_count']} MS={res['ms_count']}", flush=True)
+                self._send_json(res, 200)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, 400)
             return
 
         self.send_error(404, "Not Found")
@@ -988,7 +1123,13 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--test", action="store_true", help="Run smoke test generating sample handout")
+    parser.add_argument("--import-folder", type=str, default="", help="Auto-index a new year or Mock folder (e.g. 2026 or Mock2026)")
     args = parser.parse_args()
+
+    if args.import_folder:
+        res = index_custom_paper_folder(args.import_folder)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return
 
     if args.test:
         sample = [
