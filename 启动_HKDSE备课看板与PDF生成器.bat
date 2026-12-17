@@ -38,6 +38,6 @@ exit /b 1
 :after_run
 if errorlevel 1 (
     echo.
-    echo [ERROR] Failed to start PDF engine. If using Python without uv, run: pip install -r requirements.txt
+    echo [ERROR] Failed to start PDF engine. If using Python without uv, run: pip install -r requirements-local.txt
     pause
 )

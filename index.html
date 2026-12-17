@@ -870,7 +870,7 @@ async function checkPdfEngine() {
   const isHosted = location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname);
   pill.textContent = isHosted ? '🌐 在线浏览模式' : '⚪ 离线浏览模式';
   hint.innerHTML = isHosted
-    ? '🌐 当前为 <strong>GitHub Pages 在线浏览模式</strong>（可完整浏览 14 年题型演变、CP 错因与勾选备课单）。如需<strong>一键裁切原版 PDF 讲义</strong>，请克隆本仓库并在本地放入自备真题后运行 <code>启动_HKDSE备课看板与PDF生成器.bat</code>。'
+    ? '🌐 当前为 <strong>在线浏览模式</strong>（可完整浏览 14 年题型演变、CP 错因与勾选备课单）。如需<strong>一键裁切原版 PDF 讲义</strong>，请克隆本仓库并在本地放入自备真题后运行 <code>启动_HKDSE备课看板与PDF生成器.bat</code>。'
     : '💡 当前为离线静态浏览模式。如需<strong>一键裁切原版 PDF</strong>，请双击项目根目录里的 <code>启动_HKDSE备课看板与PDF生成器.bat</code>（macOS/Linux 运行 <code>./start_mac_linux.sh</code>），启动后自动连接。';
   return false;
 }

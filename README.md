@@ -61,7 +61,7 @@ ppmath/
 
 - **Windows**：直接双击 `启动_HKDSE备课看板与PDF生成器.bat`  
   - 若已安装 [`uv`](https://docs.astral.sh/uv/)，会自动零配置拉起 `pymupdf` 并打开浏览器；
-  - 若使用标准 Python，先执行 `pip install -r requirements.txt`，再双击 `.bat` 即可。
+  - 若使用标准 Python，先执行 `pip install -r requirements-local.txt`，再双击 `.bat` 即可。
 - **macOS / Linux**：
   ```bash
   chmod +x start_mac_linux.sh
@@ -81,7 +81,7 @@ ppmath/
 | `hkdse_pdf_crop_index.json` | 14 年 Paper 1 / Paper 2 / MS 归一化坐标索引（纯坐标数据，不含题图） |
 | `启动_HKDSE备课看板与PDF生成器.bat` | Windows 一键启动脚本（优先 `uv`，自动回退 `py`/`python`） |
 | `start_mac_linux.sh` | macOS / Linux 一键启动脚本 |
-| `requirements.txt` | Python 依赖列表（仅需 `pymupdf`） |
+| `requirements-local.txt` | 本地 PDF 引擎的 Python 依赖（仅需 `pymupdf`） |
 
 ---
 

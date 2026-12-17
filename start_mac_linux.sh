@@ -14,6 +14,6 @@ if command -v uv >/dev/null 2>&1; then
 elif command -v python3 >/dev/null 2>&1; then
   exec python3 "HKDSE_PDF_讲义生成器.py" "$@"
 else
-  echo "[ERROR] Please install uv or Python 3 (with pymupdf: pip install -r requirements.txt)."
+  echo "[ERROR] Please install uv or Python 3 (with pymupdf: pip install -r requirements-local.txt)."
   exit 1
 fi

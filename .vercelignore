@@ -1,0 +1,8 @@
+*.py
+requirements*.txt
+*.bat
+*.sh
+hkdse_pdf_crop_index.json
+__pycache__/
+README.md
+LICENSE
