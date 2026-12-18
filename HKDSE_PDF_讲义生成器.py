@@ -27,6 +27,78 @@ HTML_FILE = (
 )
 INDEX_FILE = os.path.join(BASE_DIR, "hkdse_pdf_crop_index.json")
 OUTPUT_DIR = os.path.join(BASE_DIR, "生成讲义")
+CUSTOM_SOL_DIR = os.path.join(BASE_DIR, "自定义题解")
+
+
+def ensure_custom_sol_dir():
+    os.makedirs(CUSTOM_SOL_DIR, exist_ok=True)
+    readme = os.path.join(CUSTOM_SOL_DIR, "如何放题解图片说明.txt")
+    if not os.path.exists(readme):
+        with open(readme, "w", encoding="utf-8") as f:
+            f.write(
+                "【自定义过程题解图片放置指南】\n"
+                "把你收集的网页截图、手写步骤照片直接放进本文件夹，按题号命名即可自动挂载：\n"
+                "  - Paper 2 MC 示例：2025_P2_Q34.png  或  P2-2025-Q34.jpg\n"
+                "  - Paper 1 长问答示例：2025_P1_Q19.png  或  P1-2025-Q19.jpg\n"
+                "  - 一道题有多张过程图：2025_P2_Q34_1.png、2025_P2_Q34_2.png\n"
+                "放好后，无需转 PDF！在看板点开该题「📝 解析」或在导出「教师同页带解版 / iPad 横屏教师版」PDF 时会自动嵌入！\n"
+            )
+
+
+def find_custom_solution_images(qid):
+    """Find custom worked-solution image files matching qid (e.g. P2-2025-Q34) inside 自定义题解/."""
+    if not os.path.isdir(CUSTOM_SOL_DIR):
+        return []
+    m = re.match(r"^(P1|P2)-([A-Za-z0-9_\-\u4e00-\u9fff]+)-Q(\d+)$", (qid or "").strip())
+    if not m:
+        return []
+    kind, yr, qnum = m.group(1), m.group(2), m.group(3)
+    prefixes = [
+        f"{yr}_{kind}_Q{qnum}".lower(),
+        f"{yr} {kind} Q{qnum}".lower(),
+        f"{kind}-{yr}-Q{qnum}".lower(),
+        f"{yr}_{kind}_{qnum}".lower(),
+        f"{yr}{kind}Q{qnum}".lower(),
+    ]
+    valid_ext = (".png", ".jpg", ".jpeg", ".webp")
+    hits = []
+    for fn in sorted(os.listdir(CUSTOM_SOL_DIR)):
+        low = fn.lower()
+        if not low.endswith(valid_ext):
+            continue
+        stem = os.path.splitext(low)[0]
+        for pref in prefixes:
+            if stem == pref or stem.startswith(pref + "_") or stem.startswith(pref + "-") or stem.startswith(pref + " "):
+                hits.append(fn)
+                break
+    return hits
+
+
+def place_image_file_on_doc(out_doc, cur_page, cur_y, img_path, banner=None, max_h=340.0):
+    """Embed a local worked-solution image cleanly into a Portrait A4 page."""
+    pix = pymupdf.Pixmap(img_path)
+    iw, ih = max(1, pix.width), max(1, pix.height)
+    scale = min(CONTENT_W / iw, max_h / ih, 0.72)
+    dw, dh = iw * scale, ih * scale
+    banner_h = 28.0 if banner else 0.0
+    if cur_page is None or (cur_y + banner_h + dh > A4_H - MARGIN_BOTTOM):
+        cur_page = out_doc.new_page(width=A4_W, height=A4_H)
+        cur_y = MARGIN_TOP
+    if banner:
+        cur_y = draw_question_banner(cur_page, cur_y, banner[0], banner[1], banner[2])
+    x0 = MARGIN_X + (CONTENT_W - dw) / 2.0
+    cur_page.insert_image(pymupdf.Rect(x0, cur_y, x0 + dw, cur_y + dh), filename=img_path)
+    return cur_page, cur_y + dh + 8.0
+
+
+def place_image_file_in_box(page, img_path, box_rect):
+    pix = pymupdf.Pixmap(img_path)
+    iw, ih = max(1, pix.width), max(1, pix.height)
+    scale = min(box_rect.width / iw, box_rect.height / ih, 0.95)
+    dw, dh = iw * scale, ih * scale
+    dx = box_rect.x0 + (box_rect.width - dw) / 2.0
+    page.insert_image(pymupdf.Rect(dx, box_rect.y0, dx + dw, box_rect.y0 + dh), filename=img_path)
+    return box_rect.y0 + dh
 
 A4_W, A4_H = 595.0, 842.0
 MARGIN_X = 36.0
@@ -503,6 +575,7 @@ def generate_handout_pdf(item_ids, options=None):
         file_suffix += "_iPad横屏"
         header_title += " · iPad横屏"
 
+    custom_notes = options.get("custom_notes") or {}
     meta = load_metadata_from_html()
     # Merge optional custom / 2026 / Mock metadata passed from frontend
     custom_meta = options.get("custom_meta") or {}
@@ -657,7 +730,13 @@ def generate_handout_pdf(item_ids, options=None):
                     continue
                 src = get_src(yr, "P2")
                 pg = out_doc.new_page(width=LW, height=LH)
-                sub_r = f"答对率 {m['correct_rate']}" if export_mode != "student" else truncate_label(m["topic_cn"], 12)
+                ans_str = m.get("ans", "")
+                sec_str = m.get("section", "B" if int(m["q"]) > 30 else "A")
+                sub_r = (
+                    (f"Ans: {ans_str} | {m['correct_rate']}" if ans_str else f"答对率 {m['correct_rate']}")
+                    if export_mode != "student"
+                    else f"Section {sec_str} · {truncate_label(m['topic_cn'], 10)}"
+                )
                 draw_box_banner(
                     pg, pymupdf.Rect(left_x0, top_y, left_x1, top_y + 22),
                     f"MC #{i:02d} | {yr} P2 Q{m['q']} ({truncate_label(m['topic_cn'], 10)})",
@@ -667,11 +746,22 @@ def generate_handout_pdf(item_ids, options=None):
                 q_max_y = (bot_y - 88.0) if has_tip else bot_y
                 place_crop_in_box(pg, src, m_box["page"], m_box, pymupdf.Rect(left_x0, top_y + 28, left_x1, q_max_y))
                 if has_tip:
-                    tip = f"【教师速查 · {yr} P2 Q{m['q']}】全港答对率 {m['correct_rate']} | 陷阱项 {m['top_distractor']}：{m['concept_and_trap']}"
+                    user_note = (custom_notes.get(m["id"]) or {}).get("note", "").strip()
+                    trap_part = f" | 陷阱项 {m['top_distractor']}" if m.get("top_distractor") else ""
+                    tip = f"【教师速查 · {yr} P2 Q{m['q']} · 官方答案 {ans_str}】答对率 {m['correct_rate']}{trap_part}：{user_note or m['concept_and_trap']}"
                     draw_box_cp_tip(pg, pymupdf.Rect(left_x0, bot_y - 80.0, left_x1, bot_y), tip)
                 pg.draw_line((406.0, top_y), (406.0, bot_y), color=BORDER_COL, width=0.6)
-                notes_hdr = "教师秒杀技巧与板书区 · Fast-Track Notes" if export_mode == "teacher_inline" else "MC 草稿验算与排雷笔记区 · Scratchpad"
-                draw_dot_grid_notes_area(pg, pymupdf.Rect(right_x0, top_y, right_x1, bot_y), notes_hdr)
+                sol_imgs = find_custom_solution_images(m["id"]) if export_mode == "teacher_inline" else []
+                if sol_imgs:
+                    draw_box_banner(
+                        pg, pymupdf.Rect(right_x0, top_y, right_x1, top_y + 22),
+                        f"过程详解 | {yr} P2 Q{m['q']}（本地自定义题解图）",
+                        f"官方答案：{ans_str}", TEAL,
+                    )
+                    place_image_file_in_box(pg, os.path.join(CUSTOM_SOL_DIR, sol_imgs[0]), pymupdf.Rect(right_x0, top_y + 28, right_x1, bot_y))
+                else:
+                    notes_hdr = "教师秒杀技巧与板书区 · Fast-Track Notes" if export_mode == "teacher_inline" else "MC 草稿验算与排雷笔记区 · Scratchpad"
+                    draw_dot_grid_notes_area(pg, pymupdf.Rect(right_x0, top_y, right_x1, bot_y), notes_hdr)
 
             # Combined mode optional MS appendix on landscape pages (2-up or portrait)
             if include_ms and export_mode == "combined":
@@ -749,7 +839,7 @@ def generate_handout_pdf(item_ids, options=None):
             if export_mode == "teacher_inline":
                 cur_page, cur_y = place_p1_ms_and_cp(cur_page, cur_y, i, q, keep_first_on_page=True)
 
-        # 2. Paper 2 Killer MCs
+        # 2. Paper 2 MCs (Full 630 supported!)
         if mc_items:
             cur_page = None
             for i, m in enumerate(mc_items, 1):
@@ -759,10 +849,12 @@ def generate_handout_pdf(item_ids, options=None):
                 if not m_box:
                     continue
                 src = get_src(yr, "P2")
+                ans_str = m.get("ans", "")
+                sec_str = m.get("section", "B" if int(m["q"]) > 30 else "A")
                 sub_right = (
-                    f"全港答对率：{m['correct_rate']}（高危陷阱题）"
+                    (f"Ans: {ans_str} · {m['correct_rate']}" if ans_str else f"全港答对率：{m['correct_rate']}")
                     if export_mode != "student"
-                    else f"专题：{m['topic_cn']}"
+                    else f"Section {sec_str} · {m['topic_cn']}"
                 )
                 banner = (
                     f"MC #{i:02d}  |  {yr} HKDSE Paper 2 · Q{m['q']}  ({m['topic_cn']})",
@@ -774,7 +866,9 @@ def generate_handout_pdf(item_ids, options=None):
                     max_scale=1.02, banner=banner, workspace_pt=(6.0 if export_mode == "teacher_inline" else 14.0),
                 )
                 if export_mode == "teacher_inline":
-                    tip = f"【教师速查 · {yr} P2 Q{m['q']}】全港答对率 {m['correct_rate']} | 最毒陷阱项 {m['top_distractor']}：{m['concept_and_trap']}"
+                    user_note = (custom_notes.get(m["id"]) or {}).get("note", "").strip()
+                    trap_part = f" | 最毒陷阱项 {m['top_distractor']}" if m.get("top_distractor") else ""
+                    tip = f"【教师速查 · {yr} P2 Q{m['q']} · 官方答案 {ans_str}】全港答对率 {m['correct_rate']}{trap_part}：{user_note or m['concept_and_trap']}"
                     ny = draw_cp_tip_box(cur_page, cur_y, tip)
                     if ny is None:
                         cur_page = out_doc.new_page(width=A4_W, height=A4_H)
@@ -782,6 +876,11 @@ def generate_handout_pdf(item_ids, options=None):
                         cur_y = draw_cp_tip_box(cur_page, cur_y, tip) or cur_y
                     else:
                         cur_y = ny
+                    for s_i, fn in enumerate(find_custom_solution_images(m["id"])):
+                        cur_page, cur_y = place_image_file_on_doc(
+                            out_doc, cur_page, cur_y, os.path.join(CUSTOM_SOL_DIR, fn),
+                            banner=(f"自定义过程详解 · {yr} P2 Q{m['q']}", fn, TEAL) if s_i == 0 else None,
+                        )
 
         # 3. Optional Marking Scheme & CP Tips Appendix (for combined mode)
         if include_ms and export_mode == "combined":
@@ -1029,6 +1128,33 @@ class HandoutHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "folders": folders})
             return
 
+        if parsed.path == "/api/custom-solutions":
+            ensure_custom_sol_dir()
+            qs = urllib.parse.parse_qs(parsed.query)
+            qid = (qs.get("id") or [""])[0].strip()
+            imgs = find_custom_solution_images(qid)
+            self._send_json({"ok": True, "id": qid, "folder": CUSTOM_SOL_DIR, "images": imgs})
+            return
+
+        if parsed.path == "/api/custom-solution-file":
+            qs = urllib.parse.parse_qs(parsed.query)
+            fn = os.path.basename((qs.get("name") or [""])[0].strip())
+            fp = os.path.join(CUSTOM_SOL_DIR, fn)
+            if not fn or not os.path.isfile(fp):
+                self.send_error(404, "Not Found")
+                return
+            ext = os.path.splitext(fn)[1].lower()
+            ctype = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}.get(ext, "application/octet-stream")
+            with open(fp, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if parsed.path == "/api/crop-image":
             qs = urllib.parse.parse_qs(parsed.query)
             qid = (qs.get("id") or [""])[0].strip()
@@ -1105,6 +1231,13 @@ class HandoutHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "path": OUTPUT_DIR})
             return
 
+        if parsed.path == "/api/open-custom-sol-folder":
+            ensure_custom_sol_dir()
+            if sys.platform == "win32":
+                os.startfile(CUSTOM_SOL_DIR)
+            self._send_json({"ok": True, "path": CUSTOM_SOL_DIR})
+            return
+
         if parsed.path == "/api/import-paper":
             try:
                 folder_name = body.get("folder", "")
@@ -1148,6 +1281,7 @@ def main():
         print(f"TEST PASSED -> {out_path} ({pages} pages, {len(pdf_bytes)//1024} KB)")
         return
 
+    ensure_custom_sol_dir()
     try:
         server = ThreadingHTTPServer(("127.0.0.1", args.port), HandoutHandler)
     except OSError:

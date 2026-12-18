@@ -1,7 +1,8 @@
-# Strictly exclude all copyrighted past paper PDFs and generated handouts
+# Strictly exclude all copyrighted past paper PDFs, custom solution images, and generated handouts
 *.pdf
 *.PDF
 生成讲义/
+自定义题解/
 2012/
 2013/
 2014/
