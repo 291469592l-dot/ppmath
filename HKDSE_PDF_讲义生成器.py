@@ -1191,6 +1191,76 @@ class HandoutHandler(BaseHTTPRequestHandler):
             self.wfile.write(png_bytes)
             return
 
+        if parsed.path == "/api/ms-image":
+            qs = urllib.parse.parse_qs(parsed.query)
+            qid = (qs.get("id") or [""])[0].strip()
+            m = re.match(r"^P1-([A-Za-z0-9_\-\u4e00-\u9fff]+)-Q(\d+)$", qid)
+            if not m:
+                self._send_json({"ok": False, "error": "Invalid P1 question id"}, 400)
+                return
+            yr, qnum = m.group(1), m.group(2)
+            idx = load_index()
+            ms_entry = idx.get(yr, {}).get("MS", {}).get(qnum)
+            if not ms_entry or not ms_entry.get("segments"):
+                self._send_json({"ok": False, "error": "MS not indexed for this question"}, 404)
+                return
+            pdf_path = _find_pdf_in_folder(os.path.join(BASE_DIR, yr), "MS") if os.path.isdir(os.path.join(BASE_DIR, yr)) else None
+            if not pdf_path or not os.path.exists(pdf_path):
+                self._send_json({"ok": False, "error": "Source MS PDF missing"}, 404)
+                return
+            doc = pymupdf.open(pdf_path)
+            try:
+                segs = ms_entry["segments"]
+                x0_f = ms_entry.get("x0", 0.03)
+                x1_f = ms_entry.get("x1", 0.96)
+                if len(segs) == 1:
+                    seg = segs[0]
+                    pg = doc[seg["page"]]
+                    sw, sh = pg.rect.width, pg.rect.height
+                    clip = pymupdf.Rect(sw * x0_f, sh * seg["y0"], sw * x1_f, sh * seg["y1"])
+                    pix = pg.get_pixmap(dpi=190, clip=clip, alpha=False, colorspace=pymupdf.csGRAY)
+                    png_bytes = pix.tobytes("png")
+                else:
+                    rendered = []
+                    max_w = 0.0
+                    tot_h = 0.0
+                    gap = 10.0
+                    for seg in segs:
+                        pg = doc[seg["page"]]
+                        sw, sh = pg.rect.width, pg.rect.height
+                        clip = pymupdf.Rect(sw * x0_f, sh * seg["y0"], sw * x1_f, sh * seg["y1"])
+                        pix = pg.get_pixmap(dpi=190, clip=clip, alpha=False, colorspace=pymupdf.csGRAY)
+                        img_b = pix.tobytes("jpg", jpg_quality=92)
+                        cw, ch = max(1.0, clip.width), max(1.0, clip.height)
+                        rendered.append((img_b, cw, ch))
+                        max_w = max(max_w, cw)
+                        tot_h += ch
+                    tot_h += gap * (len(rendered) - 1)
+                    tmp_doc = pymupdf.open()
+                    try:
+                        tpg = tmp_doc.new_page(width=max_w, height=tot_h)
+                        cy = 0.0
+                        for idx_r, (img_b, cw, ch) in enumerate(rendered):
+                            tpg.insert_image(pymupdf.Rect(0, cy, cw, cy + ch), stream=img_b)
+                            cy += ch
+                            if idx_r < len(rendered) - 1:
+                                tpg.draw_line((0, cy + gap / 2), (max_w, cy + gap / 2), color=BORDER_COL, width=0.8, dashes="[4 4]")
+                                cy += gap
+                        out_pix = tpg.get_pixmap(dpi=175, alpha=False, colorspace=pymupdf.csGRAY)
+                        png_bytes = out_pix.tobytes("png")
+                    finally:
+                        tmp_doc.close()
+            finally:
+                doc.close()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", "max-age=3600")
+            self.send_header("Content-Length", str(len(png_bytes)))
+            self.end_headers()
+            self.wfile.write(png_bytes)
+            return
+
         self.send_error(404, "Not Found")
 
     def do_POST(self):

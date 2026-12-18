@@ -690,6 +690,45 @@
   .sol-idx-chip.ans { background: #FFFBEB; border-color: #FCD34D; color: #B45309; }
   .sol-idx-chip.ans:hover { background: #B45309; color: #fff; border-color: #B45309; }
 
+  /* Inline HD Original Crop & Official MS Preview (M2-style sleek modal) */
+  .modal-action-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .modal-action-group { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .preview-toggle-btn {
+    padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; border: 1px solid #CBD5E1; background: #fff; color: #334155;
+    display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+  }
+  .preview-toggle-btn:hover { border-color: var(--teal); color: var(--teal); background: #F0FDFA; }
+  .preview-toggle-btn.active { border-color: var(--teal); background: #F0FDFA; color: #0F766E; box-shadow: 0 2px 8px rgba(15,118,110,0.14); }
+  .preview-toggle-btn.ms-active { border-color: #16A34A; background: #F0FDF4; color: #15803D; box-shadow: 0 2px 8px rgba(22,163,74,0.14); }
+
+  .crop-preview-card {
+    border: 1px solid #CBD5E1; border-radius: 12px; background: #fff;
+    padding: 12px 14px; margin-bottom: 12px; text-align: center;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .crop-preview-card.ms-card { border-color: #86EFAC; background: #FCFDFD; }
+  .crop-preview-title {
+    font-size: 12px; font-weight: 700; color: #64748B; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .crop-preview-card.ms-card .crop-preview-title { color: #15803D; }
+  .crop-preview-img {
+    max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto;
+    cursor: zoom-in; transition: transform .15s;
+  }
+  .crop-preview-offline {
+    font-size: 12.5px; color: #64748B; padding: 14px 10px; background: #F8FAFC;
+    border-radius: 8px; border: 1px dashed #CBD5E1; line-height: 1.6;
+  }
+  .q-click-link {
+    cursor: pointer; color: var(--navy); transition: color .15s;
+  }
+  .q-click-link:hover { color: var(--teal); text-decoration: underline; }
+
   @media (max-width: 900px) {
     .diag-grid { grid-template-columns: 1fr; }
     .diag-kpi-row { grid-template-columns: repeat(2, 1fr); }
@@ -1557,12 +1596,12 @@ function renderBank() {
           ${isTaught ? '<br><span class="taught-badge">📝 已讲</span>' : ''}
           ${dueDays !== null ? `<br><span class="due-badge">⏰ 隔${dueDays}天重做</span>` : ''}
         </td>
-        <td><strong>Q${q.q}</strong></td>
+        <td><strong class="q-click-link" onclick="openQuestionModal('${q.id}')" title="点击查看原版真题高清切图、官方 MS 与同源变式">Q${q.q}</strong></td>
         <td><span class="badge ${secCls}">${q.section}</span></td>
         <td><strong>${q.marks}</strong></td>
         <td><strong>${q.topic_cn}</strong></td>
         <td style="font-size:12.5px;color:#334155;">${q.subtopics}</td>
-        <td style="font-size:12.5px;">${q.brief}</td>
+        <td style="font-size:12.5px;cursor:pointer;" onclick="openQuestionModal('${q.id}')" title="点击弹出原版真题高清切图与官方 MS">${q.brief}</td>
         <td><span class="badge ${lvCls}" style="white-space:normal;line-height:1.35;">${q.cp_rating}</span></td>
         <td style="font-size:12px;color:#475569;">${q.cp_mistakes}</td>
         <td>
@@ -1611,7 +1650,51 @@ function renderMatrix() {
   document.getElementById('matrixTable').innerHTML = html;
 }
 
-function openQuestionModal(id) {
+function renderCropPreviewBoxHtml(id, kind, titleTxt) {
+  const isMs = kind === 'MS';
+  if (!STATE.engineReady) {
+    return `<div class="crop-preview-card ${isMs ? 'ms-card' : ''}">
+      <div class="crop-preview-title">${titleTxt}</div>
+      <div class="crop-preview-offline">
+        ⚪ 当前为在线/离线静态浏览模式，浏览器无法直接读取硬盘里的原版 PDF。<br>
+        双击本地文件夹中的 <code>启动_HKDSE备课看板与PDF生成器.bat</code>，即可在此秒开 <strong>200 DPI 原版真题与官方 MS 高清裁切图</strong>！
+      </div>
+    </div>`;
+  }
+  const url = isMs
+    ? `${API_BASE}/api/ms-image?id=${encodeURIComponent(id)}`
+    : `${API_BASE}/api/crop-image?id=${encodeURIComponent(id)}`;
+  const fallbackMsg = isMs
+    ? '该题官方 MS 暂未收录进索引（或本地缺少该年份 MS.pdf），可直接点上方「↗ 學斯详解」查看过程。'
+    : '未读取到该题原版切图（请确认本地目录已放入对应年份 PDF）。';
+  return `<div class="crop-preview-card ${isMs ? 'ms-card' : ''}">
+    <div class="crop-preview-title">${titleTxt} <span style="font-weight:500;color:#94A3B8;font-size:11px;">（点击图片可新窗口放大）</span></div>
+    <img class="crop-preview-img" src="${url}" alt="${id} ${kind}"
+      onclick="window.open(this.src, '_blank')"
+      onerror="this.outerHTML='<div class=\\'crop-preview-offline\\'>⚠️ ${fallbackMsg}</div>'">
+  </div>`;
+}
+
+function toggleModalPreview(kind, id) {
+  const box = document.getElementById(kind === 'MS' ? 'modalMsPreviewSlot' : 'modalQpPreviewSlot');
+  const btn = document.getElementById(kind === 'MS' ? 'btnToggleMsPreview' : 'btnToggleQpPreview');
+  if (!box || !btn) return;
+  const activeCls = kind === 'MS' ? 'ms-active' : 'active';
+  const isShown = box.style.display !== 'none' && box.innerHTML.trim() !== '';
+  if (isShown) {
+    box.style.display = 'none';
+    btn.classList.remove(activeCls);
+  } else {
+    const titleTxt = kind === 'MS'
+      ? '✅ 官方评分标准高清裁切预览 (Marking Scheme)'
+      : (id.startsWith('P2-') ? '📄 原版真题高清裁切预览 (Paper 2 MC)' : '📄 原版真题高清裁切预览 (QP)');
+    box.innerHTML = renderCropPreviewBoxHtml(id, kind, titleTxt);
+    box.style.display = 'block';
+    btn.classList.add(activeCls);
+  }
+}
+
+function openQuestionModal(id, autoShowMs = false) {
   const q = DATA.p1.find(x => x.id === id);
   if (!q) return;
   const inCart = STATE.cart.has(q.id);
@@ -1619,9 +1702,10 @@ function openQuestionModal(id) {
   const lvCls = 'b-' + q.level;
   const variants = findHomologousVariants(q, 3);
   const groupIds = [q, ...variants.map(v => v.q)].sort((a, b) => a.year - b.year).map(x => x.id);
+  const solUrl = getQuestionSolutionUrl(q.id, q);
 
   const variantHtml = variants.length ? `
-    <div style="margin-top:16px;padding-top:14px;border-top:1.5px dashed #CBD5E1;">
+    <div style="margin-top:14px;padding-top:14px;border-top:1.5px dashed #CBD5E1;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
         <div>
           <strong style="font-size:14.5px;color:var(--navy);">🧬 同源变式链（母题 → 历年换马甲/加难对比）</strong>
@@ -1668,29 +1752,102 @@ function openQuestionModal(id) {
       <span class="badge" style="background:#F1F5F9;color:#0F172A;">${q.marks} 分</span>
       ${renderMasteryBtn(q.id)}
     </div>
-    <h3 style="font-size:18px;color:var(--navy);margin-bottom:6px;">${q.topic_cn}</h3>
+    <h3 style="font-size:18.5px;color:var(--navy);margin-bottom:4px;">${q.topic_cn}</h3>
     <div style="font-size:13px;color:var(--teal);font-weight:600;margin-bottom:12px;">细分考点：${q.subtopics}</div>
-    <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;">
-      <div style="font-size:12px;color:#64748B;font-weight:700;margin-bottom:4px;">题目核心简述</div>
+    <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:11px 14px;margin-bottom:10px;">
+      <div style="font-size:11.5px;color:#64748B;font-weight:700;margin-bottom:3px;">题目核心简述</div>
       <div style="font-size:13.5px;">${q.brief}</div>
     </div>
-    <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+    <div style="background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:8px;flex-wrap:wrap;">
         <span style="font-size:12px;color:#92400E;font-weight:700;">HKEAA 考评局 CP 报告表现与常见失分点</span>
         <span class="badge ${lvCls}">${q.cp_rating}</span>
       </div>
       <div style="font-size:13px;color:#451A03;">${q.cp_mistakes}</div>
     </div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
-      ${getQuestionSolutionUrl(q.id, q) ? `<a class="btn btn-outline" href="${getQuestionSolutionUrl(q.id, q)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:#93C5FD;color:#1D4ED8;background:#EFF6FF;">↗ 打开过程详解（學斯原站）</a>` : ''}
-      <button class="btn btn-outline" onclick="openSolutionNoteModal('${q.id}')">📝 个人笔记 / 本地题解图</button>
-      <button class="btn ${inCart ? 'btn-teal' : 'btn-primary'}" onclick="toggleCart('${q.id}'); openQuestionModal('${q.id}');">
-        ${inCart ? '✓ 已在备课清单中（点击移除）' : '+ 加入备课清单'}
-      </button>
+
+    <div class="modal-action-bar">
+      <div class="modal-action-group">
+        <button id="btnToggleQpPreview" class="preview-toggle-btn ${STATE.engineReady ? 'active' : ''}" onclick="toggleModalPreview('QP', '${q.id}')">🖼️ 预览原题切图</button>
+        <button id="btnToggleMsPreview" class="preview-toggle-btn ${autoShowMs ? 'ms-active' : ''}" onclick="toggleModalPreview('MS', '${q.id}')">✅ 预览官方 MS</button>
+      </div>
+      <div class="modal-action-group">
+        ${solUrl ? `<a class="btn btn-outline" href="${solUrl}" target="_blank" rel="noopener noreferrer" style="padding:7px 12px;font-size:12.5px;text-decoration:none;border-color:#93C5FD;color:#1D4ED8;background:#EFF6FF;">↗ 學斯详解</a>` : ''}
+        <button class="btn btn-outline" style="padding:7px 12px;font-size:12.5px;" onclick="openSolutionNoteModal('${q.id}')">📝 笔记/题解图</button>
+        <button class="btn ${inCart ? 'btn-teal' : 'btn-primary'}" style="padding:7px 14px;font-size:12.5px;" onclick="toggleCart('${q.id}'); openQuestionModal('${q.id}');">
+          ${inCart ? '✓ 已在备课清单' : '+ 加入备课清单'}
+        </button>
+      </div>
+    </div>
+
+    <div id="modalQpPreviewSlot" style="display:${STATE.engineReady ? 'block' : 'none'};">
+      ${STATE.engineReady ? renderCropPreviewBoxHtml(q.id, 'QP', '📄 原版真题高清裁切预览 (QP)') : ''}
+    </div>
+    <div id="modalMsPreviewSlot" style="display:${autoShowMs ? 'block' : 'none'};">
+      ${autoShowMs ? renderCropPreviewBoxHtml(q.id, 'MS', '✅ 官方评分标准高清裁切预览 (Marking Scheme)') : ''}
     </div>
     ${variantHtml}
   `;
   document.getElementById('detailModal').classList.add('open');
+}
+
+function openMcModal(id) {
+  const m = DATA.mc.find(x => x.id === id);
+  if (!m) return;
+  const inCart = STATE.cart.has(m.id);
+  const ans = m.ans || MC_KEYS[m.id] || '?';
+  const solUrl = getQuestionSolutionUrl(m.id, m);
+  const cNote = CUSTOM_NOTES[m.id];
+
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+      <span class="badge ${m.era === 'recent' ? 'b-recent' : 'b-early'}">${m.year} 年</span>
+      <span class="badge ${m.section === 'B' ? 'b-sec-B' : 'b-sec-A1'}">Paper 2 · Section ${m.section} · Q${m.q}</span>
+      ${m.is_killer ? '<span class="badge b-poor">☠️ CP 杀手 MC</span>' : ''}
+      <span class="badge" style="background:#F1F5F9;color:#0F172A;">全港答对率：${m.correct_rate}</span>
+      ${renderMasteryBtn(m.id)}
+    </div>
+    <h3 style="font-size:18px;color:var(--navy);margin-bottom:10px;">${m.topic_cn}</h3>
+
+    <div class="modal-action-bar">
+      <div class="modal-action-group">
+        <button id="btnToggleQpPreview" class="preview-toggle-btn ${STATE.engineReady ? 'active' : ''}" onclick="toggleModalPreview('QP', '${m.id}')">🖼️ 预览原题切图</button>
+        <button id="btnToggleMcAns" class="preview-toggle-btn ${!STATE.hideTraps ? 'ms-active' : ''}" onclick="const b=document.getElementById('mcModalAnsBox');const s=b.style.display==='none';b.style.display=s?'block':'none';this.classList.toggle('ms-active',s);">${!STATE.hideTraps ? '✅ 官方答案 & 陷阱' : '🔒 显示答案 & 陷阱'}</button>
+      </div>
+      <div class="modal-action-group">
+        ${solUrl ? `<a class="btn btn-outline" href="${solUrl}" target="_blank" rel="noopener noreferrer" style="padding:7px 12px;font-size:12.5px;text-decoration:none;border-color:#93C5FD;color:#1D4ED8;background:#EFF6FF;">↗ 學斯详解</a>` : ''}
+        <button class="btn btn-outline" style="padding:7px 12px;font-size:12.5px;" onclick="openSolutionNoteModal('${m.id}')">📝 笔记/题解图</button>
+        <button class="btn ${inCart ? 'btn-teal' : 'btn-primary'}" style="padding:7px 14px;font-size:12.5px;" onclick="toggleCart('${m.id}'); openMcModal('${m.id}');">
+          ${inCart ? '✓ 已在备课清单' : '+ 加入备课清单'}
+        </button>
+      </div>
+    </div>
+
+    <div id="modalQpPreviewSlot" style="display:${STATE.engineReady ? 'block' : 'none'};">
+      ${STATE.engineReady ? renderCropPreviewBoxHtml(m.id, 'QP', '📄 原版真题高清裁切预览 (Paper 2 MC)') : ''}
+    </div>
+
+    <div id="mcModalAnsBox" style="display:${STATE.hideTraps ? 'none' : 'block'};background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+        <strong style="font-size:14px;color:#0F766E;">✅ 官方标准答案：${ans}</strong>
+        ${m.top_distractor ? `<span class="badge b-poor">⚠️ 最强干扰项：${m.top_distractor}</span>` : ''}
+      </div>
+      <div style="font-size:13px;color:#451A03;line-height:1.6;">${m.concept_and_trap}</div>
+      ${cNote && cNote.note ? `<div style="margin-top:8px;padding:7px 10px;background:#F0FDFA;border:1px solid #99F6E4;border-radius:7px;font-size:12.5px;color:#0F766E;"><strong>📝 你的秒杀笔记：</strong>${cNote.note.replace(/</g,'&lt;')}</div>` : ''}
+    </div>
+    <div id="mcModalCustomImgs"></div>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+
+  if (STATE.engineReady) {
+    fetch(API_BASE + '/api/custom-solutions?id=' + encodeURIComponent(m.id))
+      .then(r => r.json())
+      .then(j => {
+        const slot = document.getElementById('mcModalCustomImgs');
+        if (!slot || !j.ok || !j.images || !j.images.length) return;
+        slot.innerHTML = j.images.map(fn => `<div class="crop-preview-card ms-card"><div class="crop-preview-title">🖼️ 个人自定义过程详解（${fn}）</div><img class="crop-preview-img" src="${API_BASE}/api/custom-solution-file?name=${encodeURIComponent(fn)}" onclick="window.open(this.src,'_blank')"></div>`).join('');
+      }).catch(() => {});
+  }
 }
 
 function closeModal() {
@@ -1770,12 +1927,13 @@ function renderMCs() {
         <div class="mc-head">
           <div>
             <span class="badge ${m.era === 'recent' ? 'b-recent' : 'b-early'}">${m.year}</span>
-            <strong style="font-size:15px;color:var(--navy);margin-left:4px;">P2 · Q${m.q}</strong>
+            <strong class="q-click-link" style="font-size:15px;margin-left:4px;" onclick="openMcModal('${m.id}')" title="点击查看原版 Paper 2 MC 高清切图">P2 · Q${m.q}</strong>
             ${secBadge}${killerBadge}
             ${dueDays !== null ? `<span class="due-badge" style="margin-left:3px;">⏰隔${dueDays}天重做</span>` : ''}
             <div style="margin-top:4px;"><span class="badge" style="background:#F1F5F9;color:#334155;">${m.topic_cn}</span></div>
           </div>
           <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="add-btn" style="border-color:#99F6E4;color:#0F766E;background:#F0FDFA;" onclick="openMcModal('${m.id}')" title="弹窗预览原版 MC 高清裁切画面">🖼️ 原题</button>
             ${renderDirectSolLink(m.id, m)}
             ${renderNoteBtn(m.id)}
             ${renderMasteryBtn(m.id)}
@@ -1866,7 +2024,7 @@ function renderPlan() {
           <button class="add-btn" style="padding:2px 6px;" onclick="moveCartItem('${q.id}', 1)">▼</button>
         </td>
         <td><strong>${q.year}</strong></td>
-        <td><strong>Q${q.q}</strong></td>
+        <td><strong class="q-click-link" onclick="openQuestionModal('${q.id}')" title="点击查看原版高清切图与官方 MS">Q${q.q}</strong></td>
         <td>${q.section} (${q.marks}分)</td>
         <td><strong>${q.topic_cn}</strong><br><span style="font-size:12px;color:#64748B;">${q.subtopics}</span></td>
         <td style="font-size:12.5px;">${q.brief}<br><span style="color:#B45309;font-size:12px;">⚠️ CP提醒：${q.cp_mistakes}</span></td>
@@ -1887,7 +2045,7 @@ function renderPlan() {
           <button class="add-btn" style="padding:2px 6px;" onclick="moveCartItem('${m.id}', 1)">▼</button>
         </td>
         <td><strong>${m.year}</strong></td>
-        <td><strong>P2 Q${m.q}</strong></td>
+        <td><strong class="q-click-link" onclick="openMcModal('${m.id}')" title="点击查看原版 MC 高清切图">P2 Q${m.q}</strong></td>
         <td><strong>${m.topic_cn}</strong></td>
         <td><strong style="color:#B91C1C;">${m.correct_rate}</strong> (坑:${m.top_distractor})</td>
         <td style="font-size:12.5px;">${m.concept_and_trap}</td>
