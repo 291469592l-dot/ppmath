@@ -664,6 +664,32 @@
     border-radius: 0 7px 7px 0; font-size: 12px; color: #78350F; line-height: 1.5;
   }
 
+  /* Worked Solution Index & Deep-Link Buttons */
+  .sol-ext-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    padding: 4px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+    text-decoration: none; border: 1px solid #93C5FD; background: #EFF6FF; color: #1D4ED8;
+    white-space: nowrap; transition: all .15s;
+  }
+  .sol-ext-btn:hover { background: #1D4ED8; color: #fff; border-color: #1D4ED8; }
+  .sol-idx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .sol-idx-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .sol-idx-card.recent { border-top: 3px solid var(--teal); }
+  .sol-idx-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .sol-idx-chip {
+    display: inline-block; padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    text-decoration: none; border: 1px solid #CBD5E1; background: #F8FAFC; color: #1E40AF;
+    transition: all .15s;
+  }
+  .sol-idx-chip:hover { background: #1E40AF; color: #fff; border-color: #1E40AF; }
+  .sol-idx-chip.p1 { background: #F0FDFA; border-color: #99F6E4; color: #0F766E; }
+  .sol-idx-chip.p1:hover { background: #0F766E; color: #fff; border-color: #0F766E; }
+  .sol-idx-chip.ans { background: #FFFBEB; border-color: #FCD34D; color: #B45309; }
+  .sol-idx-chip.ans:hover { background: #B45309; color: #fff; border-color: #B45309; }
+
   @media (max-width: 900px) {
     .diag-grid { grid-template-columns: 1fr; }
     .diag-kpi-row { grid-template-columns: repeat(2, 1fr); }
@@ -713,6 +739,7 @@
     <button class="tab-btn" data-tab="mc">🎯 P2 全量 MC 库 (630题)</button>
     <button class="tab-btn" data-tab="plan">🎄 备课清单 & 双版PDF</button>
     <button class="tab-btn" data-tab="diag">📈 学生诊断 & 家长报告</button>
+    <button class="tab-btn" data-tab="solindex">📚 详解索引 (12-26)</button>
   </nav>
 </header>
 
@@ -1116,6 +1143,29 @@
     </div>
   </section>
 
+  <!-- TAB 7: WORKED SOLUTION INDEX (2012-2026 + PRACTICE/SAMPLE) -->
+  <section id="tab-solindex" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>📚 HKDSE 数学必修 · 历届详细过程解答外链索引（2012–2026 + 练习卷 / 样本卷）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="solIndexTopLinks"></div>
+      </div>
+      <div class="card-sub">
+        共收录 <strong>142 条</strong> 精准分段直达链接（含 <strong>2026 最新卷</strong>、2012–2025 历年卷一甲乙部与卷二分组详解、练习卷与样本卷）。点击直接在新标签页打开學斯資源原站（本页仅作外链索引，不含原站正文）；同时全库 <strong>267 道 P1 + 630 道 P2</strong> 每题卡片均已自动绑定对应直达按钮！
+      </div>
+      <div class="toolbar" style="margin-bottom:14px;">
+        <input type="text" id="solIdxSearch" placeholder="🔍 快速筛选年份或卷别（如：2026、2025、练习卷、样本卷）..." oninput="renderSolutionIndexTab()">
+        <div class="chip-group" id="solIdxChips">
+          <button class="chip teal-active" onclick="setSolIdxFilter('all', this)">全部 17 套卷 (142链)</button>
+          <button class="chip" onclick="setSolIdxFilter('recent', this)">🔥 2020–2026 近年 (7套)</button>
+          <button class="chip" onclick="setSolIdxFilter('early', this)">2012–2019 早期 (8套)</button>
+          <button class="chip" onclick="setSolIdxFilter('extra', this)">练习卷 & 样本卷</button>
+        </div>
+      </div>
+      <div id="solIndexGrid" class="sol-idx-grid"></div>
+    </div>
+  </section>
+
   <!-- SCIENCE MULTI-SUBJECT WORKSPACE (CHEMISTRY / BIOLOGY) -->
   <section id="scienceWorkspace" style="display:none;"></section>
 </main>
@@ -1332,6 +1382,7 @@ function switchTab(name) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
   if (name === 'plan') renderPlan();
   if (name === 'diag') renderDiagnosis();
+  if (name === 'solindex') renderSolutionIndexTab();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1520,6 +1571,7 @@ function renderBank() {
               ${inCart ? '✓ 已选' : '+ 备课'}
             </button>
             <button class="add-btn" style="border-color:#99F6E4;color:#0F766E;background:#F0FDFA;" onclick="openQuestionModal('${q.id}')" title="查看历年同源母题/变式演变并一键打包">🧬 变式</button>
+            ${renderDirectSolLink(q.id, q)}
             ${renderNoteBtn(q.id)}
             ${renderMasteryBtn(q.id)}
           </div>
@@ -1630,7 +1682,8 @@ function openQuestionModal(id) {
       <div style="font-size:13px;color:#451A03;">${q.cp_mistakes}</div>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
-      <button class="btn btn-outline" onclick="openSolutionNoteModal('${q.id}')">📝 挂载过程解析 / 外链笔记</button>
+      ${getQuestionSolutionUrl(q.id, q) ? `<a class="btn btn-outline" href="${getQuestionSolutionUrl(q.id, q)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:#93C5FD;color:#1D4ED8;background:#EFF6FF;">↗ 打开过程详解（學斯原站）</a>` : ''}
+      <button class="btn btn-outline" onclick="openSolutionNoteModal('${q.id}')">📝 个人笔记 / 本地题解图</button>
       <button class="btn ${inCart ? 'btn-teal' : 'btn-primary'}" onclick="toggleCart('${q.id}'); openQuestionModal('${q.id}');">
         ${inCart ? '✓ 已在备课清单中（点击移除）' : '+ 加入备课清单'}
       </button>
@@ -1723,6 +1776,7 @@ function renderMCs() {
             <div style="margin-top:4px;"><span class="badge" style="background:#F1F5F9;color:#334155;">${m.topic_cn}</span></div>
           </div>
           <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+            ${renderDirectSolLink(m.id, m)}
             ${renderNoteBtn(m.id)}
             ${renderMasteryBtn(m.id)}
             <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleCart('${m.id}')">${inCart ? '✓ 已选' : '+ 备课'}</button>
@@ -1818,7 +1872,8 @@ function renderPlan() {
         <td style="font-size:12.5px;">${q.brief}<br><span style="color:#B45309;font-size:12px;">⚠️ CP提醒：${q.cp_mistakes}</span></td>
         <td class="no-print">${renderMasteryBtn(q.id)}</td>
         <td class="no-print" style="white-space:nowrap;">
-          <button class="add-btn" style="border-color:#99F6E4;color:#0F766E;background:#F0FDFA;margin-right:4px;" onclick="openQuestionModal('${q.id}')">🧬 变式</button>
+          ${renderDirectSolLink(q.id, q)}
+          <button class="add-btn" style="border-color:#99F6E4;color:#0F766E;background:#F0FDFA;margin:0 4px;" onclick="openQuestionModal('${q.id}')">🧬 变式</button>
           <button class="add-btn" onclick="toggleCart('${q.id}')">移除</button>
         </td>
       </tr>`).join('') + `</tbody></table></div>`;
@@ -1837,7 +1892,10 @@ function renderPlan() {
         <td><strong style="color:#B91C1C;">${m.correct_rate}</strong> (坑:${m.top_distractor})</td>
         <td style="font-size:12.5px;">${m.concept_and_trap}</td>
         <td class="no-print">${renderMasteryBtn(m.id)}</td>
-        <td class="no-print"><button class="add-btn" onclick="toggleCart('${m.id}')">移除</button></td>
+        <td class="no-print" style="white-space:nowrap;">
+          ${renderDirectSolLink(m.id, m)}
+          <button class="add-btn" style="margin-left:4px;" onclick="toggleCart('${m.id}')">移除</button>
+        </td>
       </tr>`).join('') + `</tbody></table></div>`;
   }
   container.innerHTML = html;
@@ -3373,8 +3431,9 @@ function renderQuizResult() {
             </div>
           </div>
           ${d.hitTrap ? `<div class="trap-hit-alert">🎯 考评局精准预判！你刚好踩中了全港最多人选错的最毒陷阱项：${d.m.top_distractor}！</div>` : ''}
-          <div style="font-size:12.5px;color:#334155;margin-top:6px;line-height:1.6;">
-            <strong>官方 CP 陷阱解析：</strong>${d.m.concept_and_trap}（最强干扰项：<strong>${d.m.top_distractor}</strong>）
+          <div style="font-size:12.5px;color:#334155;margin-top:6px;line-height:1.6;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:220px;"><strong>官方 CP 陷阱解析：</strong>${d.m.concept_and_trap}${d.m.top_distractor ? `（最强干扰项：<strong>${d.m.top_distractor}</strong>）` : ''}</div>
+            ${renderDirectSolLink(d.m.id, d.m, '↗ 看完整过程详解')}
           </div>
         </div>
       `).join('')}
@@ -3867,6 +3926,115 @@ function copyCombinedStemParentReport(subj) {
 }
 
 // =========================================================================
+// FEATURE 8A: VERIFIED 2012-2026 + PRACTICE/SAMPLE WORKED-SOLUTION INDEX (142 LINKS)
+// =========================================================================
+const SOLUTION_INDEX = {"meta": {"mc_all": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-all-years-mc-answers-answers-to-mc", "home": "https://hoksiresources.com/zh-HK/topics/hkdse-maths-core-solutions"}, "papers": [{"key": "2026", "label": "2026 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2026-paper1-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2026-paper1-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2026-paper1-b", "p2_ans": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2026-paper2-answer", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2026-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2026-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2026-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2026-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2026-paper2-41-45"}}, {"key": "2025", "label": "2025 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2025-paper1-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2025-paper1-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2025-paper1-b", "p2_ans": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2025-paper2-answer", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2025-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2025-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2025-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2025-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2025-paper2-41-45"}}, {"key": "2024", "label": "2024 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2024-paper1-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2024-paper1-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2024-paper1-b", "p2_ans": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2024-paper2-answer", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2024-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2024-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2024-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2024-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2024-paper2-41-45"}}, {"key": "2023", "label": "2023 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2023-paper1-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2023-paper1-action-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2023-paper1-section-b", "p2_ans": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2023-paper2-answer", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2023-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2023-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2023-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2023-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2023-paper2-41-45"}}, {"key": "2022", "label": "2022 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2022-paper1-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2022-paper1-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2022-paper1-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2022-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2022-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2022-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2022-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2022-paper2-41-45"}}, {"key": "2021", "label": "2021 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2021-paper1-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2021-paper1-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2021-paper1-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2021-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2021-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2021-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2021-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2021-paper2-41-45"}}, {"key": "2020", "label": "2020 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2020-paper1-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2020-paper1-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2020-paper1-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2020-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2020-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2020-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2020-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2020-paper2-41-45"}}, {"key": "2019", "label": "2019 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2019-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2019-paper1-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2019-paper1-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2019-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2019-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2019-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2019-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2019-paper2-41-45"}}, {"key": "2018", "label": "2018 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2018-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2018-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2018-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2018-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2018-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2018-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2018-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2018-paper2-41-45"}}, {"key": "2017", "label": "2017 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2017-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2017-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2017-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2017-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2017-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2017-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2017-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2017-paper2-41-45"}}, {"key": "2016", "label": "2016 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2016-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2016-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2016-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2016-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2016-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2016-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2016-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2016-paper2-41-45"}}, {"key": "2015", "label": "2015 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2015-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2015-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2015-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2015-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2015-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2015-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2015-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2015-paper2-41-45"}}, {"key": "2014", "label": "2014 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2014-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2014-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2014-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2014-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2014-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2014-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2014-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2014-paper2-41-45"}}, {"key": "2013", "label": "2013 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2013-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2013-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2013-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2013-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2013-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2013-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2013-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2013-paper2-41-45"}}, {"key": "2012", "label": "2012 年", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2012-section-a1", "p1_a2": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2012-section-a2", "p1_b": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2012-section-b", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2012-paper2-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2012-paper2-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2012-paper2-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2012-paper2-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/hkdse-maths-core-solutions-2012-paper2-41-45"}}, {"key": "practice", "label": "練習卷", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/practice-paper-section-a1-questions-1-to-9", "p1_a2": "https://hoksiresources.com/zh-HK/articles/practice-paper-section-a2-questions-10-14", "p1_b": "https://hoksiresources.com/zh-HK/articles/practice-paper-section-b-questions-15-19", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/practice-paper-mc-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/practice-paper-mc-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/practice-paper-mc-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/practice-paper-mc-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/practice-paper-mc-41-45"}}, {"key": "sample", "label": "樣本卷", "links": {"p1_a1": "https://hoksiresources.com/zh-HK/articles/sample-paper-section-a1-questions-1-to-9", "p1_a2": "https://hoksiresources.com/zh-HK/articles/sample-paper-section-a2-questions-10-14", "p1_b": "https://hoksiresources.com/zh-HK/articles/sample-paper-section-b-questions-15-19", "p2_1_10": "https://hoksiresources.com/zh-HK/articles/sample-paper-mc-1-10", "p2_11_20": "https://hoksiresources.com/zh-HK/articles/sample-paper-mc-11-20", "p2_21_30": "https://hoksiresources.com/zh-HK/articles/sample-paper-mc-21-30", "p2_31_40": "https://hoksiresources.com/zh-HK/articles/sample-paper-mc-31-40", "p2_41_45": "https://hoksiresources.com/zh-HK/articles/sample-paper-mc-41-45"}}]};
+const SOL_PAPER_MAP = Object.fromEntries(SOLUTION_INDEX.papers.map(p => [p.key, p]));
+
+function getBuiltInSolutionUrl(id, item) {
+  const m = String(id || '').match(/^(P1|P2)-([A-Za-z0-9_\-\u4e00-\u9fff]+)-Q(\d+)$/);
+  if (!m) return '';
+  const kind = m[1], yr = m[2], qn = parseInt(m[3], 10);
+  const paper = SOL_PAPER_MAP[yr];
+  if (!paper || !paper.links) return '';
+  if (kind === 'P1') {
+    const sec = item?.section || (qn >= 15 ? 'B' : (qn >= 10 ? 'A(2)' : 'A(1)'));
+    if (sec === 'A(1)') return paper.links.p1_a1 || '';
+    if (sec === 'A(2)') return paper.links.p1_a2 || '';
+    return paper.links.p1_b || '';
+  }
+  if (qn <= 10) return paper.links.p2_1_10 || '';
+  if (qn <= 20) return paper.links.p2_11_20 || '';
+  if (qn <= 30) return paper.links.p2_21_30 || '';
+  if (qn <= 40) return paper.links.p2_31_40 || '';
+  return paper.links.p2_41_45 || '';
+}
+
+function getQuestionSolutionUrl(id, item) {
+  const custom = CUSTOM_NOTES?.[id]?.url;
+  if (custom && custom.trim()) return custom.trim();
+  return getBuiltInSolutionUrl(id, item);
+}
+
+function renderDirectSolLink(id, item, label = '↗ 详解') {
+  const url = getQuestionSolutionUrl(id, item);
+  if (!url) return '';
+  const isCustom = !!(CUSTOM_NOTES?.[id]?.url && CUSTOM_NOTES[id].url.trim());
+  const title = isCustom ? '打开你挂载的自定义解析网页' : '直达學斯資源原站该题组详细过程解答（新标签页打开）';
+  return `<a class="sol-ext-btn" href="${url.replace(/"/g,'&quot;')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${title}">${label}</a>`;
+}
+
+let SOL_IDX_FILTER = 'all';
+
+function setSolIdxFilter(f, btn) {
+  SOL_IDX_FILTER = f;
+  document.querySelectorAll('#solIdxChips .chip').forEach(c => c.classList.remove('teal-active'));
+  if (btn) btn.classList.add('teal-active');
+  renderSolutionIndexTab();
+}
+
+function renderSolutionIndexTab() {
+  const topEl = document.getElementById('solIndexTopLinks');
+  if (topEl && !topEl.dataset.ready) {
+    topEl.dataset.ready = '1';
+    topEl.innerHTML = `
+      <a class="btn btn-teal" href="${SOLUTION_INDEX.meta.mc_all}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📋 历届 MC 答案总表 ↗</a>
+      <a class="btn btn-outline" href="${SOLUTION_INDEX.meta.home}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🏠 學斯資源原目录 ↗</a>
+    `;
+  }
+  const kw = (document.getElementById('solIdxSearch')?.value || '').trim().toLowerCase();
+  const grid = document.getElementById('solIndexGrid');
+  if (!grid) return;
+
+  const list = SOLUTION_INDEX.papers.filter(p => {
+    const yrNum = Number(p.key);
+    if (SOL_IDX_FILTER === 'recent' && !(yrNum >= 2020)) return false;
+    if (SOL_IDX_FILTER === 'early' && !(yrNum >= 2012 && yrNum <= 2019)) return false;
+    if (SOL_IDX_FILTER === 'extra' && !isNaN(yrNum)) return false;
+    if (kw && !`${p.key} ${p.label}`.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  if (!list.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:28px;color:#64748B;">没有匹配的年份或卷别</div>';
+    return;
+  }
+
+  const p1Defs = [['p1_a1','甲部（一）'],['p1_a2','甲部（二）'],['p1_b','乙部']];
+  const p2Defs = [['p2_ans','答案表'],['p2_1_10','1–10'],['p2_11_20','11–20'],['p2_21_30','21–30'],['p2_31_40','31–40'],['p2_41_45','41–45']];
+
+  grid.innerHTML = list.map(p => {
+    const yrNum = Number(p.key);
+    const isRecent = yrNum >= 2020;
+    const is2026 = p.key === '2026';
+    const badge = is2026
+      ? '<span class="badge b-sec-B">🔥 2026 最新</span>'
+      : (isRecent ? '<span class="badge b-recent">近年高频</span>' : (isNaN(yrNum) ? '<span class="badge b-sec-A2">官方样卷</span>' : '<span class="badge b-early">早期历届</span>'));
+    const p1Chips = p1Defs.filter(([k]) => p.links[k]).map(([k, lbl]) =>
+      `<a class="sol-idx-chip p1" href="${p.links[k]}" target="_blank" rel="noopener noreferrer">${lbl} ↗</a>`
+    ).join('');
+    const p2Chips = p2Defs.filter(([k]) => p.links[k]).map(([k, lbl]) =>
+      `<a class="sol-idx-chip ${k==='p2_ans'?'ans':''}" href="${p.links[k]}" target="_blank" rel="noopener noreferrer">${lbl} ↗</a>`
+    ).join('');
+
+    return `<div class="sol-idx-card ${isRecent ? 'recent' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:16.5px;color:var(--navy);">${p.label}</strong>
+        ${badge}
+      </div>
+      <div style="margin-bottom:9px;">
+        <div style="font-size:11.5px;font-weight:700;color:#0F766E;">卷一｜长问答 (Paper 1)</div>
+        <div class="sol-idx-links">${p1Chips}</div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;font-weight:700;color:#1E40AF;">卷二｜选择题 (Paper 2 MC)</div>
+        <div class="sol-idx-links">${p2Chips}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// =========================================================================
 // FEATURE 8: PERSONAL WORKED SOLUTIONS HOOK (EXTERNAL URL + NOTES + LOCAL IMAGES)
 // =========================================================================
 const CUSTOM_NOTES_KEY = 'hkdse_custom_notes_v1';
@@ -3891,6 +4059,7 @@ function renderNoteBtn(id) {
 
 async function openSolutionNoteModal(id) {
   const cur = CUSTOM_NOTES[id] || { url: '', note: '' };
+  const builtInUrl = getBuiltInSolutionUrl(id, DATA.p1.find(x => x.id === id) || DATA.mc.find(x => x.id === id));
   const m = id.match(/^(P1|P2)-([A-Za-z0-9_\-\u4e00-\u9fff]+)-Q(\d+)$/);
   const recFilename = m ? `${m[2]}_${m[1]}_Q${m[3]}.png` : `${id}.png`;
 
@@ -3899,8 +4068,12 @@ async function openSolutionNoteModal(id) {
     <p style="font-size:12.5px;color:#475569;margin-bottom:14px;">无需搬运别人网页版权内容！这里可以绑定<strong>原网页/视频解析链接</strong>、写下你自己的<strong>秒杀步骤笔记</strong>（导出教师版 PDF 时会自动印上），本地引擎还会自动加载你放在 <code>自定义题解/</code> 文件夹里的截图或手写照片！</p>
 
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+      ${builtInUrl ? `<div style="background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:9px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="font-size:12px;color:#1E40AF;"><strong>📚 已内置學斯資源详细过程直达链接：</strong>无需手动找网址，点击右侧按钮直接看本题所在题组详解！</div>
+        <a href="${builtInUrl.replace(/"/g,'&quot;')}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:5px 12px;font-size:12px;text-decoration:none;white-space:nowrap;">↗ 打开原站过程详解</a>
+      </div>` : ''}
       <div>
-        <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">🔗 参考解析网页 / 视频讲解链接（Vercel 线上也随时可点开）</label>
+        <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">🔗 自定义补充解析网页 / 视频讲解链接（选填，填写后将覆盖默认外链）</label>
         <div style="display:flex;gap:8px;">
           <input id="solUrlInput" type="url" value="${(cur.url || '').replace(/"/g,'&quot;')}" placeholder="粘贴别人网页解析链接或 YouTube/B站视频链接..." style="flex:1;padding:7px 10px;border:1px solid #CBD5E1;border-radius:7px;font-size:12.5px;">
           ${cur.url ? `<a href="${cur.url.replace(/"/g,'&quot;')}" target="_blank" rel="noopener" class="btn btn-outline" style="text-decoration:none;white-space:nowrap;">打开网页 ↗</a>` : ''}
